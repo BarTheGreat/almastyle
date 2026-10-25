@@ -10,78 +10,72 @@
 
 const HALF_PI = Math.PI / 2;
 
-// Room Dimensions (Miller Hall Standard Double)
+// Room Dimensions (Miller Hall Single — the MVP room)
 export const ROOM_BOUNDS = {
-  width: 12.0, // X: -6.0 to +6.0
-  length: 16.0, // Z: -8.0 to +8.0
+  width: 10.0, // X: -5.0 to +5.0
+  length: 12.0, // Z: -6.0 (window) to +6.0 (door)
   height: 8.5,
-  minX: -6.0,
-  maxX: 6.0,
-  minZ: -8.0,
-  maxZ: 8.0
+  minX: -5.0,
+  maxX: 5.0,
+  minZ: -6.0,
+  maxZ: 6.0
 };
+
+// Doorway on the south wall (hinge at minX) and the built-in closet on the east wall.
+// RoomCanvas3D draws these from the same numbers.
+export const DOOR = { minX: -4.2, maxX: -1.4 };
+export const CLOSET = { minX: 3.0, maxX: 5.0, minZ: 2.6, maxZ: 5.8 };
 
 // Fixed Architectural Obstacles in Miller Hall (match the geometry drawn in RoomCanvas3D)
 export const FIXED_ZONES = [
-  { id: 'radiator', name: 'the window radiator', minX: -2.3, maxX: 2.3, minZ: -8.0, maxZ: -6.9, height: 1.5 },
-  { id: 'closets', name: 'the built-in closet', minX: 4.0, maxX: 6.0, minZ: 4.2, maxZ: 7.4, height: 7.0 },
-  { id: 'door-swing', name: 'the door swing', minX: -5.0, maxX: -2.0, minZ: 5.2, maxZ: 8.0, height: 7.0 }
+  { id: 'radiator', name: 'the window radiator', minX: -1.6, maxX: 1.6, minZ: -6.0, maxZ: -5.0, height: 1.5 },
+  { id: 'closets', name: 'the built-in closet', ...CLOSET, height: 7.0 },
+  { id: 'door-swing', name: 'the door swing', minX: DOOR.minX, maxX: DOOR.maxX, minZ: 6.0 - (DOOR.maxX - DOOR.minX), maxZ: 6.0, height: 7.0 }
 ];
 
 // Realistic slots for newly added products
 export const REALISTIC_DORM_SLOTS = {
-  // Fridge against the south wall, between the door swing and Dresser B, door facing into the room
-  applianceNook: { x: -1.1, y: 0, z: 7.15, rotY: Math.PI },
-  // Window corner beside the head of Bed B, clear of the radiator
-  plantSunlightCorner: { x: 1.4, y: 0, z: -6.0, rotY: 0.4 },
-  // East wall gap between Desk B and the closet
-  utilityCartSlot: { x: 5.4, y: 0, z: 3.3, rotY: HALF_PI },
-  // Back corner of Desk A's top
-  deskLampSpot: { x: -5.5, y: 2.58, z: 1.9, rotY: 0 },
+  // Fridge against the south wall beside the door, door facing into the room
+  applianceNook: { x: -0.4, y: 0, z: 5.15, rotY: Math.PI },
+  // In front of the window, clear of the bed and radiator
+  plantSunlightCorner: { x: -0.5, y: 0, z: -4.1, rotY: 0.4 },
+  // South wall next to the fridge
+  utilityCartSlot: { x: 1.2, y: 0, z: 5.4, rotY: Math.PI },
+  // Back corner of the desk top
+  deskLampSpot: { x: 4.5, y: 2.58, z: -2.3, rotY: 0 },
   // Center Floor Rug
-  rugCenter: { x: 0, y: 0.015, z: -0.5, rotY: 0 }
+  rugCenter: { x: 0.4, y: 0.015, z: 0, rotY: 0 }
 };
 
 // Positions per layout preset, keyed by room item id.
-// Default: beds head-to-window on each side wall, desks face the side walls with chairs pulled up,
-// dressers and fridge along walls, the middle of the room left open.
+// Default: bed along the west wall with its head by the window, desk on the east wall by the window
+// with the chair pulled up, dresser along the east wall, fridge + cart by the door, middle left open.
 export const LAYOUT_PRESETS = {
   default: {
-    'bed-a': { x: -4.3, y: 0, z: -4.55, rotY: 0, isLofted: false },
-    'bed-b': { x: 4.3, y: 0, z: -4.55, rotY: 0, isLofted: false },
-    'desk-a': { x: -4.9, y: 0, z: 0.65, rotY: HALF_PI },
-    'desk-b': { x: 4.9, y: 0, z: 0.65, rotY: -HALF_PI },
-    'chair-a': { x: -3.25, y: 0, z: 0.65, rotY: HALF_PI },
-    'chair-b': { x: 3.25, y: 0, z: 0.65, rotY: -HALF_PI },
-    'dresser-a': { x: -5.1, y: 0, z: 3.75, rotY: HALF_PI },
-    'dresser-b': { x: 1.4, y: 0, z: 7.1, rotY: Math.PI },
-    'item-rug': { x: 0, y: 0.01, z: -0.5, rotY: 0 },
-    'item-fridge': { x: -1.1, y: 0, z: 7.15, rotY: Math.PI },
-    'item-microwave': { x: -1.1, y: 2.8, z: 7.15, rotY: Math.PI },
-    'item-cart': { x: 5.4, y: 0, z: 3.3, rotY: HALF_PI },
-    'item-plant': { x: 1.4, y: 0, z: -6.0, rotY: 0.4 },
-    'item-sunset-lamp': { x: -5.5, y: 2.58, z: 1.9, rotY: 0 }
+    'bed-a': { x: -3.35, y: 0, z: -2.55, rotY: 0, isLofted: false },
+    'desk-a': { x: 3.95, y: 0, z: -3.6, rotY: -HALF_PI },
+    'chair-a': { x: 2.2, y: 0, z: -3.6, rotY: -HALF_PI },
+    'dresser-a': { x: 4.1, y: 0, z: 0.35, rotY: -HALF_PI },
+    'item-rug': { x: 0.4, y: 0.01, z: 0, rotY: 0 },
+    'item-fridge': { x: -0.4, y: 0, z: 5.15, rotY: Math.PI },
+    'item-microwave': { x: -0.4, y: 2.8, z: 5.15, rotY: Math.PI },
+    'item-cart': { x: 1.2, y: 0, z: 5.4, rotY: Math.PI },
+    'item-plant': { x: -0.5, y: 0, z: -4.1, rotY: 0.4 },
+    'item-sunset-lamp': { x: 4.5, y: 2.58, z: -2.3, rotY: 0 }
   },
-  // Lofted: beds raised, desks + chairs tucked underneath, frees the middle of the room
+  // Lofted: bed raised with the desk + chair tucked underneath, frees the east wall
   lofted: {
-    'bed-a': { x: -4.3, y: 4.8, z: -4.55, rotY: 0, isLofted: true },
-    'bed-b': { x: 4.3, y: 4.8, z: -4.55, rotY: 0, isLofted: true },
-    'desk-a': { x: -4.9, y: 0, z: -4.55, rotY: HALF_PI },
-    'desk-b': { x: 4.9, y: 0, z: -4.55, rotY: -HALF_PI },
-    'chair-a': { x: -3.25, y: 0, z: -4.55, rotY: HALF_PI },
-    'chair-b': { x: 3.25, y: 0, z: -4.55, rotY: -HALF_PI },
-    'item-sunset-lamp': { x: -5.5, y: 2.58, z: -3.3, rotY: 0 }
+    'bed-a': { x: -3.35, y: 4.8, z: -2.55, rotY: 0, isLofted: true },
+    'desk-a': { x: -4.0, y: 0, z: -2.55, rotY: HALF_PI },
+    'chair-a': { x: -2.3, y: 0, z: -2.55, rotY: HALF_PI },
+    'item-sunset-lamp': { x: -4.5, y: 2.58, z: -1.3, rotY: 0 }
   },
-  // Window desks: both desks side by side facing the north window, beds slide south
+  // Window desk: desk centered under the window facing out, plant moves to the free corner
   'window-desks': {
-    'bed-a': { x: -4.3, y: 0, z: -1.0, rotY: 0, isLofted: false },
-    'bed-b': { x: 4.3, y: 0, z: -1.0, rotY: 0, isLofted: false },
-    'desk-a': { x: -2.0, y: 0, z: -5.8, rotY: 0 },
-    'desk-b': { x: 2.0, y: 0, z: -5.8, rotY: 0 },
-    'chair-a': { x: -1.8, y: 0, z: -4.1, rotY: 0 },
-    'chair-b': { x: 1.8, y: 0, z: -4.1, rotY: 0 },
-    'item-plant': { x: 5.2, y: 0, z: -6.9, rotY: 0.4 },
-    'item-sunset-lamp': { x: -3.3, y: 2.58, z: -6.4, rotY: 0 }
+    'desk-a': { x: 0, y: 0, z: -4.0, rotY: 0 },
+    'chair-a': { x: 0, y: 0, z: -2.3, rotY: 0 },
+    'item-plant': { x: 3.9, y: 0, z: -5.2, rotY: 0.4 },
+    'item-sunset-lamp': { x: 1.3, y: 2.58, z: -4.5, rotY: 0 }
   }
 };
 
@@ -120,6 +114,7 @@ const isExpectedOverlap = (a, b) => {
 // Describe how an item sits relative to everything else.
 // Returns { restingOn: [names], conflicts: [names] } — conflicts are shown as warnings, never blocked.
 export function getPlacementIssues(item, allItems) {
+  if (item.mount === 'wall') return getWallIssues(item, allItems);
   const fp = getFootprint(item);
   const bottom = item.y || 0;
   const top = bottom + (item.height || 1.5);
@@ -127,7 +122,7 @@ export function getPlacementIssues(item, allItems) {
   const conflicts = [];
 
   allItems.forEach(other => {
-    if (other.id === item.id || isExpectedOverlap(item, other)) return;
+    if (other.id === item.id || other.mount === 'wall' || isExpectedOverlap(item, other)) return;
     if (!overlaps2D(fp, getFootprint(other))) return;
 
     const oBottom = other.y || 0;
@@ -140,8 +135,195 @@ export function getPlacementIssues(item, allItems) {
   });
 
   FIXED_ZONES.forEach(zone => {
+    if (item.type === 'rug') return; // flat rugs can run under the door swing
     if (bottom < zone.height && overlaps2D(fp, zone)) conflicts.push(zone.name);
   });
 
   return { restingOn, conflicts };
+}
+
+// ------------------------------------------------------------------
+// WALL-MOUNTED ITEMS (posters, string lights, mirrors)
+// A wall item stores `mount: 'wall'`, `wall` ('north'|'south'|'east'|'west'),
+// x/z flush against that wall, y = bottom edge height, and faces into the room.
+// "along" is the coordinate that runs along the wall: x for north/south, z for east/west.
+// ------------------------------------------------------------------
+export const WALLS = ['north', 'south', 'east', 'west'];
+
+export const WALL_FACING = {
+  north: 0, // wall at -Z, faces +Z
+  south: Math.PI,
+  west: HALF_PI,
+  east: -HALF_PI
+};
+
+// Things already on the walls that wall items should not cover
+export const WALL_ZONES = [
+  { wall: 'north', name: 'the window', min: -2.45, max: 2.45, yMin: 2.6, yMax: 7.0 },
+  { wall: 'south', name: 'the door', min: DOOR.minX - 0.1, max: DOOR.maxX + 0.1, yMin: 0, yMax: 7.1 },
+  { wall: 'west', name: 'the Bentley poster', min: -1.8, max: 1.8, yMin: 3.7, yMax: 6.3 },
+  { wall: 'east', name: 'the closet', min: CLOSET.minZ, max: CLOSET.maxZ, yMin: 0, yMax: 7.0 }
+];
+
+const wallLength = wall => (wall === 'north' || wall === 'south' ? ROOM_BOUNDS.width : ROOM_BOUNDS.length);
+
+export const wallAlong = item => (item.wall === 'north' || item.wall === 'south' ? item.x : item.z);
+
+// Snap an item flush onto a wall at the given along/height, clamped inside the wall surface
+export function placeOnWall(item, wall, along, y) {
+  const half = (item.width || 1.5) / 2;
+  const limit = wallLength(wall) / 2 - half - 0.05;
+  const a = Math.max(-limit, Math.min(limit, along));
+  const h = Math.max(0.5, Math.min(ROOM_BOUNDS.height - 0.5 - (item.height || 1), y));
+  const inset = (item.depth || 0.1) / 2 + 0.02;
+  const pos = {
+    north: { x: a, z: ROOM_BOUNDS.minZ + inset },
+    south: { x: a, z: ROOM_BOUNDS.maxZ - inset },
+    west: { x: ROOM_BOUNDS.minX + inset, z: a },
+    east: { x: ROOM_BOUNDS.maxX - inset, z: a }
+  }[wall];
+  return { wall, x: Number(pos.x.toFixed(2)), z: Number(pos.z.toFixed(2)), y: Number(h.toFixed(2)), rotY: WALL_FACING[wall] };
+}
+
+const wallRect = (item, along = wallAlong(item), y = item.y || 0) => ({
+  min: along - (item.width || 1.5) / 2,
+  max: along + (item.width || 1.5) / 2,
+  yMin: y,
+  yMax: y + (item.height || 1)
+});
+const rectsOverlap = (a, b) => a.min < b.max - EPS && a.max > b.min + EPS && a.yMin < b.yMax - EPS && a.yMax > b.yMin + EPS;
+
+// Wall-item conflicts: other wall items on the same wall, plus the window / door / closet
+export function getWallIssues(item, allItems) {
+  const r = wallRect(item);
+  const conflicts = [];
+  allItems.forEach(other => {
+    if (other.id === item.id || other.mount !== 'wall' || other.wall !== item.wall) return;
+    if (rectsOverlap(r, wallRect(other))) conflicts.push(other.name);
+  });
+  WALL_ZONES.forEach(z => {
+    if (z.wall === item.wall && rectsOverlap(r, z)) conflicts.push(z.name);
+  });
+  return { restingOn: [], conflicts };
+}
+
+// Preferred spots per wall-item type; the first free one wins.
+// North and west walls come first because they stay visible from the default dollhouse camera.
+const WALL_SLOTS = {
+  fairylights: [['west', -2.55, 6.6], ['east', -1.0, 6.6], ['south', 1.6, 6.6]],
+  mirror: [['west', 3.6, 0.6], ['south', 1.4, 0.6], ['north', 3.7, 0.6]],
+  default: [['north', 3.7, 4.0], ['west', 3.6, 4.2], ['north', -3.7, 4.0], ['west', -4.4, 4.4], ['east', -3.6, 4.3], ['east', 0.35, 4.2], ['south', 1.0, 4.6]]
+};
+
+export function findWallSlot(item, allItems) {
+  const slots = WALL_SLOTS[item.type] || WALL_SLOTS.default;
+  for (const [wall, along, y] of slots) {
+    const placed = { ...item, ...placeOnWall(item, wall, along, y) };
+    if (getWallIssues(placed, allItems).conflicts.length === 0) return placed;
+  }
+  const [wall, along, y] = slots[0];
+  return { ...item, ...placeOnWall(item, wall, along, y) };
+}
+
+// ------------------------------------------------------------------
+// SOFT MAGNETIC SNAPPING
+// Free movement everywhere, but within a small radius of a "prime" spot the item is eased toward it
+// (smoothstep weight), and fully locks in the last ~0.12 ft. No grid rounding.
+// ------------------------------------------------------------------
+export const SLOT_BY_TYPE = {
+  fridge: REALISTIC_DORM_SLOTS.applianceNook,
+  microwave: { ...REALISTIC_DORM_SLOTS.applianceNook, y: 2.8 },
+  plant: REALISTIC_DORM_SLOTS.plantSunlightCorner,
+  cart: REALISTIC_DORM_SLOTS.utilityCartSlot,
+  lamp: REALISTIC_DORM_SLOTS.deskLampSpot,
+  lightbar: REALISTIC_DORM_SLOTS.deskLampSpot,
+  rug: REALISTIC_DORM_SLOTS.rugCenter
+};
+
+const SNAP_RADIUS = 0.45;
+const SNAP_LOCK = 0.12;
+const WALL_SNAP = 0.5;
+const WALL_GAP = 0.05;
+const smooth = t => t * t * (3 - 2 * t);
+const pull = (from, to, dist, radius, lock) => {
+  if (dist <= lock) return to;
+  const w = smooth(1 - (dist - lock) / (radius - lock));
+  return from + (to - from) * w;
+};
+
+// Prime spots for a floor item: its layout home, its type slot, and (chairs) pulled up to a desk
+export function getSnapTargets(item, allItems, layoutName = 'default') {
+  const targets = [];
+  const home = LAYOUT_PRESETS[layoutName]?.[item.id] || LAYOUT_PRESETS.default[item.id] || SLOT_BY_TYPE[item.type];
+  if (home && Math.abs((home.y || 0) - (item.y || 0)) < 0.3) targets.push({ x: home.x, z: home.z, rotY: home.rotY ?? item.rotY });
+  if (item.type === 'chair') {
+    allItems
+      .filter(d => d.type === 'desk')
+      .forEach(desk => {
+        const r = desk.rotY || 0;
+        const off = (desk.depth || 2) / 2 + 0.75;
+        targets.push({ x: desk.x + Math.sin(r) * off, z: desk.z + Math.cos(r) * off, rotY: r });
+      });
+  }
+  return targets;
+}
+
+export function nearestSnapTarget(item, x, z, allItems, layoutName) {
+  let best = null;
+  getSnapTargets(item, allItems, layoutName).forEach(t => {
+    const d = Math.hypot(t.x - x, t.z - z);
+    if (!best || d < best.dist) best = { ...t, dist: d };
+  });
+  return best;
+}
+
+export function softSnapFloor(item, x, z, allItems, layoutName) {
+  let rotY = item.rotY || 0;
+  const t = nearestSnapTarget(item, x, z, allItems, layoutName);
+  if (t && t.dist < SNAP_RADIUS) {
+    x = pull(x, t.x, t.dist, SNAP_RADIUS, SNAP_LOCK);
+    z = pull(z, t.z, t.dist, SNAP_RADIUS, SNAP_LOCK);
+    if (t.dist <= SNAP_LOCK) rotY = t.rotY;
+  }
+  // Wall-flush: an edge close to a wall eases to sit just off it (rugs stay free)
+  if (item.type !== 'rug') {
+    const fp = getFootprint({ ...item, rotY }, x, z);
+    const gaps = [
+      [fp.minX - ROOM_BOUNDS.minX, -1, 'x'],
+      [ROOM_BOUNDS.maxX - fp.maxX, 1, 'x'],
+      [fp.minZ - ROOM_BOUNDS.minZ, -1, 'z'],
+      [ROOM_BOUNDS.maxZ - fp.maxZ, 1, 'z']
+    ];
+    gaps.forEach(([gap, dir, axis]) => {
+      if (gap > WALL_GAP && gap < WALL_SNAP) {
+        const shift = pull(0, gap - WALL_GAP, gap - WALL_GAP, WALL_SNAP - WALL_GAP, SNAP_LOCK) * dir;
+        if (axis === 'x') x += shift;
+        else z += shift;
+      }
+    });
+  }
+  return { x, z, rotY };
+}
+
+// Wall items: ease to eye level (center ~5 ft) and to center over desk/bed/dresser against that wall
+export function softSnapWall(item, wall, along, y, allItems) {
+  const h = item.height || 1;
+  const eye = 5 - h / 2;
+  const dy = Math.abs(y - eye);
+  if (item.type !== 'fairylights' && item.type !== 'mirror' && dy < SNAP_RADIUS) y = pull(y, eye, dy, SNAP_RADIUS, SNAP_LOCK);
+  const wallPos = { north: ROOM_BOUNDS.minZ, south: ROOM_BOUNDS.maxZ, west: ROOM_BOUNDS.minX, east: ROOM_BOUNDS.maxX }[wall];
+  const isNS = wall === 'north' || wall === 'south';
+  let best = null;
+  allItems
+    .filter(f => f.mount !== 'wall' && ['desk', 'bed', 'dresser'].includes(f.type))
+    .forEach(f => {
+      const fp = getFootprint(f);
+      const distToWall = isNS ? Math.min(Math.abs(fp.minZ - wallPos), Math.abs(fp.maxZ - wallPos)) : Math.min(Math.abs(fp.minX - wallPos), Math.abs(fp.maxX - wallPos));
+      if (distToWall > 0.6) return;
+      const c = isNS ? f.x : f.z;
+      const d = Math.abs(c - along);
+      if (!best || d < best.d) best = { c, d };
+    });
+  if (best && best.d < SNAP_RADIUS) along = pull(along, best.c, best.d, SNAP_RADIUS, SNAP_LOCK);
+  return { along, y };
 }

@@ -73,7 +73,7 @@ export function processUserChatCommand(userMessage, dormState) {
   if (query.includes('loft') || query.includes('lift bed') || query.includes('space') || query.includes('maximize')) {
     dormState.applyLayoutPreset('lofted');
     return {
-      reply: "🛏️⬆️ **Lofted Bed Layout Applied**!\n\n• **Space Gained**: Elevated Bed A and Bed B so your study desks slide directly underneath. In Miller Hall's 192 sq ft footprint, this unlocks **45+ square feet of open central floor space** for a lounge rug or yoga mat!",
+      reply: "🛏️⬆️ **Lofted Bed Layout Applied**!\n\n• **Space Gained**: Your bed is raised and the desk + chair slide underneath, freeing the whole east wall of your 10×12 single for a reading chair, mirror or extra storage.",
       action: 'Applied Lofted Beds Preset',
       canUndo: true
     };
@@ -82,8 +82,8 @@ export function processUserChatCommand(userMessage, dormState) {
   if (query.includes('window desk') || query.includes('desk by window') || query.includes('desks near window') || query.includes('view')) {
     dormState.applyLayoutPreset('window-desks');
     return {
-      reply: "🪟 **Desks Repositioned Under North Window**!\n\n• **Design Rationale**: Maximizes natural daytime reading light overlooking the Bentley campus green, keeping study energy high and reducing eye strain.",
-      action: 'Desks Moved to Window',
+      reply: "🪟 **Desk Moved Under the Window**!\n\n• **Design Rationale**: Maximizes natural daytime reading light overlooking the Bentley campus green, keeping study energy high and reducing eye strain.",
+      action: 'Desk Moved to Window',
       canUndo: true
     };
   }
@@ -91,7 +91,7 @@ export function processUserChatCommand(userMessage, dormState) {
   if (query.includes('reset') || query.includes('default') || query.includes('original')) {
     dormState.applyLayoutPreset('default');
     return {
-      reply: "🔄 **Reset to Bentley Miller Hall Default Layout**.\n\nBeds placed along opposite walls (Bed A West, Bed B East) with personal desks situated toward the doorway.",
+      reply: "🔄 **Reset to Bentley Miller Hall Default Layout**.\n\nBed along the west wall with its head by the window, desk and chair on the east wall, fridge by the door.",
       action: 'Reset to Default Layout',
       canUndo: true
     };
@@ -160,11 +160,10 @@ export function processUserChatCommand(userMessage, dormState) {
 
   // 5. BUDGET & ROOMMATE EXPENSE BREAKDOWN
   if (query.includes('budget') || query.includes('cost') || query.includes('spent') || query.includes('split') || query.includes('price')) {
-    const total = dormState.shoppingList.reduce((acc, item) => acc + item.price, 0);
+    const total = dormState.totalSpent ?? dormState.shoppingList.reduce((acc, item) => acc + item.price, 0);
     const remaining = dormState.totalBudget - total;
-    const perPerson = total / Math.max(1, dormState.roommates.length);
     return {
-      reply: `💰 **Budget Status Breakdown**:\n\n• **Total Shared Target**: $${dormState.totalBudget}\n• **Total Shopping Cart**: $${total.toFixed(2)}\n• **Cost per Roommate**: $${perPerson.toFixed(2)}\n• **Remaining Cushion**: $${remaining.toFixed(2)} ${remaining >= 0 ? 'under budget ✅' : 'over budget ⚠️'}`,
+      reply: `💰 **Budget Status Breakdown**:\n\n• **Your Budget**: $${dormState.totalBudget}\n• **Still to Buy**: $${total.toFixed(2)}\n• **Remaining Cushion**: $${remaining.toFixed(2)} ${remaining >= 0 ? 'under budget ✅' : 'over budget ⚠️'}`,
       action: null,
       canUndo: false
     };
@@ -213,7 +212,7 @@ export function processUserChatCommand(userMessage, dormState) {
 
   // DEFAULT
   return {
-    reply: `I'm on it! For your 12×16 Miller Hall room, here are some commands you can try:\n• *"Loft the beds to save floor space"*\n• *"Move desks by the window"*\n• *"Add a mini fridge"*\n• *"Switch theme to Modern Tech"* or *"Warm Boho"*\n• *"What is our budget status?"*\n• *"What are Bentley microwave rules?"*`,
+    reply: `I'm on it! For your 10×12 Miller Hall single, here are some commands you can try:\n• *"Loft the bed to save floor space"*\n• *"Move my desk by the window"*\n• *"Add a mini fridge"*\n• *"Switch theme to Modern Tech"* or *"Warm Boho"*\n• *"What is our budget status?"*\n• *"What are Bentley microwave rules?"*`,
     action: null,
     canUndo: false
   };

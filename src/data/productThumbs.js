@@ -76,6 +76,20 @@ const ILLUSTRATIONS = {
     '#F3EADC',
     `<path d="M70 166 V76 a30 30 0 0 1 60 0 V166 z" fill="#FFFFFF" stroke="${WOOD}" stroke-width="7"/><path d="M84 150 V84 a16 16 0 0 1 16 -16" fill="none" stroke="#C9D6E3" stroke-width="6" stroke-linecap="round"/>`
   ),
+  'poster-art-print': frame(
+    '#F3EADC',
+    `<rect x="62" y="34" width="76" height="104" rx="4" fill="${WOOD}"/><rect x="69" y="41" width="62" height="90" fill="#FFFFFF"/><circle cx="88" cy="74" r="16" fill="${TERRA}"/><rect x="96" y="88" width="28" height="34" rx="14" fill="${NAVY}"/><rect x="76" y="104" width="24" height="18" fill="${MUSTARD}"/>`
+  ),
+  'poster-pennant': frame(
+    '#E4E5F0',
+    `<path d="M40 70 L168 98 L40 126 Z" fill="${NAVY}"/><rect x="34" y="62" width="10" height="72" rx="3" fill="${MUSTARD}"/><text x="92" y="104" font-family="Georgia,serif" font-size="17" font-weight="700" fill="${CREAM}" text-anchor="middle">FALCONS</text>`
+  ),
+  'poster-gallery-set': frame(
+    '#E6EDE3',
+    [[34, 40, 40, 50], [80, 40, 40, 50], [126, 40, 40, 50], [34, 98, 40, 50], [80, 98, 40, 50], [126, 98, 40, 50]]
+      .map(([x, y, w, h], i) => `<rect x="${x}" y="${y}" width="${w}" height="${h}" rx="3" fill="${WOOD}"/><rect x="${x + 5}" y="${y + 5}" width="${w - 10}" height="${h - 10}" fill="#FFFFFF"/><ellipse cx="${x + w / 2}" cy="${y + h / 2}" rx="7" ry="12" fill="${[LEAF, '#8FA58A', LEAF, TERRA, LEAF, '#8FA58A'][i]}"/>`)
+      .join('')
+  ),
   'plant-monstera-fake': frame(
     '#E6EDE3',
     `<path d="M100 120 C80 96 62 92 50 66 C76 66 92 82 100 104 M100 120 C118 92 136 84 150 58 C124 62 108 80 100 104 M100 120 C98 92 104 66 100 38" stroke="${LEAF}" stroke-width="5" fill="none"/><ellipse cx="62" cy="76" rx="22" ry="13" fill="${LEAF}" transform="rotate(30 62 76)"/><ellipse cx="138" cy="68" rx="22" ry="13" fill="${LEAF}" transform="rotate(-30 138 68)"/><ellipse cx="100" cy="46" rx="13" ry="20" fill="#5B7A4B"/><path d="M70 118 h60 l-8 46 h-44 z" fill="${TERRA}"/>`

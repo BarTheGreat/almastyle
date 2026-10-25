@@ -292,7 +292,7 @@ export const CATALOG_PRODUCTS = [
     imageUrl: 'https://images.unsplash.com/photo-1512496015851-a90fb38ba796?auto=format&fit=crop&w=400&q=80',
     badge: 'Command Strip Hangable',
     description: 'Hang over Miller Hall north window or behind headboards for warm ambient aesthetic.',
-    threeD: { type: 'fairylights', color: '#FEF08A' }
+    threeD: { type: 'fairylights', mount: 'wall', color: '#FFD58A', width: 4.4, depth: 0.12, height: 0.7 }
   },
 
   // DECOR & ACCESSORIES
@@ -309,7 +309,52 @@ export const CATALOG_PRODUCTS = [
     imageUrl: 'https://images.unsplash.com/photo-1618221195710-dd6b41faaea6?auto=format&fit=crop&w=400&q=80',
     badge: 'Fits Next to Closet',
     description: 'Sleek aluminum frame, HD shatterproof glass. Leans securely against wall or stands free.',
-    threeD: { type: 'mirror', color: '#E2E8F0', width: 1.7, depth: 0.2, height: 5.3 }
+    threeD: { type: 'mirror', mount: 'wall', color: '#E2E8F0', width: 1.7, depth: 0.12, height: 5.3 }
+  },
+  {
+    id: 'poster-art-print',
+    title: 'Framed Abstract Art Print 18x24" – Terracotta & Navy Shapes',
+    brand: 'Haus & Hues',
+    category: 'Decor',
+    price: 24.99,
+    rating: 4.7,
+    reviews: 6400,
+    dimensions: { wInches: 18.0, dInches: 1.0, hInches: 24.0 },
+    amazonUrl: 'https://www.amazon.com/s?k=framed+abstract+art+print+18x24',
+    imageUrl: '',
+    badge: 'Command Strip Hangable',
+    description: 'Lightweight frame that hangs on Command strips — no nails, no damage charges.',
+    threeD: { type: 'poster', mount: 'wall', color: '#E06B4A', width: 1.5, depth: 0.08, height: 2.0 }
+  },
+  {
+    id: 'poster-pennant',
+    title: 'Bentley Falcons Felt Pennant Banner 12x30"',
+    brand: 'Campus Colors',
+    category: 'Decor',
+    price: 14.99,
+    rating: 4.8,
+    reviews: 2100,
+    dimensions: { wInches: 30.0, dInches: 0.5, hInches: 12.0 },
+    amazonUrl: 'https://www.amazon.com/s?k=felt+college+pennant+banner',
+    imageUrl: '',
+    badge: 'School Spirit',
+    description: 'Classic felt pennant for above the desk or bed.',
+    threeD: { type: 'pennant', mount: 'wall', color: '#1F2244', width: 2.5, depth: 0.05, height: 1.0 }
+  },
+  {
+    id: 'poster-gallery-set',
+    title: 'Gallery Wall Set – 6 Botanical Prints with Frames',
+    brand: 'Haus & Hues',
+    category: 'Decor',
+    price: 32.99,
+    rating: 4.6,
+    reviews: 3900,
+    dimensions: { wInches: 36.0, dInches: 1.0, hInches: 26.0 },
+    amazonUrl: 'https://www.amazon.com/s?k=botanical+gallery+wall+set+framed',
+    imageUrl: '',
+    badge: 'Instant Gallery Wall',
+    description: 'Six small framed prints arranged as a ready-made gallery wall.',
+    threeD: { type: 'gallery', mount: 'wall', color: '#6E8F5C', width: 3.0, depth: 0.08, height: 2.2 }
   },
   {
     id: 'plant-monstera-fake',

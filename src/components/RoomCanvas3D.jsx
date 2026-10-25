@@ -4,7 +4,7 @@ import * as THREE from 'three';
 import { OrbitControls } from 'three/examples/jsm/controls/OrbitControls.js';
 import { RoundedBoxGeometry } from 'three/examples/jsm/geometries/RoundedBoxGeometry.js';
 import { useDorm } from '../context/DormContext';
-import { getPlacementIssues, getFootprint } from '../utils/roomPhysics';
+import { getPlacementIssues, getFootprint, ROOM_BOUNDS, DOOR, CLOSET, nearestSnapTarget } from '../utils/roomPhysics';
 import { 
   Layers, 
   Compass, 
@@ -23,6 +23,53 @@ import {
   Sparkles,
   ExternalLink
 } from 'lucide-react';
+
+// Printed artwork for wall items, drawn once per type and cached
+const artTextureCache = {};
+function getArtTexture(type) {
+  if (artTextureCache[type]) return artTextureCache[type];
+  const c = document.createElement('canvas');
+  c.width = 256;
+  c.height = 320;
+  const g = c.getContext('2d');
+  if (type === 'gallery') {
+    g.fillStyle = '#F3EADC';
+    g.fillRect(0, 0, 256, 320);
+    const leaf = ['#6E8F5C', '#8FA58A', '#E06B4A', '#6E8F5C', '#F1B84B', '#8FA58A'];
+    [[16, 20], [96, 20], [176, 20], [16, 170], [96, 170], [176, 170]].forEach(([x, y], i) => {
+      g.fillStyle = '#C39A72';
+      g.fillRect(x, y, 64, 130);
+      g.fillStyle = '#FFFFFF';
+      g.fillRect(x + 6, y + 6, 52, 118);
+      g.fillStyle = leaf[i];
+      g.beginPath();
+      g.ellipse(x + 32, y + 65, 12, 30, 0.3, 0, Math.PI * 2);
+      g.fill();
+    });
+  } else if (type === 'pennant') {
+    g.fillStyle = '#1F2244';
+    g.fillRect(0, 0, 256, 320);
+    g.fillStyle = '#F0E2CC';
+    g.font = 'bold 44px Georgia, serif';
+    g.textAlign = 'center';
+    g.fillText('FALCONS', 110, 175);
+  } else {
+    g.fillStyle = '#FFFFFF';
+    g.fillRect(0, 0, 256, 320);
+    g.fillStyle = '#E06B4A';
+    g.beginPath();
+    g.arc(90, 110, 56, 0, Math.PI * 2);
+    g.fill();
+    g.fillStyle = '#1F2244';
+    g.fillRect(120, 150, 90, 130);
+    g.fillStyle = '#F1B84B';
+    g.fillRect(50, 200, 80, 60);
+  }
+  const tex = new THREE.CanvasTexture(c);
+  tex.colorSpace = THREE.SRGBColorSpace;
+  artTextureCache[type] = tex;
+  return tex;
+}
 
 export default function RoomCanvas3D() {
   const containerRef = useRef(null);
@@ -49,12 +96,20 @@ export default function RoomCanvas3D() {
   const mouseRef = useRef(new THREE.Vector2());
   const dragOffsetRef = useRef({ x: 0, z: 0 });
   const roomItemsRef = useRef([]);
+  const [ghostTick, setGhostTick] = useState(0);
+  const dragWallOffsetRef = useRef({ along: 0, y: 0 });
+  const glassMatRef = useRef(null);
+  const windowTexRef = useRef({ day: null, night: null });
+  // First-person walk state
+  const walkRef = useRef({ yaw: 0, pitch: -0.08, pos: new THREE.Vector3(), keys: new Set(), tapped: new Set(), looking: false, lastX: 0, lastY: 0 });
 
   const {
     roomItems,
     selectedItemId,
     setSelectedItemId,
     moveItem,
+    moveWallItem,
+    activeLayoutRef,
     rotateItem,
     removeItem,
     viewMode,
@@ -114,7 +169,7 @@ export default function RoomCanvas3D() {
     // inside BOTH the vertical and horizontal field of view, so narrow canvases pull the camera back.
     frameDefaultRef.current = () => {
       const aspect = camera.aspect || 1;
-      const roomRadius = 10.6;
+      const roomRadius = Math.hypot(ROOM_BOUNDS.width / 2, ROOM_BOUNDS.length / 2, 4.25) + 0.6;
       const halfV = THREE.MathUtils.degToRad(camera.fov / 2);
       const halfH = Math.atan(Math.tan(halfV) * aspect);
       const dist = roomRadius / Math.sin(Math.min(halfV, halfH));
@@ -138,8 +193,8 @@ export default function RoomCanvas3D() {
     const roomGroup = new THREE.Group();
     roomGroup.name = 'room_architecture';
 
-    const roomW = 12; // feet
-    const roomL = 16; // feet
+    const roomW = ROOM_BOUNDS.width; // feet
+    const roomL = ROOM_BOUNDS.length; // feet
     const roomH = 8.5; // feet
     const wallT = 0.35; // wall thickness
     const stubH = 0.6; // height of the always-visible cut wall stub
@@ -206,11 +261,11 @@ export default function RoomCanvas3D() {
     floorRef.current = floor;
 
     // Floor Grid (1 foot) - only shown in the 2D floor plan
-    const gridHelper = new THREE.GridHelper(16, 16, 0x1f2244, 0x1f2244);
+    const gridHelper = new THREE.GridHelper(roomL, roomL, 0x1f2244, 0x1f2244);
     gridHelper.material.transparent = true;
     gridHelper.material.opacity = 0.14;
     gridHelper.position.y = 0.01;
-    gridHelper.scale.set(roomW / 16, 1, 1);
+    gridHelper.scale.set(roomW / roomL, 1, 1);
     gridHelper.visible = false;
     roomGroup.add(gridHelper);
     gridRef.current = gridHelper;
@@ -220,12 +275,12 @@ export default function RoomCanvas3D() {
     const wallMat = new THREE.MeshStandardMaterial({ color: 0xf6f1ea, roughness: 0.92 });
     const wallCapMat = new THREE.MeshStandardMaterial({ color: 0xeadfcf, roughness: 0.95 });
     const wallGroups = [];
-    const makeWall = (normal, point) => {
+    const makeWall = (normal, point, name) => {
       const group = new THREE.Group();
       const stub = new THREE.Group();
       roomGroup.add(group);
       roomGroup.add(stub);
-      wallGroups.push({ group, normal, point });
+      wallGroups.push({ group, normal, point, name });
       return { group, stub };
     };
     const addWallSegment = (wall, cx, cz, sx, sz, y0, y1) => {
@@ -242,10 +297,10 @@ export default function RoomCanvas3D() {
     };
 
     const fullW = roomW + wallT * 2;
-    const northWall = makeWall(new THREE.Vector3(0, 0, -1), new THREE.Vector3(0, 0, -roomL / 2));
-    const southWall = makeWall(new THREE.Vector3(0, 0, 1), new THREE.Vector3(0, 0, roomL / 2));
-    const westWall = makeWall(new THREE.Vector3(-1, 0, 0), new THREE.Vector3(-roomW / 2, 0, 0));
-    const eastWall = makeWall(new THREE.Vector3(1, 0, 0), new THREE.Vector3(roomW / 2, 0, 0));
+    const northWall = makeWall(new THREE.Vector3(0, 0, -1), new THREE.Vector3(0, 0, -roomL / 2), 'north');
+    const southWall = makeWall(new THREE.Vector3(0, 0, 1), new THREE.Vector3(0, 0, roomL / 2), 'south');
+    const westWall = makeWall(new THREE.Vector3(-1, 0, 0), new THREE.Vector3(-roomW / 2, 0, 0), 'west');
+    const eastWall = makeWall(new THREE.Vector3(1, 0, 0), new THREE.Vector3(roomW / 2, 0, 0), 'east');
 
     // North wall with window opening (window 4.5 wide, from y=2.8 to 6.8)
     const nz = -roomL / 2 - wallT / 2;
@@ -257,7 +312,7 @@ export default function RoomCanvas3D() {
 
     // South wall with door opening (door 3ft wide centered at x=-3.5)
     const sz = roomL / 2 + wallT / 2;
-    const doorL = -5.0, doorR = -2.0;
+    const doorL = DOOR.minX, doorR = DOOR.maxX;
     addWallSegment(southWall, (-fullW / 2 + doorL) / 2, sz, doorL + fullW / 2, wallT, 0, roomH);
     addWallSegment(southWall, (doorR + fullW / 2) / 2, sz, fullW / 2 - doorR, wallT, 0, roomH);
     addWallSegment(southWall, (doorL + doorR) / 2, sz, doorR - doorL, wallT, 7.0, roomH);
@@ -303,7 +358,44 @@ export default function RoomCanvas3D() {
 
     const glassTex = new THREE.CanvasTexture(canvas);
     glassTex.colorSpace = THREE.SRGBColorSpace;
+
+    // Night view: navy sky, moon, stars, dark campus silhouette
+    const nightCanvas = document.createElement('canvas');
+    nightCanvas.width = 512;
+    nightCanvas.height = 512;
+    const nCtx = nightCanvas.getContext('2d');
+    const nightGrad = nCtx.createLinearGradient(0, 0, 0, 420);
+    nightGrad.addColorStop(0, '#0E1030');
+    nightGrad.addColorStop(1, '#2E3466');
+    nCtx.fillStyle = nightGrad;
+    nCtx.fillRect(0, 0, 512, 512);
+    nCtx.fillStyle = '#FFFFFF';
+    [[60, 60, 2], [130, 120, 1.5], [210, 40, 2], [300, 90, 1.5], [420, 50, 2], [460, 150, 1.5], [90, 200, 1.5], [250, 180, 2], [360, 220, 1.5], [180, 260, 1.2]].forEach(([x, y, r]) => {
+      nCtx.beginPath();
+      nCtx.arc(x, y, r, 0, Math.PI * 2);
+      nCtx.fill();
+    });
+    nCtx.fillStyle = '#F7EBC8';
+    nCtx.beginPath();
+    nCtx.arc(380, 120, 34, 0, Math.PI * 2);
+    nCtx.fill();
+    nCtx.fillStyle = '#0E1030';
+    nCtx.beginPath();
+    nCtx.arc(396, 108, 30, 0, Math.PI * 2);
+    nCtx.fill();
+    nCtx.fillStyle = '#1A1C3D';
+    nCtx.beginPath();
+    nCtx.arc(140, 470, 170, 0, Math.PI * 2);
+    nCtx.arc(390, 450, 190, 0, Math.PI * 2);
+    nCtx.fill();
+    nCtx.fillStyle = '#F1B84B';
+    [[300, 330], [330, 330], [300, 360], [360, 345]].forEach(([x, y]) => nCtx.fillRect(x, y, 10, 14)); // distant lit windows
+    const nightTex = new THREE.CanvasTexture(nightCanvas);
+    nightTex.colorSpace = THREE.SRGBColorSpace;
+    windowTexRef.current = { day: glassTex, night: nightTex };
+
     const glassMat = new THREE.MeshBasicMaterial({ map: glassTex, side: THREE.DoubleSide, toneMapped: false });
+    glassMatRef.current = glassMat;
     const windowGlass = new THREE.Mesh(new THREE.PlaneGeometry(4.5, 4.0), glassMat);
     windowGlass.position.set(0, 4.8, nz - 0.05);
     northWall.group.add(windowGlass);
@@ -319,7 +411,7 @@ export default function RoomCanvas3D() {
 
     // Heating Radiator under window
     const radiator = new THREE.Mesh(
-      new RoundedBoxGeometry(4.2, 1.4, 0.5, 2, 0.08),
+      new RoundedBoxGeometry(3.2, 1.4, 0.5, 2, 0.08),
       new THREE.MeshStandardMaterial({ color: 0xf2ece3, roughness: 0.5 })
     );
     radiator.position.set(0, 0.85, -roomL / 2 + 0.3);
@@ -329,22 +421,22 @@ export default function RoomCanvas3D() {
 
     // East Built-in Closets (Miller Hall signature) - cut away with the east wall, footprint stays
     const closetMat = new THREE.MeshStandardMaterial({ color: 0xece4d8, roughness: 0.8 });
-    const closet = new THREE.Mesh(new RoundedBoxGeometry(2.0, 7.0, 3.2, 2, 0.06), closetMat);
-    closet.position.set(roomW / 2 - 1.0, 3.5, 5.8);
+    const closet = new THREE.Mesh(new RoundedBoxGeometry(2.0, 7.0, CLOSET.maxZ - CLOSET.minZ, 2, 0.06), closetMat);
+    closet.position.set(roomW / 2 - 1.0, 3.5, (CLOSET.minZ + CLOSET.maxZ) / 2);
     closet.castShadow = true;
     closet.receiveShadow = true;
     eastWall.group.add(closet);
-    const closetStub = new THREE.Mesh(new THREE.BoxGeometry(2.0, stubH, 3.2), wallCapMat);
-    closetStub.position.set(roomW / 2 - 1.0, stubH / 2, 5.8);
+    const closetStub = new THREE.Mesh(new THREE.BoxGeometry(2.0, stubH, CLOSET.maxZ - CLOSET.minZ), wallCapMat);
+    closetStub.position.set(roomW / 2 - 1.0, stubH / 2, (CLOSET.minZ + CLOSET.maxZ) / 2);
     closetStub.receiveShadow = true;
     eastWall.stub.add(closetStub);
     const closetLine = new THREE.Mesh(
       new THREE.BoxGeometry(0.02, 6.6, 0.03),
       new THREE.MeshStandardMaterial({ color: 0xc9b9a3 })
     );
-    closetLine.position.set(roomW / 2 - 2.01, 3.5, 5.8);
+    closetLine.position.set(roomW / 2 - 2.01, 3.5, (CLOSET.minZ + CLOSET.maxZ) / 2);
     eastWall.group.add(closetLine);
-    [5.55, 6.05].forEach((zz) => {
+    [-0.25, 0.25].map(o => (CLOSET.minZ + CLOSET.maxZ) / 2 + o).forEach((zz) => {
       const knob = new THREE.Mesh(new THREE.SphereGeometry(0.06, 12, 12), new THREE.MeshStandardMaterial({ color: 0x1f2244, roughness: 0.4 }));
       knob.position.set(roomW / 2 - 2.04, 3.6, zz);
       eastWall.group.add(knob);
@@ -352,19 +444,19 @@ export default function RoomCanvas3D() {
 
     // South wall door (wood) + lever handle
     const doorMat = new THREE.MeshStandardMaterial({ color: 0xd9bf9b, roughness: 0.7 });
-    const door = new THREE.Mesh(new RoundedBoxGeometry(2.9, 6.95, 0.15, 2, 0.04), doorMat);
-    door.position.set(-3.5, 3.48, roomL / 2 + 0.02);
+    const door = new THREE.Mesh(new RoundedBoxGeometry(doorR - doorL - 0.1, 6.95, 0.15, 2, 0.04), doorMat);
+    door.position.set((doorL + doorR) / 2, 3.48, roomL / 2 + 0.02);
     door.castShadow = true;
     southWall.group.add(door);
 
     const leverMat = new THREE.MeshStandardMaterial({ color: 0x1f2244, metalness: 0.4, roughness: 0.35 });
     const leverStem = new THREE.Mesh(new THREE.CylinderGeometry(0.03, 0.03, 0.2), leverMat);
     leverStem.rotation.x = Math.PI / 2;
-    leverStem.position.set(-2.4, 3.2, roomL / 2 - 0.1);
+    leverStem.position.set(doorR - 0.4, 3.2, roomL / 2 - 0.1);
     southWall.group.add(leverStem);
     const leverBar = new THREE.Mesh(new THREE.CylinderGeometry(0.04, 0.04, 0.5), leverMat);
     leverBar.rotation.z = Math.PI / 2;
-    leverBar.position.set(-2.6, 3.2, roomL / 2 - 0.18);
+    leverBar.position.set(doorR - 0.6, 3.2, roomL / 2 - 0.18);
     southWall.group.add(leverBar);
 
     // Bentley Collegiate Framed Art on West Wall
@@ -414,7 +506,7 @@ export default function RoomCanvas3D() {
     clearanceGroup.name = 'clearance_zones';
 
     // 1. Entrance Door Swing Arc (3.0 ft swing radius)
-    const swingGeo = new THREE.RingGeometry(0.2, 3.0, 32, 1, 0, Math.PI / 2);
+    const swingGeo = new THREE.RingGeometry(0.2, doorR - doorL, 32, 1, 0, Math.PI / 2);
     const swingMat = new THREE.MeshBasicMaterial({
       color: 0xf1b84b,
       transparent: true,
@@ -423,11 +515,11 @@ export default function RoomCanvas3D() {
     });
     const doorSwing = new THREE.Mesh(swingGeo, swingMat);
     doorSwing.rotation.x = -Math.PI / 2;
-    doorSwing.position.set(-5.0, 0.012, roomL / 2); // hinge at the door's west edge, swinging into the room
+    doorSwing.position.set(doorL, 0.012, roomL / 2); // hinge at the door's west edge, swinging into the room
     clearanceGroup.add(doorSwing);
 
     // 2. Closet Door Clearance Zone (2ft depth in front of closet)
-    const closetZoneGeo = new THREE.PlaneGeometry(2.2, 3.2);
+    const closetZoneGeo = new THREE.PlaneGeometry(2.2, CLOSET.maxZ - CLOSET.minZ);
     const closetZoneMat = new THREE.MeshBasicMaterial({
       color: 0xe06b4a,
       transparent: true,
@@ -436,7 +528,7 @@ export default function RoomCanvas3D() {
     });
     const closetZone = new THREE.Mesh(closetZoneGeo, closetZoneMat);
     closetZone.rotation.x = -Math.PI / 2;
-    closetZone.position.set(roomW / 2 - 2.1, 0.012, 5.8);
+    closetZone.position.set(roomW / 2 - 2.1, 0.012, (CLOSET.minZ + CLOSET.maxZ) / 2);
     clearanceGroup.add(closetZone);
 
     scene.add(clearanceGroup);
@@ -447,15 +539,55 @@ export default function RoomCanvas3D() {
     // ----------------------------------------------------
     const domElement = renderer.domElement;
 
-    const handlePointerDown = (event) => {
+    // Which visible wall is under a ray, and where on it (along-wall coordinate + height)
+    const pickWall = (ray) => {
+      const o = ray.origin;
+      const d = ray.direction;
+      const walls = [
+        { wall: 'north', axis: 'z', at: -roomL / 2, normal: new THREE.Vector3(0, 0, -1) },
+        { wall: 'south', axis: 'z', at: roomL / 2, normal: new THREE.Vector3(0, 0, 1) },
+        { wall: 'west', axis: 'x', at: -roomW / 2, normal: new THREE.Vector3(-1, 0, 0) },
+        { wall: 'east', axis: 'x', at: roomW / 2, normal: new THREE.Vector3(1, 0, 0) }
+      ];
+      let best = null;
+      walls.forEach(w => {
+        // Skip walls cut away for the dollhouse view (camera is outside them)
+        const camSide = (w.axis === 'z' ? camera.position.z - w.at : camera.position.x - w.at) * (w.axis === 'z' ? w.normal.z : w.normal.x);
+        if (camSide > 0.2) return;
+        const dc = w.axis === 'z' ? d.z : d.x;
+        if (Math.abs(dc) < 1e-6) return;
+        const t = (w.at - (w.axis === 'z' ? o.z : o.x)) / dc;
+        if (t <= 0) return;
+        const pt = o.clone().addScaledVector(d, t);
+        const along = w.axis === 'z' ? pt.x : pt.z;
+        const half = w.axis === 'z' ? roomW / 2 : roomL / 2;
+        if (Math.abs(along) > half + 0.5 || pt.y < -0.5 || pt.y > roomH + 0.5) return;
+        if (!best || t < best.t) best = { wall: w.wall, along, y: pt.y, t };
+      });
+      return best;
+    };
+    const alongOf = (item) => (item.wall === 'north' || item.wall === 'south' ? item.x : item.z);
+
+    const setMouse = (event) => {
       const rect = domElement.getBoundingClientRect();
       mouseRef.current.x = ((event.clientX - rect.left) / rect.width) * 2 - 1;
       mouseRef.current.y = -((event.clientY - rect.top) / rect.height) * 2 + 1;
-
       raycasterRef.current.setFromCamera(mouseRef.current, camera);
+    };
 
+    const handlePointerDown = (event) => {
+      // Walk mode: drag anywhere to look around
+      if (viewModeRef.current === 'walkthrough') {
+        const walk = walkRef.current;
+        walk.looking = true;
+        walk.lastX = event.clientX;
+        walk.lastY = event.clientY;
+        return;
+      }
+
+      setMouse(event);
       const interactiveMeshes = [];
-      meshesMapRef.current.forEach((mesh, key) => { if (!String(key).startsWith('warn-')) interactiveMeshes.push(mesh); });
+      meshesMapRef.current.forEach((mesh, key) => { if (!String(key).startsWith('warn-') && key !== 'snap-ghost') interactiveMeshes.push(mesh); });
 
       const intersects = raycasterRef.current.intersectObjects(interactiveMeshes, true);
 
@@ -471,11 +603,18 @@ export default function RoomCanvas3D() {
           draggedItemIdRef.current = itemId;
           // Remember where on the item it was grabbed so it doesn't jump to the cursor
           const grabbed = roomItemsRef.current.find(i => i.id === itemId);
-          const hit = new THREE.Vector3();
-          if (grabbed && raycasterRef.current.ray.intersectPlane(dragPlaneRef.current, hit)) {
-            dragOffsetRef.current = { x: grabbed.x - hit.x, z: grabbed.z - hit.z };
+          if (grabbed?.mount === 'wall') {
+            const wallHit = pickWall(raycasterRef.current.ray);
+            dragWallOffsetRef.current = wallHit && wallHit.wall === grabbed.wall
+              ? { along: alongOf(grabbed) - wallHit.along, y: grabbed.y - wallHit.y }
+              : { along: 0, y: -grabbed.height / 2 };
           } else {
-            dragOffsetRef.current = { x: 0, z: 0 };
+            const hit = new THREE.Vector3();
+            if (grabbed && raycasterRef.current.ray.intersectPlane(dragPlaneRef.current, hit)) {
+              dragOffsetRef.current = { x: grabbed.x - hit.x, z: grabbed.z - hit.z };
+            } else {
+              dragOffsetRef.current = { x: 0, z: 0 };
+            }
           }
           controls.enabled = false; // Disable orbit camera while dragging
         }
@@ -483,13 +622,28 @@ export default function RoomCanvas3D() {
     };
 
     const handlePointerMove = (event) => {
+      const walk = walkRef.current;
+      if (walk.looking) {
+        walk.yaw -= (event.clientX - walk.lastX) * 0.005;
+        walk.pitch = Math.max(-1.2, Math.min(1.2, walk.pitch - (event.clientY - walk.lastY) * 0.005));
+        walk.lastX = event.clientX;
+        walk.lastY = event.clientY;
+        return;
+      }
       if (!isDraggingRef.current || !draggedItemIdRef.current) return;
 
-      const rect = domElement.getBoundingClientRect();
-      mouseRef.current.x = ((event.clientX - rect.left) / rect.width) * 2 - 1;
-      mouseRef.current.y = -((event.clientY - rect.top) / rect.height) * 2 + 1;
+      setMouse(event);
+      const dragged = roomItemsRef.current.find(i => i.id === draggedItemIdRef.current);
 
-      raycasterRef.current.setFromCamera(mouseRef.current, camera);
+      if (dragged?.mount === 'wall') {
+        // Slide along whichever wall is under the cursor; vertical motion changes height
+        const wallHit = pickWall(raycasterRef.current.ray);
+        if (wallHit) {
+          const off = dragWallOffsetRef.current;
+          moveWallItem(dragged.id, wallHit.wall, wallHit.along + off.along, wallHit.y + off.y);
+        }
+        return;
+      }
 
       // Raycast against ground plane
       if (raycasterRef.current.ray.intersectPlane(dragPlaneRef.current, planeIntersectPointRef.current)) {
@@ -499,27 +653,82 @@ export default function RoomCanvas3D() {
     };
 
     const handlePointerUp = () => {
+      walkRef.current.looking = false;
       if (isDraggingRef.current) {
         isDraggingRef.current = false;
         draggedItemIdRef.current = null;
-        controls.enabled = true; // Re-enable orbit camera
+        controls.enabled = viewModeRef.current !== 'walkthrough'; // Re-enable orbit camera
+        setGhostTick(t => t + 1); // clear the snap ghost
       }
     };
+
+    // Walk mode keyboard (ignored while typing in the chat or any field)
+    const WALK_KEYS = ['w', 'a', 's', 'd', 'arrowup', 'arrowdown', 'arrowleft', 'arrowright'];
+    const isTyping = () => {
+      const el = document.activeElement;
+      return el && (el.tagName === 'INPUT' || el.tagName === 'TEXTAREA' || el.tagName === 'SELECT' || el.isContentEditable);
+    };
+    const handleKeyDown = (event) => {
+      if (viewModeRef.current !== 'walkthrough' || isTyping()) return;
+      const key = event.key.toLowerCase();
+      if (!WALK_KEYS.includes(key)) return;
+      event.preventDefault();
+      walkRef.current.keys.add(key);
+      walkRef.current.tapped.add(key); // a quick tap still moves for at least one frame
+    };
+    const handleKeyUp = (event) => walkRef.current.keys.delete(event.key.toLowerCase());
+    const handleBlur = () => walkRef.current.keys.clear();
 
     domElement.addEventListener('pointerdown', handlePointerDown);
     window.addEventListener('pointermove', handlePointerMove);
     window.addEventListener('pointerup', handlePointerUp);
+    window.addEventListener('keydown', handleKeyDown);
+    window.addEventListener('keyup', handleKeyUp);
+    window.addEventListener('blur', handleBlur);
 
     // Animation Loop
     let animationFrameId;
+    let lastTime = performance.now();
     const tmpVec = new THREE.Vector3();
+    const wallVisible = {};
     const animate = () => {
       animationFrameId = requestAnimationFrame(animate);
-      controls.update();
-      // Dollhouse cutaway: hide any wall the camera is standing outside of
-      wallGroupsRef.current.forEach(({ group, normal, point }) => {
+      const now = performance.now();
+      const dt = Math.min(0.05, (now - lastTime) / 1000);
+      lastTime = now;
+
+      if (viewModeRef.current === 'walkthrough') {
+        const walk = walkRef.current;
+        const held = walk.keys;
+        const k = { has: key => held.has(key) || walk.tapped.has(key) };
+        const fwd = (k.has('w') || k.has('arrowup') ? 1 : 0) - (k.has('s') || k.has('arrowdown') ? 1 : 0);
+        const side = (k.has('d') || k.has('arrowright') ? 1 : 0) - (k.has('a') || k.has('arrowleft') ? 1 : 0);
+        if (fwd || side) {
+          const speed = 5 * dt; // ft per second
+          walk.pos.x += (-Math.sin(walk.yaw) * fwd + Math.cos(walk.yaw) * side) * speed;
+          walk.pos.z += (-Math.cos(walk.yaw) * fwd - Math.sin(walk.yaw) * side) * speed;
+          walk.pos.x = Math.max(ROOM_BOUNDS.minX + 0.6, Math.min(ROOM_BOUNDS.maxX - 0.6, walk.pos.x));
+          walk.pos.z = Math.max(ROOM_BOUNDS.minZ + 0.6, Math.min(ROOM_BOUNDS.maxZ - 0.6, walk.pos.z));
+        }
+        walk.tapped.clear();
+        camera.position.copy(walk.pos);
+        camera.lookAt(
+          walk.pos.x - Math.sin(walk.yaw) * Math.cos(walk.pitch),
+          walk.pos.y + Math.sin(walk.pitch),
+          walk.pos.z - Math.cos(walk.yaw) * Math.cos(walk.pitch)
+        );
+      } else {
+        controls.update();
+      }
+
+      // Dollhouse cutaway: hide any wall the camera is standing outside of (and anything hung on it)
+      wallGroupsRef.current.forEach(({ group, normal, point, name }) => {
         tmpVec.subVectors(camera.position, point);
         group.visible = tmpVec.dot(normal) <= 0.2;
+        wallVisible[name] = group.visible;
+      });
+      meshesMapRef.current.forEach((obj) => {
+        if (obj.userData?.wall) obj.visible = wallVisible[obj.userData.wall] !== false;
       });
       renderer.render(scene, camera);
     };
@@ -548,6 +757,9 @@ export default function RoomCanvas3D() {
       domElement.removeEventListener('pointerdown', handlePointerDown);
       window.removeEventListener('pointermove', handlePointerMove);
       window.removeEventListener('pointerup', handlePointerUp);
+      window.removeEventListener('keydown', handleKeyDown);
+      window.removeEventListener('keyup', handleKeyUp);
+      window.removeEventListener('blur', handleBlur);
       cancelAnimationFrame(animationFrameId);
       renderer.dispose();
     };
@@ -564,36 +776,25 @@ export default function RoomCanvas3D() {
       lightsGroup.remove(lightsGroup.children[0]);
     }
 
+    // Window shows the night sky after dark, the campus view by day
+    if (glassMatRef.current) {
+      const tex = windowTexRef.current;
+      glassMatRef.current.map = atmosphereMode === 'cozy-evening' ? tex.night : tex.day;
+      glassMatRef.current.needsUpdate = true;
+    }
+
     if (atmosphereMode === 'cozy-evening') {
       scene.background = new THREE.Color('#2A2B45');
 
       // Dusky fill so the room still reads
-      lightsGroup.add(new THREE.HemisphereLight(0x8a8fc4, 0x3a2a22, 0.7));
+      lightsGroup.add(new THREE.HemisphereLight(0x8a8fc4, 0x3a2a22, 0.9));
 
       // Cool moonlight through the north window
       const moon = new THREE.DirectionalLight(0x9fb2ff, 0.35);
       moon.position.set(-4, 12, -14);
       lightsGroup.add(moon);
 
-      // Warm sunset projection glow on the north wall
-      const sunsetSpot = new THREE.SpotLight(0xff8a50, 40, 20, Math.PI / 4.5, 0.6, 1.2);
-      sunsetSpot.position.set(-4.0, 3.5, 1.8);
-      sunsetSpot.target.position.set(0, 4.5, -8);
-      lightsGroup.add(sunsetSpot);
-      lightsGroup.add(sunsetSpot.target);
-
-      // Fairy light string along the top of the north wall
-      const fairyLight = new THREE.PointLight(0xffc27a, 6, 16, 1);
-      fairyLight.position.set(0, 7.2, -7.2);
-      lightsGroup.add(fairyLight);
-      const bulbMat = new THREE.MeshBasicMaterial({ color: 0xffd58a, toneMapped: false });
-      for (let i = 0; i < 17; i++) {
-        const t = i / 16;
-        const bulb = new THREE.Mesh(new THREE.SphereGeometry(0.07, 8, 8), bulbMat);
-        bulb.position.set(-5.6 + t * 11.2, 7.6 - Math.sin(t * Math.PI * 3) ** 2 * 0.35, -7.85);
-        lightsGroup.add(bulb);
-      }
-
+      // No extra fixtures here: lamps and string lights glow only if they are items in the room
     } else {
       // Daylight study mode
       scene.background = new THREE.Color('#FBF6EE');
@@ -643,21 +844,26 @@ export default function RoomCanvas3D() {
     viewModeRef.current = viewMode;
     userMovedCameraRef.current = false; // switching views resets to a framed camera
 
+    controls.enabled = true;
     if (viewMode === '2d-floorplan') {
       // 2D Architectural Plan
       const halfV = THREE.MathUtils.degToRad(camera.fov / 2);
-      const fitH = 9.5 / Math.tan(halfV); // 16ft room length + margin
-      const fitW = 7.5 / (Math.tan(halfV) * camera.aspect); // 12ft room width + margin
+      const fitH = (ROOM_BOUNDS.length / 2 + 1.5) / Math.tan(halfV); // room length + margin
+      const fitW = (ROOM_BOUNDS.width / 2 + 1.5) / (Math.tan(halfV) * camera.aspect); // room width + margin
       camera.position.set(0, Math.max(fitH, fitW), 0.001);
       camera.lookAt(0, 0, 0);
       controls.target.set(0, 0, 0);
       controls.enableRotate = false;
     } else if (viewMode === 'walkthrough') {
-      // First Person Eye-Level Walk Inside Room
-      controls.enableRotate = true;
-      camera.position.set(0, 5.2, 5.5);
-      camera.lookAt(0, 4.5, -8);
-      controls.target.set(0, 4.5, -8);
+      // First-person: start just inside the door at eye height, looking at the window.
+      // The animation loop drives the camera from walkRef (WASD / arrows + drag to look).
+      const walk = walkRef.current;
+      walk.pos.set(0, 5.2, ROOM_BOUNDS.length / 2 - 1.2);
+      walk.yaw = 0;
+      walk.pitch = -0.08;
+      walk.keys.clear();
+      controls.enabled = false;
+      return;
     } else {
       // 3D Dollhouse
       controls.enableRotate = true;
@@ -711,7 +917,20 @@ export default function RoomCanvas3D() {
 
     roomItems.forEach((item) => {
       // Overlap warning: red footprint outline on the floor, the item still stays where the user put it
-      if (item.type !== 'rug' && getPlacementIssues(item, roomItems).conflicts.length > 0) {
+      if (item.type !== 'rug' && getPlacementIssues(item, roomItems).conflicts.length > 0 && item.mount === 'wall') {
+        // Wall items: red outline around the piece on the wall
+        const warnEdge = new THREE.LineSegments(
+          new THREE.EdgesGeometry(new THREE.BoxGeometry(item.width + 0.1, item.height + 0.1, (item.depth || 0.1) + 0.1)),
+          new THREE.LineBasicMaterial({ color: 0xd94141, toneMapped: false })
+        );
+        const warnGroup = new THREE.Group();
+        warnGroup.position.set(item.x, item.y + item.height / 2, item.z);
+        warnGroup.rotation.y = item.rotY || 0;
+        warnGroup.userData = { wall: item.wall };
+        warnGroup.add(warnEdge);
+        scene.add(warnGroup);
+        meshesMapRef.current.set(`warn-${item.id}`, warnGroup);
+      } else if (item.type !== 'rug' && getPlacementIssues(item, roomItems).conflicts.length > 0) {
         const fp = getFootprint(item);
         const w = fp.maxX - fp.minX;
         const d = fp.maxZ - fp.minZ;
@@ -733,7 +952,7 @@ export default function RoomCanvas3D() {
       }
 
       const itemGroup = new THREE.Group();
-      itemGroup.userData = { itemId: item.id };
+      itemGroup.userData = { itemId: item.id, wall: item.mount === 'wall' ? item.wall : undefined };
       itemGroup.position.set(item.x, item.y, item.z);
       itemGroup.rotation.y = item.rotY || 0;
 
@@ -847,7 +1066,7 @@ export default function RoomCanvas3D() {
           itemGroup,
           new THREE.Mesh(
             new THREE.SphereGeometry(0.22, 20, 16),
-            new THREE.MeshStandardMaterial({ color: 0xf1b84b, emissive: 0xf1b84b, emissiveIntensity: isNight ? 2.2 : 0.6, toneMapped: !isNight })
+            new THREE.MeshStandardMaterial({ color: 0xf1b84b, emissive: 0xf1b84b, emissiveIntensity: isNight ? 2.2 : 0.08, toneMapped: !isNight })
           ),
           0, item.height, 0, false
         );
@@ -857,6 +1076,58 @@ export default function RoomCanvas3D() {
           itemGroup.add(glow);
         }
 
+      } else if (item.type === 'poster' || item.type === 'gallery' || item.type === 'pennant') {
+        // Wall art: printed face from a cached canvas texture, frame behind it (back against the wall)
+        const tex = getArtTexture(item.type);
+        if (item.type === 'pennant') {
+          const shape = new THREE.Shape();
+          shape.moveTo(-item.width / 2, item.height);
+          shape.lineTo(item.width / 2, item.height / 2);
+          shape.lineTo(-item.width / 2, 0);
+          shape.closePath();
+          const flag = new THREE.Mesh(new THREE.ShapeGeometry(shape), new THREE.MeshStandardMaterial({ map: tex, color: isSelected ? SELECT : 0xffffff, roughness: 0.9, side: THREE.DoubleSide }));
+          tex.repeat.set(1 / item.width, 1 / item.height);
+          tex.offset.set(0.5, 0);
+          add(itemGroup, flag, 0, 0, 0, false);
+          add(itemGroup, new THREE.Mesh(rb(0.12, item.height + 0.1, 0.06, 0.03), mat(0xf1b84b, 0.6)), -item.width / 2, item.height / 2, 0.01, false);
+        } else {
+          add(itemGroup, new THREE.Mesh(rb(item.width, item.height, item.depth || 0.08, 0.03), mat(isSelected ? SELECT : 0xc39a72, 0.6)), 0, item.height / 2, 0, false);
+          const face = new THREE.Mesh(new THREE.PlaneGeometry(item.width - 0.16, item.height - 0.16), new THREE.MeshStandardMaterial({ map: tex, roughness: 0.85 }));
+          add(itemGroup, face, 0, item.height / 2, (item.depth || 0.08) / 2 + 0.005, false);
+        }
+
+      } else if (item.type === 'fairylights') {
+        // String of bulbs drooping along the wall; same bulbs by day (unlit) and night (glowing)
+        const bulbMat = new THREE.MeshStandardMaterial({
+          color: isSelected ? SELECT : 0xfff1c9,
+          emissive: 0xffc46b,
+          emissiveIntensity: isNight ? 2.4 : 0.05,
+          toneMapped: !isNight
+        });
+        const wirePts = [];
+        const n = 15;
+        for (let i = 0; i <= n; i++) {
+          const t = i / n;
+          const x = -item.width / 2 + t * item.width;
+          const y = item.height - Math.sin(t * Math.PI * 2) ** 2 * item.height * 0.8;
+          wirePts.push(new THREE.Vector3(x, y, 0));
+          add(itemGroup, new THREE.Mesh(new THREE.SphereGeometry(0.07, 10, 10), bulbMat), x, y - 0.08, 0.02, false);
+        }
+        itemGroup.add(new THREE.Line(new THREE.BufferGeometry().setFromPoints(wirePts), new THREE.LineBasicMaterial({ color: 0x5c5248 })));
+        if (isNight) {
+          const glow = new THREE.PointLight(0xffc27a, 5, 12, 1.2);
+          glow.position.set(0, item.height / 2, 0.6);
+          itemGroup.add(glow);
+        }
+
+      } else if (item.type === 'mirror') {
+        add(itemGroup, new THREE.Mesh(rb(item.width, item.height, item.depth || 0.12, 0.06), mat(isSelected ? SELECT : 0xd8b48c, 0.5)), 0, item.height / 2, 0, false);
+        add(
+          itemGroup,
+          new THREE.Mesh(new THREE.PlaneGeometry(item.width - 0.22, item.height - 0.22), mat(0xcfdbe6, 0.08, { metalness: 0.9 })),
+          0, item.height / 2, (item.depth || 0.12) / 2 + 0.005, false
+        );
+
       } else {
         add(
           itemGroup,
@@ -865,8 +1136,15 @@ export default function RoomCanvas3D() {
         );
       }
 
-      // Selection Ring (mustard)
-      if (isSelected) {
+      // Selection: wall items get a mustard outline, floor items a ring on the floor
+      if (isSelected && item.mount === 'wall') {
+        const outline = new THREE.LineSegments(
+          new THREE.EdgesGeometry(new THREE.BoxGeometry(item.width + 0.16, item.height + 0.16, (item.depth || 0.1) + 0.06)),
+          new THREE.LineBasicMaterial({ color: SELECT, toneMapped: false })
+        );
+        outline.position.set(0, item.height / 2, 0);
+        itemGroup.add(outline);
+      } else if (isSelected) {
         const ring = new THREE.Mesh(
           new THREE.RingGeometry(Math.max(item.width, item.depth) * 0.6, Math.max(item.width, item.depth) * 0.68, 48),
           new THREE.MeshBasicMaterial({ color: SELECT, side: THREE.DoubleSide, toneMapped: false })
@@ -879,7 +1157,23 @@ export default function RoomCanvas3D() {
       scene.add(itemGroup);
       meshesMapRef.current.set(item.id, itemGroup);
     });
-  }, [roomItems, selectedItemId, atmosphereMode]);
+
+    // Snap ghost: while dragging near a prime spot, show a faint mustard outline where it would settle
+    const dragged = isDraggingRef.current && roomItems.find(i => i.id === draggedItemIdRef.current);
+    if (dragged && dragged.mount !== 'wall') {
+      const t = nearestSnapTarget(dragged, dragged.x, dragged.z, roomItems, activeLayoutRef.current);
+      if (t && t.dist > 0.12 && t.dist < 1.2) {
+        const ghost = new THREE.LineSegments(
+          new THREE.EdgesGeometry(new THREE.BoxGeometry(dragged.width, 0.05, dragged.depth)),
+          new THREE.LineBasicMaterial({ color: SELECT, transparent: true, opacity: 0.85, toneMapped: false })
+        );
+        ghost.position.set(t.x, 0.06, t.z);
+        ghost.rotation.y = t.rotY || 0;
+        scene.add(ghost);
+        meshesMapRef.current.set('snap-ghost', ghost);
+      }
+    }
+  }, [roomItems, selectedItemId, atmosphereMode, ghostTick]);
 
   const activeSelectedItem = roomItems.find(i => i.id === selectedItemId);
   const selectedPlacement = activeSelectedItem ? getPlacementIssues(activeSelectedItem, roomItems) : null;
@@ -972,8 +1266,15 @@ export default function RoomCanvas3D() {
         </div>
       </div>
 
+      {/* Walk mode hint */}
+      {viewMode === 'walkthrough' && (
+        <div className="absolute bottom-16 left-1/2 -translate-x-1/2 pointer-events-none bg-[#1F2244]/85 text-white text-xs font-semibold px-3 py-1.5 rounded-full shadow-lg">
+          WASD / arrows to walk · drag to look
+        </div>
+      )}
+
       {/* Selected Item Floating HUD (AlmaStyle card) */}
-      {activeSelectedItem && (
+      {activeSelectedItem && viewMode !== 'walkthrough' && (
         <div className="absolute bottom-16 left-4 pointer-events-auto bg-white p-3.5 rounded-2xl border border-[#EADFCF] shadow-[0_12px_32px_rgba(31,34,68,0.14)] min-w-[280px] text-xs">
           <div className="flex items-center justify-between pb-2 border-b border-[#EADFCF]">
             <div>

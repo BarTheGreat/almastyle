@@ -1,9 +1,9 @@
 // DormContext.jsx - Central State Management for DormCraft
-import React, { createContext, useContext, useState, useEffect } from 'react';
+import React, { createContext, useContext, useState, useEffect, useRef } from 'react';
 import { UNIVERSITIES, MILLER_SAMPLE_ROOMS } from '../data/dormData';
 import { DESIGN_THEMES } from '../data/themesData';
 import { CATALOG_PRODUCTS, PRE_OWNED_OPTIONS } from '../data/catalogData';
-import { clampToRoom, REALISTIC_DORM_SLOTS, LAYOUT_PRESETS } from '../utils/roomPhysics';
+import { clampToRoom, LAYOUT_PRESETS, SLOT_BY_TYPE, softSnapFloor, softSnapWall, placeOnWall, findWallSlot, wallAlong } from '../utils/roomPhysics';
 
 const DormContext = createContext(null);
 
@@ -15,30 +15,20 @@ export function DormProvider({ children }) {
   const [universityId, setUniversityId] = useState('bentley');
   const [hallId, setHallId] = useState('miller');
   const [roomNumber, setRoomNumber] = useState('Miller 204');
-  const [roomTypeId, setRoomTypeId] = useState('double');
+  const [roomTypeId, setRoomTypeId] = useState('single'); // MVP: solo student in a single room
 
   // Step 2: Roommates & Living setup
-  const [isAlone, setIsAlone] = useState(false);
+  const [isAlone, setIsAlone] = useState(true);
   const [roommates, setRoommates] = useState([
     {
       id: 'user-1',
-      name: 'Alex (You)',
+      name: 'Alex',
       email: 'alex@bentley.edu',
       bed: 'Bed A',
       role: 'Design & Budget Lead',
       avatar: '👨‍🎓',
       budget: 750,
       color: '#6366F1'
-    },
-    {
-      id: 'user-2',
-      name: 'Jordan Miller',
-      email: 'jmiller@bentley.edu',
-      bed: 'Bed B',
-      role: 'Appliances & Tech Lead',
-      avatar: '👩‍💻',
-      budget: 750,
-      color: '#EC4899'
     }
   ]);
   const [inviteModalOpen, setInviteModalOpen] = useState(false);
@@ -52,29 +42,22 @@ export function DormProvider({ children }) {
       'coastal-breeze-neutral': 'neutral',
       'cozy-boho-terracotta': 'like',
       'dark-academia-classic': 'neutral'
-    },
-    'user-2': {
-      'warm-sage-minimalist': 'love',
-      'modern-tech-lofi': 'neutral',
-      'coastal-breeze-neutral': 'like',
-      'cozy-boho-terracotta': 'love',
-      'dark-academia-classic': 'pass'
     }
   });
 
   // Step 4: Existing Pre-owned Inventory & Shared Budget
   const [preOwnedItems, setPreOwnedItems] = useState([
-    { id: 'pre-microwave', name: 'Microwave (700W)', brings: true, ownerId: 'user-2', catalogMatchId: 'app-microwave-700w' },
-    { id: 'pre-sheets-a', name: 'Twin XL Bedding (Alex)', brings: true, ownerId: 'user-1', catalogMatchId: 'bed-duvet-sage' },
+    { id: 'pre-microwave', name: 'Microwave (700W)', brings: true, ownerId: 'user-1', catalogMatchId: 'app-microwave-700w' },
+    { id: 'pre-sheets-a', name: 'Twin XL Bedding', brings: true, ownerId: 'user-1', catalogMatchId: 'bed-duvet-sage' },
     { id: 'pre-lamp', name: 'Desk Task Lamp', brings: true, ownerId: 'user-1', catalogMatchId: 'lamp-sunset' }
   ]);
-  const [totalBudget, setTotalBudget] = useState(1500);
+  const [totalBudget, setTotalBudget] = useState(800);
 
   // Step 5: Smart Shopping List
   const [shoppingList, setShoppingList] = useState([
     {
       ...CATALOG_PRODUCTS.find(p => p.id === 'app-fridge-black'),
-      claimedBy: 'split',
+      claimedBy: 'user-1',
       inRoom: true
     },
     {
@@ -84,33 +67,28 @@ export function DormProvider({ children }) {
     },
     {
       ...CATALOG_PRODUCTS.find(p => p.id === 'rug-boho-sage'),
-      claimedBy: 'split',
+      claimedBy: 'user-1',
       inRoom: true
     },
     {
       ...CATALOG_PRODUCTS.find(p => p.id === 'org-cart-cream'),
-      claimedBy: 'user-2',
-      inRoom: true
-    },
-    {
-      ...CATALOG_PRODUCTS.find(p => p.id === 'lamp-sunset'),
       claimedBy: 'user-1',
       inRoom: true
     },
     {
       ...CATALOG_PRODUCTS.find(p => p.id === 'plant-monstera-fake'),
-      claimedBy: 'split',
+      claimedBy: 'user-1',
       inRoom: true
     }
   ]);
 
-  // Step 6: 3D Room Items (Room is 12ft W x 16ft L x 8.5ft H)
+  // Step 6: 3D Room Items (Miller single: 10ft W x 12ft L x 8.5ft H)
   const [roomItems, setRoomItems] = useState(() => [
     // University provided furniture
     {
       id: 'bed-a',
       catalogId: 'univ-bed',
-      name: 'Twin XL Bed (Bed A - Alex)',
+      name: 'Twin XL Bed',
       type: 'bed',
       category: 'Furniture',
       x: -4.3,
@@ -124,33 +102,13 @@ export function DormProvider({ children }) {
       frameColor: '#8D5B4C',
       movable: true,
       deletable: false,
-      owner: 'Alex (You)',
-      isPreOwned: false
-    },
-    {
-      id: 'bed-b',
-      catalogId: 'univ-bed',
-      name: 'Twin XL Bed (Bed B - Jordan)',
-      type: 'bed',
-      category: 'Furniture',
-      x: 4.3,
-      y: 0,
-      z: -3.8,
-      rotY: 0,
-      width: 3.2,
-      depth: 6.8,
-      height: 2.8,
-      color: '#C8B6A6',
-      frameColor: '#8D5B4C',
-      movable: true,
-      deletable: false,
-      owner: 'Jordan Miller',
+      owner: 'Alex',
       isPreOwned: false
     },
     {
       id: 'desk-a',
       catalogId: 'univ-desk',
-      name: 'Study Desk A (Alex)',
+      name: 'Study Desk',
       type: 'desk',
       category: 'Furniture',
       x: -4.1,
@@ -166,27 +124,9 @@ export function DormProvider({ children }) {
       isPreOwned: false
     },
     {
-      id: 'desk-b',
-      catalogId: 'univ-desk',
-      name: 'Study Desk B (Jordan)',
-      type: 'desk',
-      category: 'Furniture',
-      x: 4.1,
-      y: 0,
-      z: 2.5,
-      rotY: 0,
-      width: 3.5,
-      depth: 2.0,
-      height: 2.5,
-      color: '#A27B5C',
-      movable: true,
-      deletable: false,
-      isPreOwned: false
-    },
-    {
       id: 'chair-a',
       catalogId: 'univ-chair',
-      name: 'Desk Chair A',
+      name: 'Desk Chair',
       type: 'chair',
       category: 'Furniture',
       x: -2.7,
@@ -202,48 +142,12 @@ export function DormProvider({ children }) {
       isPreOwned: false
     },
     {
-      id: 'chair-b',
-      catalogId: 'univ-chair',
-      name: 'Desk Chair B',
-      type: 'chair',
-      category: 'Furniture',
-      x: 2.7,
-      y: 0,
-      z: 2.5,
-      rotY: -Math.PI / 2,
-      width: 1.8,
-      depth: 1.8,
-      height: 2.8,
-      color: '#334155',
-      movable: true,
-      deletable: false,
-      isPreOwned: false
-    },
-    {
       id: 'dresser-a',
       catalogId: 'univ-dresser',
-      name: '3-Drawer Dresser A',
+      name: '3-Drawer Dresser',
       type: 'dresser',
       category: 'Furniture',
       x: -4.3,
-      y: 0,
-      z: 5.5,
-      rotY: 0,
-      width: 2.6,
-      depth: 1.7,
-      height: 2.6,
-      color: '#A27B5C',
-      movable: true,
-      deletable: false,
-      isPreOwned: false
-    },
-    {
-      id: 'dresser-b',
-      catalogId: 'univ-dresser',
-      name: '3-Drawer Dresser B',
-      type: 'dresser',
-      category: 'Furniture',
-      x: 4.3,
       y: 0,
       z: 5.5,
       rotY: 0,
@@ -309,7 +213,7 @@ export function DormProvider({ children }) {
       movable: true,
       deletable: true,
       isPreOwned: true,
-      broughtBy: 'Jordan Miller ($0)'
+      broughtBy: 'You ($0)'
     },
     {
       id: 'item-cart',
@@ -364,7 +268,7 @@ export function DormProvider({ children }) {
       movable: true,
       deletable: true,
       isPreOwned: true,
-      broughtBy: 'Alex (You) ($0)'
+      broughtBy: 'You ($0)'
     }
   ].map(item => ({ ...item, ...LAYOUT_PRESETS.default[item.id] })));
 
@@ -391,7 +295,7 @@ export function DormProvider({ children }) {
     {
       id: 1,
       sender: 'ai',
-      text: 'Hey Alex & Jordan! 👋 I’m your AI Dorm Stylist for Bentley Miller Hall. I have loaded your 12ft × 16ft room layout and matched your Warm Sage & Japandi aesthetic. What would you like to arrange, check, or style?',
+      text: 'Hey Alex! 👋 I’m your AI Dorm Stylist. Your 10ft × 12ft Miller Hall single is loaded with university furniture and a starter layout. Ask me to arrange, add, or check anything.',
       time: 'Just now',
       actionExecuted: null
     }
@@ -450,17 +354,42 @@ export function DormProvider({ children }) {
     ]);
   };
 
-  // Move item freely inside the walls. Overlaps are allowed and flagged in the 3D view, never blocked.
+  // Layout the room was last arranged with — its spots are the "prime" positions items softly snap to
+  const activeLayoutRef = useRef('default');
+
+  // Move item freely inside the walls, with a soft magnetic pull near prime spots / walls.
+  // Overlaps are allowed and flagged in the 3D view, never blocked.
   const moveItem = (itemId, dx, dz, absolute = false) => {
     setRoomItems(prev => {
       const currentItem = prev.find(i => i.id === itemId);
       if (!currentItem || !currentItem.movable) return prev;
 
+      if (currentItem.mount === 'wall') {
+        // Arrow nudges slide wall items along their wall
+        const isNS = currentItem.wall === 'north' || currentItem.wall === 'south';
+        const along = wallAlong(currentItem) + (isNS ? dx : dz);
+        const snap = softSnapWall(currentItem, currentItem.wall, along, currentItem.y, prev);
+        const placed = placeOnWall(currentItem, currentItem.wall, snap.along, snap.y);
+        return prev.map(item => (item.id === itemId ? { ...item, ...placed } : item));
+      }
+
       const targetX = absolute ? dx : currentItem.x + dx;
       const targetZ = absolute ? dz : currentItem.z + dz;
-      const pos = clampToRoom(currentItem, targetX, targetZ);
+      const snapped = softSnapFloor(currentItem, targetX, targetZ, prev, activeLayoutRef.current);
+      const pos = clampToRoom({ ...currentItem, rotY: snapped.rotY }, snapped.x, snapped.z);
 
-      return prev.map(item => (item.id === itemId ? { ...item, x: pos.x, z: pos.z } : item));
+      return prev.map(item => (item.id === itemId ? { ...item, x: pos.x, z: pos.z, rotY: snapped.rotY } : item));
+    });
+  };
+
+  // Slide a wall-mounted item to a spot on any wall (used by 3D drag)
+  const moveWallItem = (itemId, wall, along, y) => {
+    setRoomItems(prev => {
+      const currentItem = prev.find(i => i.id === itemId);
+      if (!currentItem || !currentItem.movable || currentItem.mount !== 'wall') return prev;
+      const snap = softSnapWall(currentItem, wall, along, y, prev);
+      const placed = placeOnWall(currentItem, wall, snap.along, snap.y);
+      return prev.map(item => (item.id === itemId ? { ...item, ...placed } : item));
     });
   };
 
@@ -486,18 +415,9 @@ export function DormProvider({ children }) {
 
     // Realistic starting spot per product type; anything else lands in the open middle of the room
     const pType = product.threeD?.type || 'box';
-    const slotByType = {
-      fridge: REALISTIC_DORM_SLOTS.applianceNook,
-      microwave: { ...REALISTIC_DORM_SLOTS.applianceNook, y: 2.8 }, // stacked on the fridge
-      plant: REALISTIC_DORM_SLOTS.plantSunlightCorner,
-      cart: REALISTIC_DORM_SLOTS.utilityCartSlot,
-      lamp: REALISTIC_DORM_SLOTS.deskLampSpot,
-      lightbar: REALISTIC_DORM_SLOTS.deskLampSpot,
-      rug: REALISTIC_DORM_SLOTS.rugCenter
-    };
-    const slot = slotByType[pType] || { x: 0, y: 0, z: 1.5, rotY: 0 };
+    const slot = SLOT_BY_TYPE[pType] || { x: 0, y: 0, z: 1.5, rotY: 0 };
 
-    const newItem = {
+    let newItem = {
       id: `item-${Date.now()}`,
       catalogId: product.id,
       name: product.title.split(' ').slice(0, 4).join(' '),
@@ -516,6 +436,11 @@ export function DormProvider({ children }) {
       isPreOwned: false
     };
 
+    // Wall-mounted products (posters, string lights, mirrors) go on the first free wall spot
+    if (product.threeD?.mount === 'wall') {
+      newItem = findWallSlot({ ...newItem, mount: 'wall' }, roomItems);
+    }
+
     setRoomItems(prev => [...prev, newItem]);
     setSelectedItemId(newItem.id);
   };
@@ -524,6 +449,7 @@ export function DormProvider({ children }) {
   // default arrangement so items a preset doesn't mention go back to their realistic home spots.
   const applyLayoutPreset = presetName => {
     recordHistory(`Applied ${presetName} layout`);
+    activeLayoutRef.current = LAYOUT_PRESETS[presetName] ? presetName : 'default';
     const preset = LAYOUT_PRESETS[presetName] || LAYOUT_PRESETS.default;
     setRoomItems(prev =>
       prev.map(item => ({ ...item, ...LAYOUT_PRESETS.default[item.id], ...preset[item.id] }))
@@ -537,7 +463,7 @@ export function DormProvider({ children }) {
       setShoppingList(prev => prev.filter(p => p.id !== product.id));
       setRoomItems(prev => prev.filter(i => i.catalogId !== product.id));
     } else {
-      setShoppingList(prev => [...prev, { ...product, claimedBy: 'split', inRoom: true }]);
+      setShoppingList(prev => [...prev, { ...product, claimedBy: 'user-1', inRoom: true }]);
       addItemToRoom(product);
     }
   };
@@ -606,6 +532,8 @@ export function DormProvider({ children }) {
         selectedItemId,
         setSelectedItemId,
         moveItem,
+        moveWallItem,
+        activeLayoutRef,
         rotateItem,
         removeItem,
         addItemToRoom,
