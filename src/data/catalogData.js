@@ -369,6 +369,127 @@ export const CATALOG_PRODUCTS = [
     badge: 'Zero Maintenance',
     description: 'Brings vibrant natural green vibes to your room without needing sunlight or watering.',
     threeD: { type: 'plant', color: '#15803D', width: 1.2, depth: 1.2, height: 3.0 }
+  },
+  // --- Star Wars fan pack (real Amazon listings) — used by the stylist's "I like Star Wars" flow ---
+  {
+    id: 'sw-poster',
+    title: 'Star Wars Movie Poster, Framed',
+    brand: 'Poster Stop Online',
+    category: 'Decor',
+    price: 42.99,
+    rating: 4.7,
+    reviews: 2100,
+    interest: 'star-wars',
+    amazonUrl: '',
+    imageUrl: '',
+    badge: 'Command Strip Hangable',
+    description: 'Classic Star Wars one-sheet in a lightweight frame.',
+    threeD: { type: 'poster', mount: 'wall', color: '#1F2244', width: 1.8, depth: 0.08, height: 2.6 }
+  },
+  {
+    id: 'sw-comforter',
+    title: 'Star Wars Twin Comforter Set (4 Piece)',
+    brand: 'Star Wars',
+    category: 'Bedding',
+    price: 56.49,
+    rating: 4.6,
+    reviews: 3100,
+    interest: 'star-wars',
+    amazonUrl: '',
+    imageUrl: '',
+    badge: 'Fits Twin XL',
+    description: 'Soft galaxy-print comforter set that dresses the whole bed.',
+    threeD: { type: 'bedding', color: '#2B2D42', width: 3.2, depth: 5.0, height: 0.1 }
+  },
+  {
+    id: 'sw-deathstar-lamp',
+    title: 'Star Wars Death Star 3D Touch Lamp',
+    brand: 'Star Wars',
+    category: 'Lighting',
+    price: 79.99,
+    rating: 4.6,
+    reviews: 1900,
+    interest: 'star-wars',
+    amazonUrl: '',
+    imageUrl: '',
+    badge: 'Desk Lamp',
+    description: 'LED touch lamp with a printed Death Star shade.',
+    threeD: { type: 'lamp', surface: true, color: '#9AA0A6', width: 0.6, depth: 0.6, height: 0.9 }
+  },
+  {
+    id: 'sw-lightsaber-light',
+    title: 'Darth Vader Lightsaber 12" Desktop LED Mood Light',
+    brand: 'Star Wars',
+    category: 'Lighting',
+    price: 29.97,
+    rating: 4.5,
+    reviews: 850,
+    interest: 'star-wars',
+    amazonUrl: '',
+    imageUrl: '',
+    badge: 'Desk Decor',
+    description: 'Glowing red lightsaber mood light for the desk or nightstand.',
+    threeD: { type: 'lamp', surface: true, color: '#D94141', width: 0.3, depth: 0.3, height: 1.0 }
+  },
+  {
+    id: 'sw-lego',
+    title: 'LEGO Star Wars Building Set',
+    brand: 'LEGO',
+    category: 'Decor',
+    price: 67.99,
+    rating: 4.8,
+    reviews: 5200,
+    interest: 'star-wars',
+    amazonUrl: '',
+    imageUrl: '',
+    badge: 'Desk Display',
+    description: 'Build it during finals week, display it on your desk after.',
+    threeD: { type: 'decor', surface: true, color: '#8A8798', width: 1.0, depth: 0.7, height: 0.5 }
+  },
+  {
+    id: 'sw-grogu',
+    title: 'Disney Store Grogu (Baby Yoda) Plush',
+    brand: 'Disney',
+    category: 'Decor',
+    price: 22.99,
+    rating: 4.8,
+    reviews: 9800,
+    interest: 'star-wars',
+    amazonUrl: '',
+    imageUrl: '',
+    badge: 'Fan Favorite',
+    description: 'Official soft Grogu plush for the bed or dresser.',
+    threeD: { type: 'decor', surface: true, color: '#8FA58A', width: 0.5, depth: 0.5, height: 0.7 }
+  },
+  {
+    id: 'sw-rug',
+    title: 'Star Wars Death Star Plush Accent Rug (3 x 3 ft)',
+    brand: 'Jay Franco',
+    category: 'Decor',
+    price: 54.99,
+    rating: 4.6,
+    reviews: 700,
+    interest: 'star-wars',
+    amazonUrl: '',
+    imageUrl: '',
+    badge: 'Soft Plush',
+    description: 'Round grey Death Star rug for beside the bed.',
+    threeD: { type: 'rug', color: '#9AA0A6', width: 3.0, depth: 3.0, height: 0.02 }
+  },
+  {
+    id: 'sw-lights',
+    title: 'Stormtrooper 10-Light String Set',
+    brand: 'Kurt S. Adler',
+    category: 'Lighting',
+    price: 32.42,
+    rating: 4.6,
+    reviews: 400,
+    interest: 'star-wars',
+    amazonUrl: '',
+    imageUrl: '',
+    badge: 'Wall Lights',
+    description: 'Ten glowing Stormtrooper helmets to string along the wall.',
+    threeD: { type: 'fairylights', mount: 'wall', color: '#FFFFFF', width: 4.0, depth: 0.12, height: 0.7 }
   }
 ];
 
@@ -466,7 +587,15 @@ const AMAZON_LISTINGS = {
   'rug-tech-dark': [
     'B0FDJWWML8',
     '91aNHPpchOL'
-  ]
+  ],
+  'sw-poster': ['B01DUNW57E', '713UsFbmg5L'],
+  'sw-comforter': ['B08MJSWP21', '811xrFmIUtL'],
+  'sw-deathstar-lamp': ['B06Y4FPGGL', '71wSAYgdcoL'],
+  'sw-lightsaber-light': ['B0DHG3TFYC', '51ZhcFyLK7L'],
+  'sw-lego': ['B0CGY3ZB24', '81jbkbN83BL'],
+  'sw-grogu': ['B0CBCTPQYV', '61Fti1OCUaL'],
+  'sw-rug': ['B0DP1HDLVY', '91L+uOREEAL'],
+  'sw-lights': ['B00IO2S7FG', '51k1nP60xEL']
 };
 
 CATALOG_PRODUCTS.forEach(p => {

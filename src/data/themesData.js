@@ -199,6 +199,29 @@ export const DESIGN_THEMES = [
   }
 ];
 
+// Applied by the stylist agent's fan packs; hidden from the Style step grid
+DESIGN_THEMES.push({
+  id: 'star-wars',
+  hidden: true,
+  keepDecor: true,
+  name: 'Star Wars Command Center',
+  tagline: 'Deep-space navy, Imperial grey and a little Sith red.',
+  palette: {
+    primary: '#1F2244',
+    secondary: '#9AA0A6',
+    accent: '#D94141',
+    wood: '#8C8C94',
+    wallColor: '#E9EAF0',
+    rugColor: '#9AA0A6',
+    beddingA: '#2B2D42',
+    beddingB: '#2B2D42',
+    lighting: '#E4E5F0'
+  },
+  moodKeywords: ['Galactic', 'Bold', 'Fandom'],
+  description: 'Built by the AlmaStyle stylist from your love of Star Wars.',
+  starterItemIds: []
+});
+
 // Each style's preview is an illustrated dorm room in that style's own colors (not a stock photo)
 DESIGN_THEMES.forEach(t => {
   t.previewImage = roomIllustration(t.palette);

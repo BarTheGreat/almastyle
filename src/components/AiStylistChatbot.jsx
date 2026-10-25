@@ -3,6 +3,7 @@ import React, { useState, useRef, useEffect } from 'react';
 import { useDorm } from '../context/DormContext';
 import { processUserChatCommand } from '../services/aiStylistService';
 import { CATALOG_PRODUCTS } from '../data/catalogData';
+import { findInterestPack } from '../data/interestPacks';
 import { 
   Send, 
   RotateCcw, 
@@ -70,8 +71,13 @@ export default function AiStylistChatbot() {
   const [inputValue, setInputValue] = useState('');
   const [isTyping, setIsTyping] = useState(false);
   const messagesEndRef = useRef(null);
+  // Latest context functions/state for the multi-step agent (avoids stale closures between steps)
+  const dormRef = useRef(dormState);
+  dormRef.current = dormState;
+  const [agentRunning, setAgentRunning] = useState(false);
 
   const quickPrompts = [
+    { label: '✨ I like Star Wars', text: 'I like Star Wars' },
     { label: 'What should I add?', text: 'What should I add?' },
     { label: 'Suggest wall decor', text: 'Suggest wall decor' },
     { label: 'Loft my bed', text: 'Loft my bed' },
@@ -88,7 +94,7 @@ export default function AiStylistChatbot() {
 
   const handleSendMessage = (textToSend = null) => {
     const text = textToSend || inputValue;
-    if (!text.trim()) return;
+    if (!text.trim() || agentRunning) return;
 
     const userMsg = {
       id: Date.now(),
@@ -100,6 +106,13 @@ export default function AiStylistChatbot() {
     setChatMessages(prev => [...prev, userMsg]);
     if (!textToSend) setInputValue('');
     setIsTyping(true);
+
+    // Fan design packs ("I like Star Wars") run as a visible multi-step agent
+    const pack = findInterestPack(text);
+    if (pack) {
+      setTimeout(() => runDesignAgent(pack), 500);
+      return;
+    }
 
     setTimeout(() => {
       const result = processUserChatCommand(text, dormState);
@@ -115,6 +128,65 @@ export default function AiStylistChatbot() {
       setChatMessages(prev => [...prev, aiMsg]);
       setIsTyping(false);
     }, 400);
+  };
+
+  // Design agent: restyle, rearrange and furnish the room one visible step at a time
+  const runDesignAgent = async (pack) => {
+    const wait = ms => new Promise(r => setTimeout(r, ms));
+    const priceOf = id => CATALOG_PRODUCTS.find(p => p.id === id)?.price || 0;
+    const nowTime = () => new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
+
+    // Stay within the remaining budget: drop optional items from the end until the pack fits
+    let steps = pack.steps.filter(st => st.kind !== 'add' || !dormRef.current.roomItems.some(i => i.catalogId === st.productId));
+    const remaining = dormRef.current.remainingBudget;
+    const addCost = list => list.filter(st => st.kind === 'add').reduce((sum, st) => sum + priceOf(st.productId), 0);
+    const skipped = [];
+    while (addCost(steps) > remaining && steps.some(st => st.kind === 'add')) {
+      const lastAdd = [...steps].reverse().find(st => st.kind === 'add');
+      skipped.push(lastAdd);
+      steps = steps.filter(st => st !== lastAdd);
+    }
+
+    const msgId = Date.now() + 1;
+    setAgentRunning(true);
+    setIsTyping(false);
+    setChatMessages(prev => [
+      ...prev,
+      { id: msgId, sender: 'ai', text: pack.intro, agentSteps: [], agentTotal: steps.length, time: nowTime() }
+    ]);
+
+    const added = [];
+    for (const step of steps) {
+      await wait(750);
+      const st = dormRef.current;
+      if (step.kind === 'theme') st.setSelectedThemeId(pack.themeId);
+      if (step.kind === 'layout') st.applyLayoutPreset(pack.layout);
+      if (step.kind === 'add') {
+        const product = CATALOG_PRODUCTS.find(p => p.id === step.productId);
+        if (product) {
+          st.addItemToRoom(product);
+          added.push(product.id);
+        }
+      }
+      setChatMessages(prev => prev.map(m => (m.id === msgId ? { ...m, agentSteps: [...m.agentSteps, step.label] } : m)));
+    }
+
+    await wait(600);
+    const total = added.reduce((sum, id) => sum + priceOf(id), 0);
+    const skippedNote = skipped.length
+      ? `\n\nI left out ${skipped.length} item${skipped.length > 1 ? 's' : ''} to stay under your budget — ask me to add ${skipped.length > 1 ? 'them' : 'it'} anyway.`
+      : '';
+    setChatMessages(prev => [
+      ...prev,
+      {
+        id: Date.now() + 2,
+        sender: 'ai',
+        text: `✨ **Your ${pack.name} room is ready** — ${added.length} items, **$${total.toFixed(2)}** total. ${pack.outro}${skippedNote}`,
+        suggestions: added,
+        time: nowTime()
+      }
+    ]);
+    setAgentRunning(false);
   };
 
   const handleKeyDown = (e) => {
@@ -186,6 +258,24 @@ export default function AiStylistChatbot() {
                 {renderInlineMarkdown(msg.text)}
               </div>
 
+              {/* Design agent progress checklist */}
+              {msg.agentSteps && (
+                <div className="mt-2 space-y-1">
+                  {msg.agentSteps.map((label, i) => (
+                    <div key={i} className="flex items-start gap-1.5 text-[11px] text-[#1F2244]">
+                      <CheckCircle2 className="w-3.5 h-3.5 text-[#2F7A55] shrink-0 mt-px" />
+                      <span>{label}</span>
+                    </div>
+                  ))}
+                  {msg.agentSteps.length < msg.agentTotal && (
+                    <div className="flex items-center gap-1.5 text-[11px] text-[#8A8798]">
+                      <span className="w-3.5 h-3.5 rounded-full border-2 border-[#E06B4A] border-t-transparent animate-spin shrink-0" />
+                      <span>Designing… step {msg.agentSteps.length + 1} of {msg.agentTotal}</span>
+                    </div>
+                  )}
+                </div>
+              )}
+
               {/* Amazon product suggestions */}
               {msg.suggestions?.length > 0 && (
                 <div className="mt-2.5 space-y-1.5">
@@ -249,7 +339,7 @@ export default function AiStylistChatbot() {
           />
           <button
             onClick={() => handleSendMessage()}
-            disabled={!inputValue.trim()}
+            disabled={!inputValue.trim() || agentRunning}
             className="p-1.5 rounded-md bg-[#1F2244] hover:bg-[#2E3466] disabled:opacity-20 text-white transition-colors"
           >
             <Send className="w-3.5 h-3.5" />

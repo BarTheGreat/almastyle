@@ -25,7 +25,7 @@ export default function Step3_StyleMatch() {
 
       {/* Style grid */}
       <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
-        {DESIGN_THEMES.map(theme => {
+        {DESIGN_THEMES.filter(t => !t.hidden).map(theme => {
           const isSelected = theme.id === selectedThemeId;
           return (
             <button
