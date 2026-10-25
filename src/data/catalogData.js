@@ -25,7 +25,7 @@ export const CATALOG_PRODUCTS = [
     reviews: 14200,
     dimensions: { wInches: 18.5, dInches: 19.3, hInches: 33.0 },
     amazonUrl: 'https://www.amazon.com/dp/B07RGR8L9M?tag=dormcraft-20',
-    imageUrl: 'https://images.unsplash.com/photo-1584992236310-6edddc08acff?auto=format&fit=crop&w=400&q=80',
+    imageUrl: 'https://images.unsplash.com/photo-1571175443880-49e1d25b2bc5?auto=format&fit=crop&w=400&q=80',
     badge: 'Bentley Approved (<3.2 cu ft)',
     description: 'Separate true freezer compartment, quiet 38dB compressor, reversible door. Fits neatly under lofted bed.',
     threeD: { type: 'fridge', color: '#1E293B', width: 1.5, depth: 1.6, height: 2.7 }
@@ -55,7 +55,7 @@ export const CATALOG_PRODUCTS = [
     reviews: 6400,
     dimensions: { wInches: 18.5, dInches: 17.5, hInches: 31.5 },
     amazonUrl: 'https://www.amazon.com/s?k=Frigidaire+Retro+Compact+Refrigerator+3.2&tag=dormcraft-20',
-    imageUrl: 'https://images.unsplash.com/photo-1584992236310-6edddc08acff?auto=format&fit=crop&w=400&q=80',
+    imageUrl: 'https://images.unsplash.com/photo-1571175443880-49e1d25b2bc5?auto=format&fit=crop&w=400&q=80',
     badge: 'Retro Vibe',
     description: 'Vintage chrome handle and bottle opener. Compact footprint for tight dorm layouts.',
     threeD: { type: 'fridge', color: '#E2E8F0', width: 1.5, depth: 1.5, height: 2.6 }
