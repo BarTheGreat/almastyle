@@ -4,6 +4,7 @@ import * as THREE from 'three';
 import { OrbitControls } from 'three/examples/jsm/controls/OrbitControls.js';
 import { RoundedBoxGeometry } from 'three/examples/jsm/geometries/RoundedBoxGeometry.js';
 import { useDorm } from '../context/DormContext';
+import { getPlacementIssues, getFootprint } from '../utils/roomPhysics';
 import { 
   Layers, 
   Compass, 
@@ -44,6 +45,8 @@ export default function RoomCanvas3D() {
   const planeIntersectPointRef = useRef(new THREE.Vector3());
   const raycasterRef = useRef(new THREE.Raycaster());
   const mouseRef = useRef(new THREE.Vector2());
+  const dragOffsetRef = useRef({ x: 0, z: 0 });
+  const roomItemsRef = useRef([]);
 
   const {
     roomItems,
@@ -444,7 +447,7 @@ export default function RoomCanvas3D() {
       raycasterRef.current.setFromCamera(mouseRef.current, camera);
 
       const interactiveMeshes = [];
-      meshesMapRef.current.forEach((mesh) => interactiveMeshes.push(mesh));
+      meshesMapRef.current.forEach((mesh, key) => { if (!String(key).startsWith('warn-')) interactiveMeshes.push(mesh); });
 
       const intersects = raycasterRef.current.intersectObjects(interactiveMeshes, true);
 
@@ -458,6 +461,14 @@ export default function RoomCanvas3D() {
           setSelectedItemId(itemId);
           isDraggingRef.current = true;
           draggedItemIdRef.current = itemId;
+          // Remember where on the item it was grabbed so it doesn't jump to the cursor
+          const grabbed = roomItemsRef.current.find(i => i.id === itemId);
+          const hit = new THREE.Vector3();
+          if (grabbed && raycasterRef.current.ray.intersectPlane(dragPlaneRef.current, hit)) {
+            dragOffsetRef.current = { x: grabbed.x - hit.x, z: grabbed.z - hit.z };
+          } else {
+            dragOffsetRef.current = { x: 0, z: 0 };
+          }
           controls.enabled = false; // Disable orbit camera while dragging
         }
       }
@@ -475,7 +486,7 @@ export default function RoomCanvas3D() {
       // Raycast against ground plane
       if (raycasterRef.current.ray.intersectPlane(dragPlaneRef.current, planeIntersectPointRef.current)) {
         const pt = planeIntersectPointRef.current;
-        moveItem(draggedItemIdRef.current, pt.x, pt.z, true); // absolute position with 6-inch snap
+        moveItem(draggedItemIdRef.current, pt.x + dragOffsetRef.current.x, pt.z + dragOffsetRef.current.z, true);
       }
     };
 
@@ -657,16 +668,6 @@ export default function RoomCanvas3D() {
     controls.update();
   }, [viewMode, cameraPreset]);
 
-  // Camera smooth focus on selected item
-  useEffect(() => {
-    if (!selectedItemId || !controlsRef.current || viewMode === '2d-floorplan') return;
-    const targetItem = roomItems.find(i => i.id === selectedItemId);
-    if (targetItem) {
-      controlsRef.current.target.set(targetItem.x, targetItem.y + 1.0, targetItem.z);
-      controlsRef.current.update();
-    }
-  }, [selectedItemId]);
-
   // Synchronize 3D meshes with `roomItems`
   useEffect(() => {
     const scene = sceneRef.current;
@@ -689,7 +690,31 @@ export default function RoomCanvas3D() {
       return mesh;
     };
 
+    roomItemsRef.current = roomItems;
+
     roomItems.forEach((item) => {
+      // Overlap warning: red footprint outline on the floor, the item still stays where the user put it
+      if (item.type !== 'rug' && getPlacementIssues(item, roomItems).conflicts.length > 0) {
+        const fp = getFootprint(item);
+        const w = fp.maxX - fp.minX;
+        const d = fp.maxZ - fp.minZ;
+        const warnFill = new THREE.Mesh(
+          new THREE.PlaneGeometry(w, d),
+          new THREE.MeshBasicMaterial({ color: 0xd94141, transparent: true, opacity: 0.18, depthWrite: false, toneMapped: false })
+        );
+        warnFill.rotation.x = -Math.PI / 2;
+        warnFill.position.set(item.x, 0.03, item.z);
+        const warnEdge = new THREE.LineSegments(
+          new THREE.EdgesGeometry(new THREE.BoxGeometry(w, item.height + (item.y || 0), d)),
+          new THREE.LineBasicMaterial({ color: 0xd94141, toneMapped: false })
+        );
+        warnEdge.position.set(item.x, (item.height + (item.y || 0)) / 2, item.z);
+        const warnGroup = new THREE.Group();
+        warnGroup.add(warnFill, warnEdge);
+        scene.add(warnGroup);
+        meshesMapRef.current.set(`warn-${item.id}`, warnGroup);
+      }
+
       const itemGroup = new THREE.Group();
       itemGroup.userData = { itemId: item.id };
       itemGroup.position.set(item.x, item.y, item.z);
@@ -840,6 +865,7 @@ export default function RoomCanvas3D() {
   }, [roomItems, selectedItemId, atmosphereMode]);
 
   const activeSelectedItem = roomItems.find(i => i.id === selectedItemId);
+  const selectedPlacement = activeSelectedItem ? getPlacementIssues(activeSelectedItem, roomItems) : null;
 
   return (
     <div className="relative w-full h-full bg-[#FBF6EE] overflow-hidden select-none">
@@ -954,6 +980,17 @@ export default function RoomCanvas3D() {
               </button>
             )}
           </div>
+
+          {/* Placement status: stacking is fine, overlaps are flagged but allowed */}
+          {selectedPlacement?.conflicts.length > 0 ? (
+            <div className="mt-2 px-2 py-1.5 rounded-lg bg-[#FBE1E1] text-[#B83A3A] text-[11px] font-semibold">
+              ⚠ Overlaps {selectedPlacement.conflicts.join(', ')} — drag either one to make room
+            </div>
+          ) : selectedPlacement?.restingOn.length > 0 ? (
+            <div className="mt-2 px-2 py-1.5 rounded-lg bg-[#FDF1D6] text-[#9A6A0C] text-[11px] font-semibold">
+              Sitting on top of {selectedPlacement.restingOn.join(', ')}
+            </div>
+          ) : null}
 
           {/* D-Pad & 90° Rotate controls */}
           <div className="mt-2.5 flex items-center justify-between">

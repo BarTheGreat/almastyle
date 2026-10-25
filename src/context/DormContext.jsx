@@ -3,7 +3,7 @@ import React, { createContext, useContext, useState, useEffect } from 'react';
 import { UNIVERSITIES, MILLER_SAMPLE_ROOMS } from '../data/dormData';
 import { DESIGN_THEMES } from '../data/themesData';
 import { CATALOG_PRODUCTS, PRE_OWNED_OPTIONS } from '../data/catalogData';
-import { validateDormPlacement, REALISTIC_DORM_SLOTS } from '../utils/roomPhysics';
+import { clampToRoom, REALISTIC_DORM_SLOTS, LAYOUT_PRESETS } from '../utils/roomPhysics';
 
 const DormContext = createContext(null);
 
@@ -105,7 +105,7 @@ export function DormProvider({ children }) {
   ]);
 
   // Step 6: 3D Room Items (Room is 12ft W x 16ft L x 8.5ft H)
-  const [roomItems, setRoomItems] = useState([
+  const [roomItems, setRoomItems] = useState(() => [
     // University provided furniture
     {
       id: 'bed-a',
@@ -366,7 +366,7 @@ export function DormProvider({ children }) {
       isPreOwned: true,
       broughtBy: 'Alex (You) ($0)'
     }
-  ]);
+  ].map(item => ({ ...item, ...LAYOUT_PRESETS.default[item.id] })));
 
   const [selectedItemId, setSelectedItemId] = useState(null);
   
@@ -450,7 +450,7 @@ export function DormProvider({ children }) {
     ]);
   };
 
-  // Move item with 0.5-foot (6-inch) snap, collision avoidance & boundary clamping
+  // Move item freely inside the walls. Overlaps are allowed and flagged in the 3D view, never blocked.
   const moveItem = (itemId, dx, dz, absolute = false) => {
     setRoomItems(prev => {
       const currentItem = prev.find(i => i.id === itemId);
@@ -458,14 +458,9 @@ export function DormProvider({ children }) {
 
       const targetX = absolute ? dx : currentItem.x + dx;
       const targetZ = absolute ? dz : currentItem.z + dz;
+      const pos = clampToRoom(currentItem, targetX, targetZ);
 
-      // Validate realistic dorm physics (never plants under beds, no blocking door swing)
-      const valid = validateDormPlacement(currentItem, targetX, targetZ, prev);
-
-      return prev.map(item => {
-        if (item.id !== itemId) return item;
-        return { ...item, x: valid.x, z: valid.z };
-      });
+      return prev.map(item => (item.id === itemId ? { ...item, x: pos.x, z: pos.z } : item));
     });
   };
 
@@ -489,38 +484,18 @@ export function DormProvider({ children }) {
   const addItemToRoom = product => {
     recordHistory(`Added ${product.title?.split(' ').slice(0, 3).join(' ')}`);
 
-    // Intelligent realistic initial placement slots
-    let initX = 0;
-    let initZ = 0;
-    let initY = 0;
-
+    // Realistic starting spot per product type; anything else lands in the open middle of the room
     const pType = product.threeD?.type || 'box';
-    if (pType === 'fridge') {
-      initX = REALISTIC_DORM_SLOTS.applianceNook.x;
-      initZ = REALISTIC_DORM_SLOTS.applianceNook.z;
-    } else if (pType === 'microwave') {
-      initX = REALISTIC_DORM_SLOTS.applianceNook.x;
-      initZ = REALISTIC_DORM_SLOTS.applianceNook.z;
-      initY = 2.8; // stacked on fridge
-    } else if (pType === 'plant') {
-      initX = REALISTIC_DORM_SLOTS.plantSunlightCorner.x;
-      initZ = REALISTIC_DORM_SLOTS.plantSunlightCorner.z;
-    } else if (pType === 'cart') {
-      initX = REALISTIC_DORM_SLOTS.utilityCartSlot.x;
-      initZ = REALISTIC_DORM_SLOTS.utilityCartSlot.z;
-    } else if (pType === 'lamp' || pType === 'lightbar') {
-      initX = -4.0;
-      initY = 2.5; // desk surface
-      initZ = 2.0;
-    } else if (pType === 'rug') {
-      initX = REALISTIC_DORM_SLOTS.rugCenter.x;
-      initY = 0.015;
-      initZ = REALISTIC_DORM_SLOTS.rugCenter.z;
-    } else {
-      const valid = validateDormPlacement({ width: 1.5, depth: 1.5 }, 0, 0, roomItems);
-      initX = valid.x;
-      initZ = valid.z;
-    }
+    const slotByType = {
+      fridge: REALISTIC_DORM_SLOTS.applianceNook,
+      microwave: { ...REALISTIC_DORM_SLOTS.applianceNook, y: 2.8 }, // stacked on the fridge
+      plant: REALISTIC_DORM_SLOTS.plantSunlightCorner,
+      cart: REALISTIC_DORM_SLOTS.utilityCartSlot,
+      lamp: REALISTIC_DORM_SLOTS.deskLampSpot,
+      lightbar: REALISTIC_DORM_SLOTS.deskLampSpot,
+      rug: REALISTIC_DORM_SLOTS.rugCenter
+    };
+    const slot = slotByType[pType] || { x: 0, y: 0, z: 1.5, rotY: 0 };
 
     const newItem = {
       id: `item-${Date.now()}`,
@@ -528,10 +503,10 @@ export function DormProvider({ children }) {
       name: product.title.split(' ').slice(0, 4).join(' '),
       type: pType,
       category: product.category,
-      x: initX,
-      y: initY,
-      z: initZ,
-      rotY: 0,
+      x: slot.x,
+      y: slot.y,
+      z: slot.z,
+      rotY: slot.rotY,
       width: product.threeD?.width || (product.dimensions?.wInches ? product.dimensions.wInches / 12 : 1.8),
       depth: product.threeD?.depth || (product.dimensions?.dInches ? product.dimensions.dInches / 12 : 1.8),
       height: product.threeD?.height || (product.dimensions?.hInches ? product.dimensions.hInches / 12 : 1.8),
@@ -545,47 +520,14 @@ export function DormProvider({ children }) {
     setSelectedItemId(newItem.id);
   };
 
-  // Layout presets
+  // Layout presets (positions live in roomPhysics LAYOUT_PRESETS). Switching layouts starts from the
+  // default arrangement so items a preset doesn't mention go back to their realistic home spots.
   const applyLayoutPreset = presetName => {
     recordHistory(`Applied ${presetName} layout`);
-    if (presetName === 'lofted') {
-      // Beds lofted with desks underneath
-      setRoomItems(prev =>
-        prev.map(item => {
-          if (item.id === 'bed-a') return { ...item, x: -4.3, z: -3.8, y: 4.8, isLofted: true };
-          if (item.id === 'bed-b') return { ...item, x: 4.3, z: -3.8, y: 4.8, isLofted: true };
-          if (item.id === 'desk-a') return { ...item, x: -4.3, z: -3.8, y: 0 };
-          if (item.id === 'desk-b') return { ...item, x: 4.3, z: -3.8, y: 0 };
-          return item;
-        })
-      );
-    } else if (presetName === 'window-desks') {
-      // Both desks overlooking the north window
-      setRoomItems(prev =>
-        prev.map(item => {
-          if (item.id === 'desk-a') return { ...item, x: -2.0, z: -6.8, rotY: 0, y: 0 };
-          if (item.id === 'desk-b') return { ...item, x: 2.0, z: -6.8, rotY: 0, y: 0 };
-          if (item.id === 'chair-a') return { ...item, x: -2.0, z: -5.0, rotY: 0 };
-          if (item.id === 'chair-b') return { ...item, x: 2.0, z: -5.0, rotY: 0 };
-          if (item.id === 'bed-a') return { ...item, x: -4.3, z: 0.5, y: 0 };
-          if (item.id === 'bed-b') return { ...item, x: 4.3, z: 0.5, y: 0 };
-          return item;
-        })
-      );
-    } else {
-      // Standard Miller Hall arrangement
-      setRoomItems(prev =>
-        prev.map(item => {
-          if (item.id === 'bed-a') return { ...item, x: -4.3, z: -3.8, y: 0, isLofted: false };
-          if (item.id === 'bed-b') return { ...item, x: 4.3, z: -3.8, y: 0, isLofted: false };
-          if (item.id === 'desk-a') return { ...item, x: -4.1, z: 2.5, rotY: 0, y: 0 };
-          if (item.id === 'desk-b') return { ...item, x: 4.1, z: 2.5, rotY: 0, y: 0 };
-          if (item.id === 'chair-a') return { ...item, x: -2.7, z: 2.5, rotY: Math.PI / 2 };
-          if (item.id === 'chair-b') return { ...item, x: 2.7, z: 2.5, rotY: -Math.PI / 2 };
-          return item;
-        })
-      );
-    }
+    const preset = LAYOUT_PRESETS[presetName] || LAYOUT_PRESETS.default;
+    setRoomItems(prev =>
+      prev.map(item => ({ ...item, ...LAYOUT_PRESETS.default[item.id], ...preset[item.id] }))
+    );
   };
 
   // Shopping list helpers

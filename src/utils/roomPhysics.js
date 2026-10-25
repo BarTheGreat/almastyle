@@ -1,94 +1,147 @@
-// roomPhysics.js - Realistic College Dorm Layout & Collision Engine for Bentley Miller Hall
+// roomPhysics.js - Realistic College Dorm Layouts & Placement Checks for Bentley Miller Hall
+//
+// Coordinates: X runs west (-6) to east (+6), Z runs north/window (-8) to south/door (+8), in feet.
+// Facing conventions used by RoomCanvas3D at rotY = 0:
+//   bed     headboard toward -Z
+//   desk    back (laptop screen) toward -Z, you sit on the +Z side
+//   chair   backrest toward +Z, so you face -Z
+//   dresser / fridge / microwave  front toward +Z
+// So a desk against the west wall uses rotY = PI/2, against the east wall rotY = -PI/2.
+
+const HALF_PI = Math.PI / 2;
 
 // Room Dimensions (Miller Hall Standard Double)
 export const ROOM_BOUNDS = {
   width: 12.0, // X: -6.0 to +6.0
   length: 16.0, // Z: -8.0 to +8.0
   height: 8.5,
-  minX: -5.4,
-  maxX: 5.4,
-  minZ: -7.2,
-  maxZ: 7.2
+  minX: -6.0,
+  maxX: 6.0,
+  minZ: -8.0,
+  maxZ: 8.0
 };
 
-// Fixed Architectural Obstacles in Miller Hall
+// Fixed Architectural Obstacles in Miller Hall (match the geometry drawn in RoomCanvas3D)
 export const FIXED_ZONES = [
-  // North Window Radiator (under north window)
-  { id: 'radiator', name: 'Window Radiator', minX: -2.3, maxX: 2.3, minZ: -8.0, maxZ: -6.9, height: 1.5 },
-  // East Built-in Closets
-  { id: 'closets', name: 'Built-in Wardrobes', minX: 4.0, maxX: 6.0, minZ: 4.2, maxZ: 7.4, height: 7.0 },
-  // South Entrance Doorway & Swing Arc (Must remain 100% clear!)
-  { id: 'door-swing', name: 'Door Swing Zone', minX: -4.5, maxX: -1.5, minZ: 5.5, maxZ: 8.0, height: 7.0 }
+  { id: 'radiator', name: 'the window radiator', minX: -2.3, maxX: 2.3, minZ: -8.0, maxZ: -6.9, height: 1.5 },
+  { id: 'closets', name: 'the built-in closet', minX: 4.0, maxX: 6.0, minZ: 4.2, maxZ: 7.4, height: 7.0 },
+  { id: 'door-swing', name: 'the door swing', minX: -5.0, maxX: -2.0, minZ: 5.2, maxZ: 8.0, height: 7.0 }
 ];
 
-// Realistic Pre-calculated Dorm Furniture Slots
+// Realistic slots for newly added products
 export const REALISTIC_DORM_SLOTS = {
-  // Bed A: Standard West Wall placement
-  bedA: { x: -4.3, y: 0, z: -3.8, rotY: 0, width: 3.2, depth: 6.8 },
-  // Bed B: Standard East Wall placement
-  bedB: { x: 4.3, y: 0, z: -3.8, rotY: 0, width: 3.2, depth: 6.8 },
-  // Desk A: Next to Bed A
-  deskA: { x: -4.1, y: 0, z: 2.2, rotY: 0, width: 3.5, depth: 2.0 },
-  // Desk B: Next to Bed B
-  deskB: { x: 4.1, y: 0, z: 2.2, rotY: 0, width: 3.5, depth: 2.0 },
-  // Appliance Nook (Floor space next to North window, left of radiator)
-  applianceNook: { x: -2.8, y: 0, z: -6.8 },
-  // Sunlight Corner for Plants (Northeast window corner, in front of East wall, unblocked)
-  plantSunlightCorner: { x: 2.5, y: 0, z: -6.6 },
-  // Rolling Cart Slot (Tucked between desk and closet)
-  utilityCartSlot: { x: 2.6, y: 0, z: 4.8 },
+  // Fridge against the south wall, between the door swing and Dresser B, door facing into the room
+  applianceNook: { x: -1.1, y: 0, z: 7.15, rotY: Math.PI },
+  // Window corner beside the head of Bed B, clear of the radiator
+  plantSunlightCorner: { x: 1.4, y: 0, z: -6.0, rotY: 0.4 },
+  // East wall gap between Desk B and the closet
+  utilityCartSlot: { x: 5.4, y: 0, z: 3.3, rotY: HALF_PI },
+  // Back corner of Desk A's top
+  deskLampSpot: { x: -5.5, y: 2.58, z: 1.9, rotY: 0 },
   // Center Floor Rug
-  rugCenter: { x: 0, y: 0.015, z: -0.5 }
+  rugCenter: { x: 0, y: 0.015, z: -0.5, rotY: 0 }
 };
 
-// Check if an item at (x, z) overlaps with invalid areas or under-bed zones
-export function validateDormPlacement(item, targetX, targetZ, allItems) {
-  // 1. Clamp to room boundary
-  const halfW = (item.width || 1.5) / 2;
-  const halfD = (item.depth || 1.5) / 2;
-
-  let x = Math.max(ROOM_BOUNDS.minX + halfW, Math.min(ROOM_BOUNDS.maxX - halfW, targetX));
-  let z = Math.max(ROOM_BOUNDS.minZ + halfD, Math.min(ROOM_BOUNDS.maxZ - halfD, targetZ));
-
-  // Snap to 0.5 ft (6 inches)
-  x = Math.round(x * 2) / 2;
-  z = Math.round(z * 2) / 2;
-
-  // 2. Realistic Rule: Plants, Floor Lamps, and Chairs cannot be placed UNDER beds!
-  const isUnderbedPermitted = item.type === 'box' || item.type === 'dresser' || item.type === 'bin';
-  
-  const beds = allItems.filter(i => i.type === 'bed' && !i.isLofted);
-  for (const bed of beds) {
-    const bedMinX = bed.x - bed.width / 2;
-    const bedMaxX = bed.x + bed.width / 2;
-    const bedMinZ = bed.z - bed.depth / 2;
-    const bedMaxZ = bed.z + bed.depth / 2;
-
-    const itemMinX = x - halfW;
-    const itemMaxX = x + halfW;
-    const itemMinZ = z - halfD;
-    const itemMaxZ = z + halfD;
-
-    // Check overlap
-    const overlapsBed = itemMinX < bedMaxX && itemMaxX > bedMinX && itemMinZ < bedMaxZ && itemMaxZ > bedMinZ;
-
-    if (overlapsBed && !isUnderbedPermitted) {
-      // Reposition outside bed to nearest valid aisle
-      if (bed.x < 0) {
-        x = Number((bedMaxX + halfW + 0.3).toFixed(1)); // push into center aisle
-      } else {
-        x = Number((bedMinX - halfW - 0.3).toFixed(1));
-      }
-    }
+// Positions per layout preset, keyed by room item id.
+// Default: beds head-to-window on each side wall, desks face the side walls with chairs pulled up,
+// dressers and fridge along walls, the middle of the room left open.
+export const LAYOUT_PRESETS = {
+  default: {
+    'bed-a': { x: -4.3, y: 0, z: -4.55, rotY: 0, isLofted: false },
+    'bed-b': { x: 4.3, y: 0, z: -4.55, rotY: 0, isLofted: false },
+    'desk-a': { x: -4.9, y: 0, z: 0.65, rotY: HALF_PI },
+    'desk-b': { x: 4.9, y: 0, z: 0.65, rotY: -HALF_PI },
+    'chair-a': { x: -3.25, y: 0, z: 0.65, rotY: HALF_PI },
+    'chair-b': { x: 3.25, y: 0, z: 0.65, rotY: -HALF_PI },
+    'dresser-a': { x: -5.1, y: 0, z: 3.75, rotY: HALF_PI },
+    'dresser-b': { x: 1.4, y: 0, z: 7.1, rotY: Math.PI },
+    'item-rug': { x: 0, y: 0.01, z: -0.5, rotY: 0 },
+    'item-fridge': { x: -1.1, y: 0, z: 7.15, rotY: Math.PI },
+    'item-microwave': { x: -1.1, y: 2.8, z: 7.15, rotY: Math.PI },
+    'item-cart': { x: 5.4, y: 0, z: 3.3, rotY: HALF_PI },
+    'item-plant': { x: 1.4, y: 0, z: -6.0, rotY: 0.4 },
+    'item-sunset-lamp': { x: -5.5, y: 2.58, z: 1.9, rotY: 0 }
+  },
+  // Lofted: beds raised, desks + chairs tucked underneath, frees the middle of the room
+  lofted: {
+    'bed-a': { x: -4.3, y: 4.8, z: -4.55, rotY: 0, isLofted: true },
+    'bed-b': { x: 4.3, y: 4.8, z: -4.55, rotY: 0, isLofted: true },
+    'desk-a': { x: -4.9, y: 0, z: -4.55, rotY: HALF_PI },
+    'desk-b': { x: 4.9, y: 0, z: -4.55, rotY: -HALF_PI },
+    'chair-a': { x: -3.25, y: 0, z: -4.55, rotY: HALF_PI },
+    'chair-b': { x: 3.25, y: 0, z: -4.55, rotY: -HALF_PI },
+    'item-sunset-lamp': { x: -5.5, y: 2.58, z: -3.3, rotY: 0 }
+  },
+  // Window desks: both desks side by side facing the north window, beds slide south
+  'window-desks': {
+    'bed-a': { x: -4.3, y: 0, z: -1.0, rotY: 0, isLofted: false },
+    'bed-b': { x: 4.3, y: 0, z: -1.0, rotY: 0, isLofted: false },
+    'desk-a': { x: -2.0, y: 0, z: -5.8, rotY: 0 },
+    'desk-b': { x: 2.0, y: 0, z: -5.8, rotY: 0 },
+    'chair-a': { x: -1.8, y: 0, z: -4.1, rotY: 0 },
+    'chair-b': { x: 1.8, y: 0, z: -4.1, rotY: 0 },
+    'item-plant': { x: 5.2, y: 0, z: -6.9, rotY: 0.4 },
+    'item-sunset-lamp': { x: -3.3, y: 2.58, z: -6.4, rotY: 0 }
   }
+};
 
-  // 3. Do not block the entrance door swing
-  const doorZone = FIXED_ZONES.find(fz => fz.id === 'door-swing');
-  if (doorZone) {
-    if (x > doorZone.minX && x < doorZone.maxX && z > doorZone.minZ) {
-      z = doorZone.minZ - halfD - 0.2; // Push north away from door swing
-    }
-  }
+// Axis-aligned floor footprint of an item, accounting for its rotation
+export function getFootprint(item, x = item.x, z = item.z) {
+  const rot = item.rotY || 0;
+  const c = Math.abs(Math.cos(rot));
+  const s = Math.abs(Math.sin(rot));
+  const w = item.width || 1.5;
+  const d = item.depth || 1.5;
+  const halfX = (c * w + s * d) / 2;
+  const halfZ = (s * w + c * d) / 2;
+  return { minX: x - halfX, maxX: x + halfX, minZ: z - halfZ, maxZ: z + halfZ, halfX, halfZ };
+}
 
+// Keep an item inside the walls. No snapping and no shoving: the user decides where things go.
+export function clampToRoom(item, targetX, targetZ) {
+  const { halfX, halfZ } = getFootprint(item, 0, 0);
+  const x = Math.max(ROOM_BOUNDS.minX + halfX, Math.min(ROOM_BOUNDS.maxX - halfX, targetX));
+  const z = Math.max(ROOM_BOUNDS.minZ + halfZ, Math.min(ROOM_BOUNDS.maxZ - halfZ, targetZ));
   return { x: Number(x.toFixed(2)), z: Number(z.toFixed(2)) };
+}
+
+const EPS = 0.05;
+const overlaps2D = (a, b) =>
+  a.minX < b.maxX - EPS && a.maxX > b.minX + EPS && a.minZ < b.maxZ - EPS && a.maxZ > b.minZ + EPS;
+
+// Pairs that are fine to overlap in real life
+const isExpectedOverlap = (a, b) => {
+  const types = [a.type, b.type];
+  if (types.includes('rug')) return true; // furniture stands on rugs
+  if (types.includes('chair') && types.includes('desk')) return true; // chairs tuck under desks
+  return false;
+};
+
+// Describe how an item sits relative to everything else.
+// Returns { restingOn: [names], conflicts: [names] } — conflicts are shown as warnings, never blocked.
+export function getPlacementIssues(item, allItems) {
+  const fp = getFootprint(item);
+  const bottom = item.y || 0;
+  const top = bottom + (item.height || 1.5);
+  const restingOn = [];
+  const conflicts = [];
+
+  allItems.forEach(other => {
+    if (other.id === item.id || isExpectedOverlap(item, other)) return;
+    if (!overlaps2D(fp, getFootprint(other))) return;
+
+    const oBottom = other.y || 0;
+    const oTop = oBottom + (other.height || 1.5);
+    if (Math.abs(bottom - oTop) <= 0.15) {
+      restingOn.push(other.name); // e.g. microwave on the fridge, lamp on the desk
+    } else if (bottom < oTop - 0.15 && top > oBottom + 0.15) {
+      conflicts.push(other.name);
+    }
+  });
+
+  FIXED_ZONES.forEach(zone => {
+    if (bottom < zone.height && overlaps2D(fp, zone)) conflicts.push(zone.name);
+  });
+
+  return { restingOn, conflicts };
 }

@@ -2,7 +2,7 @@
 import React, { useState } from 'react';
 import { useDorm } from '../context/DormContext';
 import { CATALOG_PRODUCTS } from '../data/catalogData';
-import { REALISTIC_DORM_SLOTS } from '../utils/roomPhysics';
+
 import { 
   ShoppingBag, 
   ExternalLink, 
