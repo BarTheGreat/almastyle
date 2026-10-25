@@ -4,6 +4,7 @@ import { useDorm } from '../context/DormContext';
 import RoomCanvas3D from './RoomCanvas3D';
 import AiStylistChatbot from './AiStylistChatbot';
 import RoomToBuyChecklist from './RoomToBuyChecklist';
+import BuyListFullscreen from './BuyListFullscreen';
 import { CATALOG_PRODUCTS } from '../data/catalogData';
 import { 
   Box, 
@@ -195,6 +196,7 @@ export default function Step6_Studio() {
           </div>
         )}
       </div>
+      <BuyListFullscreen />
     </div>
   );
 }

@@ -188,15 +188,12 @@ export default function Step1_RoomSelection() {
                       : 'bg-slate-900/60 border-[#EADFCF] text-slate-400 hover:border-[#DDD0BC]'
                   }`}
                 >
-                  <span className="font-bold text-xs text-slate-100 flex items-center gap-1.5">
-                    Double with a roommate
-                    <span className="text-[9px] font-bold uppercase tracking-wide bg-[#FDF1D6] text-[#9A6A0C] px-1.5 py-0.5 rounded-full">Preview</span>
-                  </span>
+                  <span className="font-bold text-xs text-slate-100 block">Double with a roommate</span>
                   <span className="text-[11px] text-slate-400">12' × 16' • 192 sq ft</span>
                 </button>
               </div>
 
-              {/* Roommate invite (preview only: the studio still plans the single room) */}
+              {/* Roommate invite (UI only for now: the studio still plans the single room) */}
               {roomTypeId === 'double' && (
                 <div className="p-3 rounded-2xl border border-[#EADFCF] bg-white space-y-2">
                   <div className="text-xs font-bold text-slate-100">Invite your roommate</div>
@@ -216,7 +213,6 @@ export default function Step1_RoomSelection() {
                       Send invite
                     </button>
                   </div>
-                  <p className="text-[10px] text-[#9A6A0C] font-semibold">Shared planning is in preview. For now you'll design the room solo.</p>
                 </div>
               )}
             </div>

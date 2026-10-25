@@ -2,6 +2,7 @@
 import React, { useState } from 'react';
 import { useDorm } from '../context/DormContext';
 import { CATALOG_PRODUCTS } from '../data/catalogData';
+import { productThumb } from '../data/productThumbs';
 
 import { 
   ShoppingBag, 
@@ -19,7 +20,10 @@ import {
   Package, 
   SlidersHorizontal,
   Compass,
-  DollarSign
+  DollarSign,
+  Maximize2,
+  Search,
+  X
 } from 'lucide-react';
 
 export default function RoomToBuyChecklist({ onFocusItem }) {
@@ -35,23 +39,47 @@ export default function RoomToBuyChecklist({ onFocusItem }) {
     totalSpent,
     remainingBudget,
     roommates,
-    addItemToRoom
+    addItemToRoom,
+    purchasedItemIds,
+    togglePurchased,
+    setBuyListOpen
   } = useDorm();
 
-  const [purchasedItemIds, setPurchasedItemIds] = useState(new Set());
   const [showCatalogSheet, setShowCatalogSheet] = useState(false);
+  const [searchQuery, setSearchQuery] = useState('');
+  const [showLinkForm, setShowLinkForm] = useState(false);
+  const [linkUrl, setLinkUrl] = useState('');
+  const [linkName, setLinkName] = useState('');
+  const [linkPrice, setLinkPrice] = useState('');
+
+  // Every word of the query must appear in the title, brand or category
+  const searchWords = searchQuery.toLowerCase().split(/\s+/).filter(Boolean);
+  const searchResults = CATALOG_PRODUCTS.filter(p => {
+    const hay = `${p.title} ${p.brand || ''} ${p.category || ''} ${p.threeD?.type || ''}`.toLowerCase();
+    return searchWords.every(w => hay.includes(w.replace(/s$/, '')));
+  });
+
+  // Any Amazon product the user pastes becomes a catalog entry so the buy list can price it
+  const handleAddFromLink = () => {
+    const asin = linkUrl.match(/\/(?:dp|gp\/product)\/([A-Z0-9]{10})/i)?.[1];
+    const product = {
+      id: `custom-${Date.now()}`,
+      title: linkName.trim(),
+      brand: 'Amazon',
+      category: 'Decor',
+      price: parseFloat(linkPrice.replace(/[^0-9.]/g, '')) || 0,
+      amazonUrl: linkUrl.trim() || `https://www.amazon.com/s?k=${encodeURIComponent(linkName.trim())}`,
+      imageUrl: asin ? `https://images-na.ssl-images-amazon.com/images/P/${asin}.01.LZZZZZZZ.jpg` : productThumb('org-underbed-bins'),
+      threeD: { type: 'decor', surface: true, color: '#F4A784', width: 0.8, depth: 0.8, height: 0.8 }
+    };
+    CATALOG_PRODUCTS.push(product);
+    addItemToRoom(product);
+    setLinkUrl(''); setLinkName(''); setLinkPrice(''); setShowLinkForm(false);
+  };
 
   // Filter room items that are user-added / purchased / decor
   const dynamicItems = roomItems.filter(i => i.movable && i.deletable);
 
-  const togglePurchased = (id) => {
-    setPurchasedItemIds(prev => {
-      const next = new Set(prev);
-      if (next.has(id)) next.delete(id);
-      else next.add(id);
-      return next;
-    });
-  };
 
   // Extract catalog & Amazon image details
   const getItemDetails = (item) => {
@@ -263,6 +291,13 @@ export default function RoomToBuyChecklist({ onFocusItem }) {
           </button>
         </div>
 
+        <button
+          onClick={() => setBuyListOpen(true)}
+          className="w-full mb-2 flex items-center justify-center gap-1.5 px-3 py-2 rounded-xl border border-[#EADFCF] bg-white hover:bg-[#F6EEE2] text-xs font-bold text-[#1F2244] transition-colors"
+        >
+          <Maximize2 className="w-3.5 h-3.5" /> Open full shopping list
+        </button>
+
         {/* Move-in readiness */}
         <div className="p-2.5 rounded-xl bg-[#FBF6EE] border border-neutral-800 text-xs">
           <div className="flex items-center justify-between mb-1.5">
@@ -278,41 +313,100 @@ export default function RoomToBuyChecklist({ onFocusItem }) {
       </div>
 
 
-      {/* 1-Click Catalog Tray */}
-      {showCatalogSheet && (
-        <div className="p-3 bg-[#FBF6EE] border-b border-neutral-800 space-y-2">
-          <div className="flex items-center justify-between text-xs text-neutral-400 font-medium">
-            <span>Select Product to Place into 3D:</span>
-            <button onClick={() => setShowCatalogSheet(false)} className="text-neutral-500 hover:text-slate-100">
-              Close
+      {/* Product search: real Amazon listings, or add any Amazon link */}
+      <div className="px-3 pt-3 pb-2 border-b border-neutral-800 bg-[#FFFFFF] space-y-2">
+        <div className="relative">
+          <Search className="w-3.5 h-3.5 absolute left-2.5 top-1/2 -translate-y-1/2 text-[#8A8798]" />
+          <input
+            value={searchQuery}
+            onChange={(e) => { setSearchQuery(e.target.value); setShowCatalogSheet(true); }}
+            onFocus={() => setShowCatalogSheet(true)}
+            placeholder="Search products (lamp, rug, poster…)"
+            className="w-full bg-[#FBF6EE] border border-[#EADFCF] rounded-xl pl-8 pr-8 py-2 text-xs text-slate-100 placeholder:text-[#8A8798] focus:outline-none focus:border-[#E06B4A]"
+          />
+          {showCatalogSheet && (
+            <button
+              onClick={() => { setShowCatalogSheet(false); setSearchQuery(''); setShowLinkForm(false); }}
+              className="absolute right-2 top-1/2 -translate-y-1/2 text-[#8A8798] hover:text-[#1F2244]"
+              title="Close search"
+            >
+              <X className="w-3.5 h-3.5" />
             </button>
-          </div>
-          <div className="grid grid-cols-2 gap-2 max-h-52 overflow-y-auto pr-1">
-            {CATALOG_PRODUCTS.map(prod => (
-              <button
-                key={prod.id}
-                onClick={() => {
-                  addItemToRoom(prod);
-                  setShowCatalogSheet(false);
-                }}
-                className="flex items-center gap-2 p-1.5 rounded-lg bg-[#FFFFFF] hover:bg-neutral-800 border border-neutral-800 hover:border-neutral-700 transition-all text-left group"
-              >
-                <img
-                  src={prod.imageUrl}
-                  alt={prod.title}
-                  className="w-10 h-10 rounded-md object-cover shrink-0 bg-neutral-900 border border-neutral-800"
-                />
-                <div className="overflow-hidden">
-                  <span className="text-[11px] font-semibold text-slate-100 block truncate group-hover:text-blue-400">
-                    {prod.title}
-                  </span>
-                  <span className="text-[10px] font-mono text-neutral-400">${prod.price}</span>
-                </div>
-              </button>
-            ))}
-          </div>
+          )}
         </div>
-      )}
+
+        {showCatalogSheet && (
+          <div className="space-y-1.5">
+            <div className="max-h-64 overflow-y-auto space-y-1.5 pr-1">
+              {searchResults.map(prod => {
+                const inRoom = roomItems.some(i => i.catalogId === prod.id);
+                return (
+                  <div key={prod.id} className="flex items-center gap-2 p-1.5 rounded-xl bg-white border border-[#EADFCF]">
+                    <img src={prod.imageUrl} alt={prod.title} className="w-11 h-11 rounded-lg object-contain bg-white border border-[#EADFCF] shrink-0" />
+                    <div className="min-w-0 flex-1">
+                      <div className="text-[11px] font-semibold text-slate-100 leading-snug line-clamp-2">{prod.title}</div>
+                      <div className="flex items-center gap-2 mt-0.5">
+                        <span className="text-[11px] font-mono font-bold text-slate-100">${Number(prod.price).toFixed(2)}</span>
+                        {prod.rating && <span className="text-[10px] text-[#9A6A0C]">★ {prod.rating}</span>}
+                        {prod.amazonUrl && (
+                          <a href={prod.amazonUrl} target="_blank" rel="noopener noreferrer" className="text-[10px] text-[#8A8798] hover:text-[#C9573A]" title="Open on Amazon">
+                            <ExternalLink className="w-3 h-3" />
+                          </a>
+                        )}
+                      </div>
+                    </div>
+                    <button
+                      onClick={() => addItemToRoom(prod)}
+                      disabled={inRoom}
+                      className={`shrink-0 text-[10px] font-bold px-2 py-1 rounded-full ${inRoom ? 'bg-[#E3F3EA] text-[#2F7A55]' : 'bg-[#E06B4A] hover:bg-[#C9573A] text-white'}`}
+                    >
+                      {inRoom ? 'Added' : '+ Add'}
+                    </button>
+                  </div>
+                );
+              })}
+              {searchResults.length === 0 && (
+                <div className="text-[11px] text-[#8A8798] px-1 py-2">No matches in our picks for "{searchQuery}".</div>
+              )}
+            </div>
+
+            {/* Not finding it? Search Amazon directly or paste a link */}
+            <div className="flex items-center gap-2 pt-1">
+              <a
+                href={`https://www.amazon.com/s?k=${encodeURIComponent(searchQuery || 'dorm room essentials')}`}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="flex-1 text-center text-[11px] font-bold px-2 py-1.5 rounded-lg bg-[#F1B84B] hover:bg-[#E0A637] text-[#1F2244]"
+              >
+                Search Amazon{searchQuery ? ` for "${searchQuery}"` : ''} ↗
+              </a>
+              <button
+                onClick={() => setShowLinkForm(v => !v)}
+                className="text-[11px] font-bold px-2 py-1.5 rounded-lg border border-[#EADFCF] text-[#1F2244] hover:bg-[#F6EEE2] whitespace-nowrap"
+              >
+                + Paste link
+              </button>
+            </div>
+
+            {showLinkForm && (
+              <div className="p-2 rounded-xl border border-[#EADFCF] bg-[#FBF6EE] space-y-1.5">
+                <input value={linkUrl} onChange={(e) => setLinkUrl(e.target.value)} placeholder="Amazon product link" className="w-full bg-white border border-[#EADFCF] rounded-lg px-2 py-1.5 text-[11px] focus:outline-none focus:border-[#E06B4A]" />
+                <div className="flex gap-1.5">
+                  <input value={linkName} onChange={(e) => setLinkName(e.target.value)} placeholder="What is it?" className="flex-1 min-w-0 bg-white border border-[#EADFCF] rounded-lg px-2 py-1.5 text-[11px] focus:outline-none focus:border-[#E06B4A]" />
+                  <input value={linkPrice} onChange={(e) => setLinkPrice(e.target.value)} placeholder="$ price" inputMode="decimal" className="w-20 bg-white border border-[#EADFCF] rounded-lg px-2 py-1.5 text-[11px] focus:outline-none focus:border-[#E06B4A]" />
+                </div>
+                <button
+                  onClick={handleAddFromLink}
+                  disabled={!linkName.trim()}
+                  className="w-full text-[11px] font-bold px-2 py-1.5 rounded-lg bg-[#1F2244] hover:bg-[#2E3466] disabled:opacity-40 text-white"
+                >
+                  Add to room & buy list
+                </button>
+              </div>
+            )}
+          </div>
+        )}
+      </div>
 
       {/* Item lists: still to buy, then already have */}
       <div className="flex-1 overflow-y-auto p-3 space-y-4">

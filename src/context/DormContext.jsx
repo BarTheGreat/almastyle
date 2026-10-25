@@ -273,6 +273,17 @@ export function DormProvider({ children }) {
   ].map(item => ({ ...item, ...LAYOUT_PRESETS.default[item.id] })));
 
   const [selectedItemId, setSelectedItemId] = useState(null);
+
+  // Buy list: items marked "Got it" (bought) and the full-screen shopping list
+  const [purchasedItemIds, setPurchasedItemIds] = useState(() => new Set());
+  const togglePurchased = id =>
+    setPurchasedItemIds(prev => {
+      const next = new Set(prev);
+      if (next.has(id)) next.delete(id);
+      else next.add(id);
+      return next;
+    });
+  const [buyListOpen, setBuyListOpen] = useState(false);
   
   // 3D View modes: '3d-dollhouse' | '2d-floorplan' | 'walkthrough'
   const [viewMode, setViewMode] = useState('3d-dollhouse');
@@ -647,6 +658,10 @@ export function DormProvider({ children }) {
         setShowClearanceZones,
         exportModalOpen,
         setExportModalOpen,
+        purchasedItemIds,
+        togglePurchased,
+        buyListOpen,
+        setBuyListOpen,
         actionHistory,
         undoLastAction,
         recordHistory,
