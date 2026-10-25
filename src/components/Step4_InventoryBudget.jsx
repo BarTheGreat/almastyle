@@ -86,14 +86,16 @@ export default function Step4_InventoryBudget() {
         {/* Total Budget Card */}
         <div className="bg-slate-900/80 border border-[#EADFCF] rounded-3xl p-5 shadow-xl relative overflow-hidden">
           <div className="flex items-center justify-between">
-            <span className="text-xs font-bold text-slate-400 uppercase tracking-wider">Total Shared Budget</span>
+            <span className="text-xs font-bold text-slate-400 uppercase tracking-wider">Your Budget</span>
             <DollarSign className="w-5 h-5 text-indigo-400" />
           </div>
           <div className="mt-2 flex items-baseline gap-2">
             <span className="text-3xl font-black text-slate-100">${totalBudget}</span>
-            <span className="text-xs text-slate-400">
-              (~${(totalBudget / Math.max(1, roommates.length)).toFixed(0)} / person)
-            </span>
+            {roommates.length > 1 && (
+              <span className="text-xs text-slate-400">
+                (~${(totalBudget / Math.max(1, roommates.length)).toFixed(0)} / person)
+              </span>
+            )}
           </div>
 
           {/* Budget Slider */}
@@ -221,6 +223,7 @@ export default function Step4_InventoryBudget() {
                     <span className="text-[11px] text-slate-400 flex items-center gap-1">
                       <UserCheck className="w-3.5 h-3.5 text-indigo-400" /> Brought by:
                     </span>
+                    {roommates.length > 1 ? (
                     <select
                       value={owned.ownerId}
                       onChange={(e) => handleUpdateOwner(opt.id, e.target.value)}
@@ -232,6 +235,9 @@ export default function Step4_InventoryBudget() {
                         </option>
                       ))}
                     </select>
+                    ) : (
+                      <span className="text-xs font-semibold text-slate-300">You</span>
+                    )}
                   </div>
                 )}
               </div>

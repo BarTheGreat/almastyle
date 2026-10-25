@@ -119,36 +119,30 @@ export default function ExportPlanModal() {
               <div className="bg-slate-950 border border-[#EADFCF] rounded-2xl p-5 text-center space-y-3">
                 <div className="flex items-center justify-between text-xs text-slate-400 pb-2 border-b border-[#EADFCF]">
                   <span>Room: {roomNumber} (Double)</span>
-                  <span>Dimensions: 12' × 16' (192 sq ft)</span>
+                  <span>Dimensions: 10' × 12' (120 sq ft)</span>
                   <span>Ceiling: 8'6"</span>
                 </div>
 
                 {/* Blueprint Diagram Representation */}
-                <div className="relative w-full max-w-md mx-auto aspect-[12/16] bg-slate-900 border-2 border-dashed border-indigo-500/40 rounded-xl p-3 flex flex-col justify-between text-[11px]">
+                <div className="relative w-full max-w-md mx-auto aspect-[10/12] bg-slate-900 border-2 border-dashed border-indigo-500/40 rounded-xl p-3 flex flex-col justify-between text-[11px]">
                   {/* North Wall: Window */}
                   <div className="w-full py-1 bg-sky-500/20 text-sky-300 font-bold border border-sky-500/30 rounded">
                     NORTH WINDOW (Bentley Campus Lawn View)
                   </div>
 
-                  {/* Mid Room Elements */}
+                  {/* Mid Room Elements: single room, bed on the west wall, desk + dresser on the east wall */}
                   <div className="grid grid-cols-2 gap-4 my-auto h-3/4">
-                    {/* Left Side: Bed A & Desk A */}
-                    <div className="flex flex-col justify-between border-r border-[#EADFCF] pr-2">
-                      <div className="bg-indigo-600/30 border border-indigo-500/40 p-2 rounded text-indigo-200 font-bold">
-                        Bed A (Alex)<br />Twin XL 38"×80"
-                      </div>
-                      <div className="bg-amber-600/20 border border-amber-500/40 p-2 rounded text-amber-200 font-bold">
-                        Study Desk A
+                    <div className="flex flex-col justify-start border-r border-[#EADFCF] pr-2">
+                      <div className="bg-[#FBE3D9] border border-[#E06B4A]/40 p-2 rounded text-[#1F2244] font-bold h-2/3">
+                        Bed (West Wall)<br />Twin XL 38"×80"
                       </div>
                     </div>
-
-                    {/* Right Side: Bed B & Desk B */}
                     <div className="flex flex-col justify-between pl-2">
-                      <div className="bg-pink-600/30 border border-pink-500/40 p-2 rounded text-pink-200 font-bold">
-                        Bed B (Jordan)<br />Twin XL 38"×80"
+                      <div className="bg-[#FDF1D6] border border-[#F1B84B]/60 p-2 rounded text-[#1F2244] font-bold">
+                        Study Desk + Chair<br />by the window
                       </div>
-                      <div className="bg-amber-600/20 border border-amber-500/40 p-2 rounded text-amber-200 font-bold">
-                        Study Desk B
+                      <div className="bg-[#F3EADC] border border-[#DDD0BC] p-2 rounded text-[#1F2244] font-bold">
+                        3-Drawer Dresser
                       </div>
                     </div>
                   </div>
@@ -198,7 +192,7 @@ export default function ExportPlanModal() {
                 })}
 
                 {shoppingList.map((item) => {
-                  const claimLabel = item.claimedBy === 'split' ? 'Split 50/50' : `Paid by ${roommates.find(r => r.id === item.claimedBy)?.name || 'Roommate'}`;
+                  const claimLabel = roommates.length <= 1 ? 'You' : item.claimedBy === 'split' ? 'Split 50/50' : `Paid by ${roommates.find(r => r.id === item.claimedBy)?.name || 'Roommate'}`;
                   return (
                     <div key={item.id} className="flex items-center justify-between p-3 rounded-xl bg-slate-950/60 border border-[#EADFCF] text-xs">
                       <div className="flex items-center gap-2.5">
@@ -262,7 +256,7 @@ export default function ExportPlanModal() {
               <div>
                 <h4 className="text-base font-bold text-slate-100">Share Your 3D Room Visualizer</h4>
                 <p className="text-xs text-slate-400 max-w-sm mx-auto mt-1">
-                  Send this interactive link to your parents, friends, or roommates so they can orbit and explore your styled room in 3D!
+                  Send this interactive link to your parents or friends so they can orbit and explore your styled room in 3D!
                 </p>
               </div>
 

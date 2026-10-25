@@ -266,7 +266,7 @@ export default function RoomToBuyChecklist({ onFocusItem }) {
         {/* Move-in readiness */}
         <div className="p-2.5 rounded-xl bg-[#FBF6EE] border border-neutral-800 text-xs">
           <div className="flex items-center justify-between mb-1.5">
-            <span className="font-semibold text-neutral-200 whitespace-nowrap">{haveItems.length} of {dynamicItems.length} ready · ${(toBuyTotal / Math.max(1, roommates.length)).toFixed(0)} each</span>
+            <span className="font-semibold text-neutral-200 whitespace-nowrap">{haveItems.length} of {dynamicItems.length} items ready</span>
             <span className={`font-mono font-semibold ${remainingBudget >= 0 ? 'text-emerald-400' : 'text-rose-400'}`}>
               ${remainingBudget.toFixed(0)} {remainingBudget >= 0 ? 'under budget' : 'over budget'}
             </span>

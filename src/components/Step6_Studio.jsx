@@ -57,7 +57,7 @@ export default function Step6_Studio() {
             <span className="hidden 2xl:inline text-neutral-500">•</span>
             <span className="text-slate-100 font-bold">{roomNumber}</span>
             <span className="hidden xl:inline text-neutral-500">•</span>
-            <span className="hidden xl:inline text-neutral-400 font-mono text-[11px]">12' × 16'</span>
+            <span className="hidden xl:inline text-neutral-400 font-mono text-[11px]">10' × 12'</span>
           </div>
 
           <div className="hidden sm:flex items-center gap-1 bg-[#FBF6EE] p-0.5 rounded-lg border border-neutral-800 text-xs">

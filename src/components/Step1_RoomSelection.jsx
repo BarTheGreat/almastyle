@@ -56,7 +56,7 @@ export default function Step1_RoomSelection() {
           Nathan R. Miller Hall Room Planner
         </h1>
         <p className="text-sm text-slate-400 max-w-2xl mx-auto">
-          Welcome Falcon! We've pre-loaded authentic architectural blueprints, 12' × 16' room dimensions, and university-issued furniture for Bentley Miller Hall.
+          Welcome Falcon! We've pre-loaded the 10' × 12' single-room dimensions and university-issued furniture for Bentley Miller Hall.
         </p>
       </div>
 
@@ -92,8 +92,8 @@ export default function Step1_RoomSelection() {
             <div className="grid grid-cols-3 gap-2.5 text-center">
               <div className="bg-slate-950/60 p-3 rounded-2xl border border-[#EADFCF]">
                 <span className="text-[10px] text-slate-400 uppercase font-semibold">Footprint</span>
-                <p className="text-sm font-extrabold text-slate-100 mt-0.5">12' × 16'</p>
-                <span className="text-[10px] text-blue-400 font-bold">192 sq ft</span>
+                <p className="text-sm font-extrabold text-slate-100 mt-0.5">10' × 12'</p>
+                <span className="text-[10px] text-blue-400 font-bold">120 sq ft</span>
               </div>
               <div className="bg-slate-950/60 p-3 rounded-2xl border border-[#EADFCF]">
                 <span className="text-[10px] text-slate-400 uppercase font-semibold">Ceiling</span>
@@ -170,17 +170,6 @@ export default function Step1_RoomSelection() {
               </label>
               <div className="grid grid-cols-2 gap-3">
                 <button
-                  onClick={() => setRoomTypeId('double')}
-                  className={`p-3 rounded-2xl border text-left transition-all ${
-                    roomTypeId === 'double'
-                      ? 'bg-[#FBE3D9] border-[#E06B4A] text-slate-100'
-                      : 'bg-slate-900/60 border-[#EADFCF] text-slate-400 hover:border-[#DDD0BC]'
-                  }`}
-                >
-                  <span className="font-bold text-xs text-slate-100 block">Standard Double</span>
-                  <span className="text-[11px] text-slate-400">12' × 16' • 2 Occupants (Most Popular)</span>
-                </button>
-                <button
                   onClick={() => setRoomTypeId('single')}
                   className={`p-3 rounded-2xl border text-left transition-all ${
                     roomTypeId === 'single'
@@ -188,9 +177,13 @@ export default function Step1_RoomSelection() {
                       : 'bg-slate-900/60 border-[#EADFCF] text-slate-400 hover:border-[#DDD0BC]'
                   }`}
                 >
-                  <span className="font-bold text-xs text-slate-100 block">Single Room</span>
-                  <span className="text-[11px] text-slate-400">10' × 12' • 1 Occupant Private</span>
+                  <span className="font-bold text-xs text-slate-100 block">Single Room · just you</span>
+                  <span className="text-[11px] text-slate-400">10' × 12' • 120 sq ft</span>
                 </button>
+                <div className="p-3 rounded-2xl border border-dashed border-[#EADFCF] text-left opacity-60 cursor-not-allowed">
+                  <span className="font-bold text-xs text-slate-300 block">Double with a roommate</span>
+                  <span className="text-[11px] text-slate-500">Coming soon</span>
+                </div>
               </div>
             </div>
 
@@ -208,10 +201,10 @@ export default function Step1_RoomSelection() {
             {/* Next Button */}
             <div className="pt-2 flex justify-end">
               <button
-                onClick={() => setCurrentStep(2)}
+                onClick={() => setCurrentStep(3)}
                 className="flex items-center gap-2 px-6 py-3 bg-blue-600 hover:bg-blue-500 text-white text-sm font-bold rounded-2xl shadow-xl shadow-blue-600/30 transition-all hover:scale-102"
               >
-                <span>Confirm Miller Hall & Add Roommates</span>
+                <span>Confirm My Room & Pick a Style</span>
                 <ArrowRight className="w-4 h-4" />
               </button>
             </div>

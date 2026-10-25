@@ -100,6 +100,7 @@ export default function Step5_SmartShoppingList() {
             <div className="text-2xl font-black text-slate-100">${totalSpent.toFixed(2)}</div>
           </div>
           <div className="h-8 w-px bg-slate-800" />
+          {roommates.length > 1 && (<>
           <div>
             <span className="text-[10px] text-slate-400 uppercase font-bold tracking-wider">Cost / Roommate</span>
             <div className="text-2xl font-black text-indigo-400">
@@ -107,6 +108,7 @@ export default function Step5_SmartShoppingList() {
             </div>
           </div>
           <div className="h-8 w-px bg-slate-800" />
+          </>)}
           <div>
             <span className="text-[10px] text-slate-400 uppercase font-bold tracking-wider">Budget Status</span>
             <div className={`text-2xl font-black ${remainingBudget >= 0 ? 'text-emerald-400' : 'text-red-400'}`}>
@@ -207,7 +209,7 @@ export default function Step5_SmartShoppingList() {
               {/* Action and Amazon Link */}
               <div className="mt-4 pt-3 border-t border-[#EADFCF] space-y-2.5">
                 {/* Who pays selector if added */}
-                {inList && (
+                {inList && roommates.length > 1 && (
                   <div className="flex items-center justify-between text-xs bg-slate-950/60 px-2.5 py-1.5 rounded-xl border border-[#EADFCF]">
                     <span className="text-[11px] text-slate-400 font-medium">Claimed:</span>
                     <select

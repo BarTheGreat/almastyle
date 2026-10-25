@@ -107,7 +107,7 @@ export default function Step3_StyleMatch() {
           Find your shared dorm aesthetic
         </h1>
         <p className="text-sm text-slate-400 max-w-2xl mx-auto leading-relaxed">
-          Every moodboard below is custom-calibrated for <strong>Miller Hall 204's 12'×16' double layout</strong>—balancing cool North-facing window daylight, university oak finishes, radiator clearance, and bed lofting heights.
+          Every moodboard below is custom-calibrated for <strong>your 10'×12' Miller Hall single</strong>—balancing cool North-facing window daylight, university oak finishes, radiator clearance, and bed lofting heights.
         </p>
       </div>
 
@@ -243,7 +243,7 @@ export default function Step3_StyleMatch() {
                     </span>
                   </div>
                   <span className="text-[10px] text-indigo-300 bg-indigo-500/10 px-2 py-0.5 rounded-md border border-indigo-500/20">
-                    12' × 16' Double Footprint
+                    10' × 12' Single Footprint
                   </span>
                 </div>
 
@@ -264,7 +264,7 @@ export default function Step3_StyleMatch() {
                   <div className="bg-slate-900/90 p-2.5 rounded-xl border border-[#EADFCF] space-y-1">
                     <div className="flex items-center gap-1.5 text-sky-300 font-bold text-[11px]">
                       <Maximize2 className="w-3.5 h-3.5" />
-                      <span>12'×16' Double Footprint</span>
+                      <span>10'×12' Single Footprint</span>
                     </div>
                     <p className="text-[11px] text-slate-300 leading-snug">
                       {currentCardTheme.millerOptimization?.layoutFootprint}
@@ -323,7 +323,8 @@ export default function Step3_StyleMatch() {
                 )}
               </div>
 
-              {/* Two-Player Voting Panel */}
+              {/* Two-Player Voting Panel (only when planning with a roommate) */}
+              {roommates.length > 1 && (
               <div className="grid grid-cols-2 gap-3 bg-slate-950/70 p-3.5 rounded-2xl border border-[#EADFCF]">
                 {/* Alex's Vote */}
                 <div className="space-y-1.5">
@@ -405,6 +406,7 @@ export default function Step3_StyleMatch() {
                   </div>
                 </div>
               </div>
+              )}
 
               {/* Set as Active Theme Button */}
               <button
@@ -468,7 +470,7 @@ export default function Step3_StyleMatch() {
                       North Daylight
                     </span>
                     <span className="text-[9px] bg-sky-500/10 text-sky-300 px-2 py-0.5 rounded border border-sky-500/20">
-                      12'×16' Double
+                      10'×12' Single
                     </span>
                     <span className="text-[9px] bg-amber-500/10 text-amber-300 px-2 py-0.5 rounded border border-amber-500/20">
                       Oak Matched
@@ -501,10 +503,10 @@ export default function Step3_StyleMatch() {
       {/* Navigation Footer */}
       <div className="flex items-center justify-between pt-4">
         <button
-          onClick={() => setCurrentStep(2)}
+          onClick={() => setCurrentStep(1)}
           className="px-5 py-2.5 rounded-xl text-xs font-semibold text-slate-400 hover:text-slate-100 transition-colors"
         >
-          Back to Roommates
+          Back to Room
         </button>
 
         <button

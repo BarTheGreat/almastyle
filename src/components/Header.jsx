@@ -14,7 +14,6 @@ import {
 
 const STEPS = [
   { id: 1, name: 'Room & Specs', icon: Building2 },
-  { id: 2, name: 'Roommates', icon: Users },
   { id: 3, name: 'Style Match', icon: Palette },
   { id: 4, name: 'Inventory & Budget', icon: DollarSign },
   { id: 5, name: 'Sourcing List', icon: ShoppingBag },
@@ -59,11 +58,6 @@ export default function Header() {
           </div>
         </div>
 
-        {/* Roommates Presence Pill */}
-        <div className="hidden 2xl:flex whitespace-nowrap items-center gap-1.5 bg-[#FFFFFF] px-2.5 py-1 rounded-md border border-neutral-800 text-xs text-neutral-400">
-          <span className="w-1.5 h-1.5 rounded-full bg-emerald-400" />
-          <span>{roommates.map(r => r.name.split(' ')[0]).join(' & ')}</span>
-        </div>
       </div>
 
       {/* Stepper Navigation (Segmented pill style) */}
