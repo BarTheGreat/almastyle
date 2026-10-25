@@ -3,7 +3,7 @@ import React, { useState, useRef, useEffect } from 'react';
 import { useDorm } from '../context/DormContext';
 import { processUserChatCommand } from '../services/aiStylistService';
 import { CATALOG_PRODUCTS } from '../data/catalogData';
-import { findInterestPack } from '../data/interestPacks';
+import { planDesign } from '../services/designAgent';
 import { 
   Send, 
   RotateCcw, 
@@ -78,8 +78,9 @@ export default function AiStylistChatbot() {
 
   const quickPrompts = [
     { label: '✨ I like Star Wars', text: 'I like Star Wars' },
-    { label: 'What should I add?', text: 'What should I add?' },
-    { label: 'Suggest wall decor', text: 'Suggest wall decor' },
+    { label: 'Make it cozy', text: 'Make my room cozy' },
+    { label: 'Study setup', text: 'Design a study setup' },
+    { label: 'Finish my room', text: 'What should I add?' },
     { label: 'Loft my bed', text: 'Loft my bed' },
     { label: 'Check budget', text: 'Check budget' }
   ];
@@ -107,10 +108,10 @@ export default function AiStylistChatbot() {
     if (!textToSend) setInputValue('');
     setIsTyping(true);
 
-    // Fan design packs ("I like Star Wars") run as a visible multi-step agent
-    const pack = findInterestPack(text);
-    if (pack) {
-      setTimeout(() => runDesignAgent(pack), 500);
+    // Design requests ("make it cozy", "I like basketball", "design my room") run as a visible multi-step agent
+    const plan = planDesign(text, dormRef.current);
+    if (plan) {
+      setTimeout(() => runDesignAgent(plan), 500);
       return;
     }
 
@@ -147,6 +148,12 @@ export default function AiStylistChatbot() {
       steps = steps.filter(st => st !== lastAdd);
     }
 
+    if (!steps.some(st => st.kind === 'add') && !steps.length) {
+      setIsTyping(false);
+      setChatMessages(prev => [...prev, { id: Date.now() + 1, sender: 'ai', text: `Your room already has everything for a ${pack.name} look ✨ Want me to try a different vibe? Try "make it cozy" or "I like gaming".`, time: nowTime() }]);
+      return;
+    }
+
     const msgId = Date.now() + 1;
     setAgentRunning(true);
     setIsTyping(false);
@@ -159,8 +166,8 @@ export default function AiStylistChatbot() {
     for (const step of steps) {
       await wait(750);
       const st = dormRef.current;
-      if (step.kind === 'theme') st.setSelectedThemeId(pack.themeId);
-      if (step.kind === 'layout') st.applyLayoutPreset(pack.layout);
+      if (step.kind === 'theme') st.applyStyleColors(step.themeId || pack.themeId);
+      if (step.kind === 'layout') st.applyLayoutPreset(step.layout || pack.layout);
       if (step.kind === 'add') {
         const product = CATALOG_PRODUCTS.find(p => p.id === step.productId);
         if (product) {

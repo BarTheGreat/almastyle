@@ -3,7 +3,7 @@ import React, { createContext, useContext, useState, useEffect, useRef } from 'r
 import { UNIVERSITIES, MILLER_SAMPLE_ROOMS } from '../data/dormData';
 import { DESIGN_THEMES } from '../data/themesData';
 import { CATALOG_PRODUCTS, PRE_OWNED_OPTIONS } from '../data/catalogData';
-import { clampToRoom, LAYOUT_PRESETS, SLOT_BY_TYPE, softSnapFloor, softSnapWall, placeOnWall, findWallSlot, wallAlong, isSurface, isTabletop, placeOnSurface, carryRiders, settleItems, surfaceUnder, surfaceTop, findSurfaceSpot, ridersOf } from '../utils/roomPhysics';
+import { clampToRoom, LAYOUT_PRESETS, SLOT_BY_TYPE, softSnapFloor, softSnapWall, placeOnWall, findWallSlot, wallAlong, isSurface, isTabletop, placeOnSurface, carryRiders, settleItems, surfaceUnder, surfaceTop, findSurfaceSpot, ridersOf, getPlacementIssues, getFootprint, ROOM_BOUNDS } from '../utils/roomPhysics';
 
 const DormContext = createContext(null);
 
@@ -313,19 +313,29 @@ export function DormProvider({ children }) {
   ]);
 
   const starterDecorRef = useRef(null);
+  // The stylist agent changes colors without bringing back the starter decor
+  const keepDecorOnceRef = useRef(false);
+  const applyStyleColors = themeId => {
+    keepDecorOnceRef.current = true;
+    setSelectedThemeId(themeId);
+  };
 
   // Sync theme bedding / rug colors when theme changes
   useEffect(() => {
     const currentTheme = DESIGN_THEMES.find(t => t.id === selectedThemeId);
     if (!currentTheme) return;
 
+    // Read the agent's "keep decor" flag once, outside the updater (React may run updaters twice in dev)
+    const keepDecor = keepDecorOnceRef.current;
+    keepDecorOnceRef.current = false;
+
     setRoomItems(prev => {
       // "Basic Room" starts from just the school furniture + what you own; other styles get the starter decor
       if (!starterDecorRef.current) starterDecorRef.current = prev.filter(i => i.deletable && !i.isPreOwned);
       const starterIds = new Set(starterDecorRef.current.map(i => i.id));
-      let next = currentTheme.isBasic
+      let next = currentTheme.isBasic && !keepDecor
         ? prev.filter(i => !starterIds.has(i.id))
-        : currentTheme.keepDecor
+        : currentTheme.keepDecor || keepDecor
           ? prev
           : [...prev, ...starterDecorRef.current.filter(d => !prev.some(i => i.id === d.id))];
       return next.map(item => {
@@ -477,6 +487,20 @@ export function DormProvider({ children }) {
   // `placement` ({ x, y, z, rotY } for floor/tabletop, or { wall, along | wallU, y | heightFt } for wall items)
   // overrides the automatic spot. Spots are computed from the latest state inside the updater, so several
   // adds fired in quick succession each land in their own free spot.
+  const findFreeFloorSpot = (item, others) => {
+    const { halfX, halfZ } = getFootprint(item, 0, 0);
+    const candidates = [];
+    for (let x = ROOM_BOUNDS.minX + halfX + 0.05; x <= ROOM_BOUNDS.maxX - halfX - 0.05; x += 0.5) {
+      for (let z = ROOM_BOUNDS.minZ + halfZ + 0.05; z <= ROOM_BOUNDS.maxZ - halfZ - 0.05; z += 0.5) {
+        const wallGap = Math.min(x - halfX - ROOM_BOUNDS.minX, ROOM_BOUNDS.maxX - x - halfX, z - halfZ - ROOM_BOUNDS.minZ, ROOM_BOUNDS.maxZ - z - halfZ);
+        candidates.push({ x, z, score: wallGap * 2 + Math.hypot(x - item.x, z - item.z) * 0.3 });
+      }
+    }
+    candidates.sort((a, b) => a.score - b.score);
+    const free = candidates.find(c => getPlacementIssues({ ...item, x: c.x, z: c.z }, others).conflicts.length === 0);
+    return free ? { x: Number(free.x.toFixed(2)), z: Number(free.z.toFixed(2)) } : {};
+  };
+
   const addItemToRoom = (product, placement) => {
     recordHistory(`Added ${product.title?.split(' ').slice(0, 3).join(' ')}`);
 
@@ -538,6 +562,9 @@ export function DormProvider({ children }) {
             .find(Boolean) || slotFree;
           newItem = spot ? { ...newItem, ...spot } : { ...newItem, y: 0 };
         }
+      } else if (pType !== 'rug' && getPlacementIssues(newItem, prev).conflicts.length > 0) {
+        // Floor items: if the usual spot is taken, use the nearest free spot along a wall, then anywhere free
+        newItem = { ...newItem, ...findFreeFloorSpot(newItem, prev) };
       }
       return [...prev, newItem];
     });
@@ -621,6 +648,7 @@ export function DormProvider({ children }) {
         setInviteModalOpen,
         // Design & Themes
         selectedThemeId,
+        applyStyleColors,
         setSelectedThemeId,
         roommateVotes,
         setRoommateVotes,

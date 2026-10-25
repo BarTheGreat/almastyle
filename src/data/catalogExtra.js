@@ -84,7 +84,7 @@ export const EXTRA_PRODUCTS = [
     asin: "B0DLGGGYMN",
     imageUrl: 'https://m.media-amazon.com/images/I/71blMrhdheL._AC_SL500_.jpg',
     amazonUrl: 'https://www.amazon.com/dp/B0DLGGGYMN',
-    threeD: {type: "decor", color:  "#9AA0A6", width:  1.8, depth:  1.2, height:  1.6}
+    threeD: {type: "throw", color:  "#9AA0A6", width:  1.8, depth:  1.2, height:  1.6}
   },
   {
     id: "clip-fan",
