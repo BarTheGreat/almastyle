@@ -92,8 +92,8 @@ export default function Step1_RoomSelection() {
             <div className="grid grid-cols-3 gap-2.5 text-center">
               <div className="bg-slate-950/60 p-3 rounded-2xl border border-[#EADFCF]">
                 <span className="text-[10px] text-slate-400 uppercase font-semibold">Footprint</span>
-                <p className="text-sm font-extrabold text-slate-100 mt-0.5">10' × 12'</p>
-                <span className="text-[10px] text-blue-400 font-bold">120 sq ft</span>
+                <p className="text-sm font-extrabold text-slate-100 mt-0.5">{roomTypeId === 'double' ? "12' × 16'" : "10' × 12'"}</p>
+                <span className="text-[10px] text-blue-400 font-bold">{roomTypeId === 'double' ? '192' : '120'} sq ft</span>
               </div>
               <div className="bg-slate-950/60 p-3 rounded-2xl border border-[#EADFCF]">
                 <span className="text-[10px] text-slate-400 uppercase font-semibold">Ceiling</span>
@@ -180,11 +180,45 @@ export default function Step1_RoomSelection() {
                   <span className="font-bold text-xs text-slate-100 block">Single Room · just you</span>
                   <span className="text-[11px] text-slate-400">10' × 12' • 120 sq ft</span>
                 </button>
-                <div className="p-3 rounded-2xl border border-dashed border-[#EADFCF] text-left opacity-60 cursor-not-allowed">
-                  <span className="font-bold text-xs text-slate-300 block">Double with a roommate</span>
-                  <span className="text-[11px] text-slate-500">Coming soon</span>
-                </div>
+                <button
+                  onClick={() => setRoomTypeId('double')}
+                  className={`p-3 rounded-2xl border text-left transition-all ${
+                    roomTypeId === 'double'
+                      ? 'bg-[#FBE3D9] border-[#E06B4A] text-slate-100'
+                      : 'bg-slate-900/60 border-[#EADFCF] text-slate-400 hover:border-[#DDD0BC]'
+                  }`}
+                >
+                  <span className="font-bold text-xs text-slate-100 flex items-center gap-1.5">
+                    Double with a roommate
+                    <span className="text-[9px] font-bold uppercase tracking-wide bg-[#FDF1D6] text-[#9A6A0C] px-1.5 py-0.5 rounded-full">Preview</span>
+                  </span>
+                  <span className="text-[11px] text-slate-400">12' × 16' • 192 sq ft</span>
+                </button>
               </div>
+
+              {/* Roommate invite (preview only: the studio still plans the single room) */}
+              {roomTypeId === 'double' && (
+                <div className="p-3 rounded-2xl border border-[#EADFCF] bg-white space-y-2">
+                  <div className="text-xs font-bold text-slate-100">Invite your roommate</div>
+                  <p className="text-[11px] text-slate-400">
+                    Plan the room together: vote on a style, split the buy list and see who's bringing what.
+                  </p>
+                  <div className="flex gap-2">
+                    <input
+                      type="email"
+                      placeholder="roommate@school.edu"
+                      className="flex-1 min-w-0 bg-white border border-[#EADFCF] rounded-xl px-3 py-2 text-xs text-slate-100 placeholder:text-slate-500 focus:outline-none focus:border-[#E06B4A]"
+                    />
+                    <button
+                      type="button"
+                      className="px-3 py-2 rounded-xl bg-[#1F2244] text-white text-xs font-bold whitespace-nowrap"
+                    >
+                      Send invite
+                    </button>
+                  </div>
+                  <p className="text-[10px] text-[#9A6A0C] font-semibold">Shared planning is in preview. For now you'll design the room solo.</p>
+                </div>
+              )}
             </div>
 
             {/* Bentley Residence Regulations Stamp */}
