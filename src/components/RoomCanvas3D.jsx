@@ -915,7 +915,14 @@ export default function RoomCanvas3D() {
 
     roomItemsRef.current = roomItems;
 
+    // Bed linens in the room dress the bed (last added wins) instead of being drawn on their own
+    const lastOfType = type => [...roomItems].reverse().find(i => i.type === type);
+    const beddingOverride = lastOfType('bedding');
+    const throwOverride = lastOfType('throw');
+
     roomItems.forEach((item) => {
+      if (['bedding', 'topper', 'throw'].includes(item.type)) return;
+
       // Overlap warning: red footprint outline on the floor, the item still stays where the user put it
       if (item.type !== 'rug' && getPlacementIssues(item, roomItems).conflicts.length > 0 && item.mount === 'wall') {
         // Wall items: red outline around the piece on the wall
@@ -982,14 +989,14 @@ export default function RoomCanvas3D() {
         // Duvet (theme color), slightly puffy
         add(
           itemGroup,
-          new THREE.Mesh(rb(item.width + 0.04, 0.38, item.depth * 0.72, 0.17), mat(new THREE.Color(item.color || '#879782'), 0.95)),
+          new THREE.Mesh(rb(item.width + 0.04, 0.38, item.depth * 0.72, 0.17), mat(new THREE.Color(beddingOverride?.color || item.color || '#879782'), 0.95)),
           0, 2.15, item.depth * 0.13
         );
         // Folded throw at the foot (terracotta accent)
-        add(itemGroup, new THREE.Mesh(rb(item.width + 0.06, 0.16, 0.7, 0.07), mat(0xe06b4a, 0.95)), 0, 2.38, item.depth / 2 - 0.75);
+        add(itemGroup, new THREE.Mesh(rb(item.width + 0.06, 0.16, 0.7, 0.07), mat(new THREE.Color(throwOverride?.color || '#E06B4A'), 0.95)), 0, 2.38, item.depth / 2 - 0.75);
 
         // Pillow
-        add(itemGroup, new THREE.Mesh(rb(item.width * 0.7, 0.3, 1.2, 0.14), mat(0xffffff, 0.95)), 0, 2.3, -item.depth / 2 + 0.95);
+        add(itemGroup, new THREE.Mesh(rb(item.width * 0.7, 0.3, 1.2, 0.14), mat(beddingOverride ? new THREE.Color(beddingOverride.color).lerp(new THREE.Color('#FFFFFF'), 0.55) : 0xffffff, 0.95)), 0, 2.3, -item.depth / 2 + 0.95);
 
       } else if (item.type === 'desk') {
         const deskMat = mat(woodLight, 0.6);
@@ -1066,7 +1073,7 @@ export default function RoomCanvas3D() {
           itemGroup,
           new THREE.Mesh(
             new THREE.SphereGeometry(0.22, 20, 16),
-            new THREE.MeshStandardMaterial({ color: 0xf1b84b, emissive: 0xf1b84b, emissiveIntensity: isNight ? 2.2 : 0.08, toneMapped: !isNight })
+            new THREE.MeshStandardMaterial({ color: new THREE.Color(item.color || '#F1B84B'), emissive: new THREE.Color(item.color || '#F1B84B'), emissiveIntensity: isNight ? 2.2 : 0.08, toneMapped: !isNight })
           ),
           0, item.height, 0, false
         );
@@ -1127,6 +1134,31 @@ export default function RoomCanvas3D() {
           new THREE.Mesh(new THREE.PlaneGeometry(item.width - 0.22, item.height - 0.22), mat(0xcfdbe6, 0.08, { metalness: 0.9 })),
           0, item.height / 2, (item.depth || 0.12) / 2 + 0.005, false
         );
+
+      } else if (item.type === 'books') {
+        // Small stack of books
+        const cols = [item.color || '#1F2244', '#E06B4A', '#F1B84B'];
+        const bh = item.height / 3;
+        cols.forEach((c, i) => {
+          const book = add(itemGroup, new THREE.Mesh(rb(item.width * (1 - i * 0.08), bh * 0.92, item.depth * (1 - i * 0.05), 0.02), mat(isSelected ? SELECT : new THREE.Color(c), 0.7)), 0, bh * (i + 0.5), 0);
+          book.rotation.y = (i - 1) * 0.12;
+        });
+
+      } else if (item.type === 'laptop') {
+        const shell = mat(isSelected ? SELECT : new THREE.Color(item.color || '#BDBDC4'), 0.4, { metalness: 0.3 });
+        add(itemGroup, new THREE.Mesh(rb(item.width, 0.05, item.depth, 0.02), shell), 0, 0.03, 0);
+        const lid = add(itemGroup, new THREE.Mesh(rb(item.width, item.depth * 0.9, 0.04, 0.015), mat(0x1f2244, 0.4, { emissive: 0x3d4a8a, emissiveIntensity: 0.5 })), 0, item.depth * 0.45, -item.depth / 2);
+        lid.rotation.x = -0.15;
+
+      } else if (item.type === 'decor' || item.type === 'figure') {
+        // Small decor piece: a rounded base with a figure/shape on top in the item's color
+        const c = isSelected ? SELECT : new THREE.Color(item.color || '#8A8798');
+        const baseH = Math.min(0.12, item.height * 0.15);
+        add(itemGroup, new THREE.Mesh(rb(item.width, baseH, item.depth, 0.03), mat(0x2b2d42, 0.5)), 0, baseH / 2, 0);
+        const bodyH = item.height - baseH;
+        const r = Math.min(item.width, item.depth) * 0.32;
+        add(itemGroup, new THREE.Mesh(new THREE.CapsuleGeometry(r, Math.max(0.01, bodyH - r * 3), 6, 14), mat(c, 0.55)), 0, baseH + (bodyH - r * 1.2) / 2 + r * 0.2, 0);
+        add(itemGroup, new THREE.Mesh(new THREE.SphereGeometry(r * 0.85, 16, 12), mat(c, 0.55)), 0, item.height - r * 0.85, 0);
 
       } else {
         add(

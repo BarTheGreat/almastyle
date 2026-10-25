@@ -3,7 +3,7 @@ import React, { createContext, useContext, useState, useEffect, useRef } from 'r
 import { UNIVERSITIES, MILLER_SAMPLE_ROOMS } from '../data/dormData';
 import { DESIGN_THEMES } from '../data/themesData';
 import { CATALOG_PRODUCTS, PRE_OWNED_OPTIONS } from '../data/catalogData';
-import { clampToRoom, LAYOUT_PRESETS, SLOT_BY_TYPE, softSnapFloor, softSnapWall, placeOnWall, findWallSlot, wallAlong } from '../utils/roomPhysics';
+import { clampToRoom, LAYOUT_PRESETS, SLOT_BY_TYPE, softSnapFloor, softSnapWall, placeOnWall, findWallSlot, wallAlong, isSurface, isTabletop, placeOnSurface, carryRiders, settleItems, surfaceUnder, surfaceTop, findSurfaceSpot, ridersOf } from '../utils/roomPhysics';
 
 const DormContext = createContext(null);
 
@@ -314,7 +314,9 @@ export function DormProvider({ children }) {
       const starterIds = new Set(starterDecorRef.current.map(i => i.id));
       let next = currentTheme.isBasic
         ? prev.filter(i => !starterIds.has(i.id))
-        : [...prev, ...starterDecorRef.current.filter(d => !prev.some(i => i.id === d.id))];
+        : currentTheme.keepDecor
+          ? prev
+          : [...prev, ...starterDecorRef.current.filter(d => !prev.some(i => i.id === d.id))];
       return next.map(item => {
         if (item.id === 'bed-a') {
           return { ...item, color: currentTheme.palette.beddingA };
@@ -403,10 +405,22 @@ export function DormProvider({ children }) {
 
       const targetX = absolute ? dx : currentItem.x + dx;
       const targetZ = absolute ? dz : currentItem.z + dz;
+
+      // Small items hop onto a desk/dresser/fridge top when dragged over one, and back to the floor off the edge
+      if (isTabletop(currentItem)) {
+        const onTop = placeOnSurface(currentItem, targetX, targetZ, prev);
+        if (onTop.surfaceId) {
+          return prev.map(item => (item.id === itemId ? { ...item, x: onTop.x, z: onTop.z, y: onTop.y } : item));
+        }
+      }
+
       const snapped = softSnapFloor(currentItem, targetX, targetZ, prev, activeLayoutRef.current);
       const pos = clampToRoom({ ...currentItem, rotY: snapped.rotY }, snapped.x, snapped.z);
+      const moved = { ...currentItem, x: pos.x, z: pos.z, rotY: snapped.rotY, ...(isTabletop(currentItem) ? { y: 0 } : {}) };
+      const next = prev.map(item => (item.id === itemId ? moved : item));
 
-      return prev.map(item => (item.id === itemId ? { ...item, x: pos.x, z: pos.z, rotY: snapped.rotY } : item));
+      // Anything sitting on a moved desk/dresser comes along with it
+      return isSurface(currentItem) ? carryRiders(next, currentItem, moved) : next;
     });
   };
 
@@ -422,13 +436,19 @@ export function DormProvider({ children }) {
   };
 
   const rotateItem = (itemId, angle = Math.PI / 2) => {
-    setRoomItems(prev =>
-      prev.map(item => {
-        if (item.id !== itemId || !item.movable) return item;
-        return { ...item, rotY: (item.rotY + angle) % (Math.PI * 2) };
-      })
-    );
+    setRoomItems(prev => {
+      const currentItem = prev.find(i => i.id === itemId);
+      if (!currentItem || !currentItem.movable) return prev;
+      const rotated = { ...currentItem, rotY: ((currentItem.rotY || 0) + angle) % (Math.PI * 2) };
+      const next = prev.map(item => (item.id === itemId ? rotated : item));
+      return isSurface(currentItem) ? carryRiders(next, currentItem, rotated) : next;
+    });
   };
+
+  // Never leave small items floating: if what they sat on moved or was removed, they settle down
+  useEffect(() => {
+    setRoomItems(prev => settleItems(prev));
+  }, [roomItems]);
 
   const removeItem = itemId => {
     const itemToRemove = roomItems.find(i => i.id === itemId);
@@ -438,39 +458,80 @@ export function DormProvider({ children }) {
     if (selectedItemId === itemId) setSelectedItemId(null);
   };
 
-  const addItemToRoom = product => {
+  // Bed linens attach to the bed instead of standing on the floor as their own object
+  const BED_ATTACHED_TYPES = ['bedding', 'topper', 'throw'];
+  const addCounterRef = useRef(0);
+
+  // Add a product to the room and return the new item's id.
+  // `placement` ({ x, y, z, rotY } for floor/tabletop, or { wall, along | wallU, y | heightFt } for wall items)
+  // overrides the automatic spot. Spots are computed from the latest state inside the updater, so several
+  // adds fired in quick succession each land in their own free spot.
+  const addItemToRoom = (product, placement) => {
     recordHistory(`Added ${product.title?.split(' ').slice(0, 3).join(' ')}`);
 
-    // Realistic starting spot per product type; anything else lands in the open middle of the room
     const pType = product.threeD?.type || 'box';
-    const slot = SLOT_BY_TYPE[pType] || { x: 0, y: 0, z: 1.5, rotY: 0 };
+    addCounterRef.current += 1;
+    const newId = `item-${Date.now()}-${addCounterRef.current}`;
 
-    let newItem = {
-      id: `item-${Date.now()}`,
-      catalogId: product.id,
-      name: product.title.split(' ').slice(0, 4).join(' '),
-      type: pType,
-      category: product.category,
-      x: slot.x,
-      y: slot.y,
-      z: slot.z,
-      rotY: slot.rotY,
-      width: product.threeD?.width || (product.dimensions?.wInches ? product.dimensions.wInches / 12 : 1.8),
-      depth: product.threeD?.depth || (product.dimensions?.dInches ? product.dimensions.dInches / 12 : 1.8),
-      height: product.threeD?.height || (product.dimensions?.hInches ? product.dimensions.hInches / 12 : 1.8),
-      color: product.threeD?.color || '#3B82F6',
-      movable: true,
-      deletable: true,
-      isPreOwned: false
-    };
+    setRoomItems(prev => {
+      // Realistic starting spot per product type; anything else lands in the open middle of the room
+      const slot = SLOT_BY_TYPE[pType] || { x: 0, y: 0, z: 1.5, rotY: 0 };
+      let newItem = {
+        id: newId,
+        catalogId: product.id,
+        name: product.title.split(' ').slice(0, 4).join(' '),
+        type: pType,
+        category: product.category,
+        x: slot.x,
+        y: slot.y,
+        z: slot.z,
+        rotY: slot.rotY,
+        width: product.threeD?.width || (product.dimensions?.wInches ? product.dimensions.wInches / 12 : 1.8),
+        depth: product.threeD?.depth || (product.dimensions?.dInches ? product.dimensions.dInches / 12 : 1.8),
+        height: product.threeD?.height || (product.dimensions?.hInches ? product.dimensions.hInches / 12 : 1.8),
+        color: product.threeD?.color || '#3B82F6',
+        movable: true,
+        deletable: true,
+        isPreOwned: false
+      };
+      if (product.threeD?.surface) newItem.surface = true;
 
-    // Wall-mounted products (posters, string lights, mirrors) go on the first free wall spot
-    if (product.threeD?.mount === 'wall') {
-      newItem = findWallSlot({ ...newItem, mount: 'wall' }, roomItems);
-    }
-
-    setRoomItems(prev => [...prev, newItem]);
-    setSelectedItemId(newItem.id);
+      if (BED_ATTACHED_TYPES.includes(pType)) {
+        // Sheets, comforters, toppers and throws dress the bed (RoomCanvas3D recolors it); not moved on their own
+        const bed = prev.find(i => i.type === 'bed');
+        newItem = { ...newItem, attachedTo: bed?.id, x: bed?.x ?? 0, z: bed?.z ?? 0, y: bed?.y ?? 0, movable: false };
+      } else if (product.threeD?.mount === 'wall') {
+        newItem = { ...newItem, mount: 'wall' };
+        if (placement?.wall) {
+          const along = placement.along ?? placement.wallU ?? 0;
+          const y = placement.y ?? placement.heightFt ?? 4;
+          newItem = { ...newItem, ...placeOnWall(newItem, placement.wall, along, y) };
+        } else {
+          // Posters, string lights, mirrors go on the first free wall spot
+          newItem = findWallSlot(newItem, prev);
+        }
+      } else if (placement && Number.isFinite(placement.x) && Number.isFinite(placement.z)) {
+        newItem = { ...newItem, x: placement.x, z: placement.z, y: placement.y ?? newItem.y ?? 0, rotY: placement.rotY ?? newItem.rotY };
+      } else if (isTabletop(newItem)) {
+        // Tabletop products: keep their slot if it's on a real, free surface spot; else a free spot on the desk, then dresser
+        const slotSurface = (slot.y || 0) > 0.05 ? surfaceUnder(newItem, slot.x, slot.z, prev) : null;
+        const slotFree = slotSurface && findSurfaceSpot(newItem, slotSurface, prev);
+        const slotOk =
+          slotSurface && Math.abs(surfaceTop(slotSurface) - slot.y) <= 0.2 &&
+          !prev.some(o => o.id !== slotSurface.id && isTabletop(o) && Math.hypot(o.x - slot.x, o.z - slot.z) < 0.6);
+        if (!slotOk) {
+          const spot = ['desk', 'dresser']
+            .map(type => prev.find(i => i.type === type))
+            .filter(Boolean)
+            .map(surface => findSurfaceSpot(newItem, surface, prev))
+            .find(Boolean) || slotFree;
+          newItem = spot ? { ...newItem, ...spot } : { ...newItem, y: 0 };
+        }
+      }
+      return [...prev, newItem];
+    });
+    setSelectedItemId(newId);
+    return newId;
   };
 
   // Layout presets (positions live in roomPhysics LAYOUT_PRESETS). Switching layouts starts from the
@@ -479,9 +540,19 @@ export function DormProvider({ children }) {
     recordHistory(`Applied ${presetName} layout`);
     activeLayoutRef.current = LAYOUT_PRESETS[presetName] ? presetName : 'default';
     const preset = LAYOUT_PRESETS[presetName] || LAYOUT_PRESETS.default;
-    setRoomItems(prev =>
-      prev.map(item => ({ ...item, ...LAYOUT_PRESETS.default[item.id], ...preset[item.id] }))
-    );
+    setRoomItems(prev => {
+      let next = prev.map(item => ({ ...item, ...LAYOUT_PRESETS.default[item.id], ...preset[item.id] }));
+      // Items the preset doesn't place (e.g. things you added on the desk) ride along with their surface
+      prev.filter(isSurface).forEach(before => {
+        const after = next.find(i => i.id === before.id);
+        const ridersPrev = ridersOf(before, prev).filter(r => !LAYOUT_PRESETS.default[r.id] && !preset[r.id]);
+        if (!after || !ridersPrev.length) return;
+        const moved = carryRiders(prev, before, after);
+        const ids = new Set(ridersPrev.map(r => r.id));
+        next = next.map(i => (ids.has(i.id) ? moved.find(m => m.id === i.id) || i : i));
+      });
+      return settleItems(next);
+    });
   };
 
   // Shopping list helpers

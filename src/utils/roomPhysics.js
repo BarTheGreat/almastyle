@@ -104,8 +104,10 @@ const overlaps2D = (a, b) =>
   a.minX < b.maxX - EPS && a.maxX > b.minX + EPS && a.minZ < b.maxZ - EPS && a.maxZ > b.minZ + EPS;
 
 // Pairs that are fine to overlap in real life
+const BED_ATTACHED = ['bedding', 'topper', 'throw'];
 const isExpectedOverlap = (a, b) => {
   const types = [a.type, b.type];
+  if (types.some(t => BED_ATTACHED.includes(t))) return true; // linens dress the bed, they aren't a separate object
   if (types.includes('rug')) return true; // furniture stands on rugs
   if (types.includes('chair') && types.includes('desk')) return true; // chairs tuck under desks
   return false;
@@ -115,6 +117,7 @@ const isExpectedOverlap = (a, b) => {
 // Returns { restingOn: [names], conflicts: [names] } — conflicts are shown as warnings, never blocked.
 export function getPlacementIssues(item, allItems) {
   if (item.mount === 'wall') return getWallIssues(item, allItems);
+  if (BED_ATTACHED.includes(item.type)) return { restingOn: [], conflicts: [] };
   const fp = getFootprint(item);
   const bottom = item.y || 0;
   const top = bottom + (item.height || 1.5);
@@ -326,4 +329,142 @@ export function softSnapWall(item, wall, along, y, allItems) {
     });
   if (best && best.d < SNAP_RADIUS) along = pull(along, best.c, best.d, SNAP_RADIUS, SNAP_LOCK);
   return { along, y };
+}
+
+// ------------------------------------------------------------------
+// SURFACES (tabletop placement)
+// Small items (lamps, coffee makers, decor, figures, books...) can sit on top of desks, dressers,
+// fridges and carts. Items resting on a surface move/rotate with it, and nothing is left floating:
+// if the surface under an item goes away it settles onto whatever is below, else the floor.
+// ------------------------------------------------------------------
+const SURFACE_TYPES = ['desk', 'dresser', 'fridge', 'cart'];
+const TABLETOP_TYPES = ['lamp', 'lightbar', 'coffee', 'microwave', 'decor', 'figure', 'books', 'laptop'];
+const NEVER_TABLETOP = ['bed', 'desk', 'dresser', 'chair', 'rug', 'fridge', 'cart', 'plant', 'box', 'bedding', 'topper', 'throw'];
+
+export const isSurface = item => item && item.mount !== 'wall' && SURFACE_TYPES.includes(item.type);
+
+export function isTabletop(item) {
+  if (!item || item.mount === 'wall') return false;
+  if (item.surface === true) return true;
+  if (TABLETOP_TYPES.includes(item.type)) return true;
+  if (NEVER_TABLETOP.includes(item.type)) return false;
+  return (item.width || 1.8) <= 1.6 && (item.depth || 1.8) <= 1.6 && (item.height || 1.8) <= 1.5;
+}
+
+// Height of a surface's top (the desk mesh's top board sits slightly above its nominal height)
+export const surfaceTop = s => (s.y || 0) + (s.height || 0) + (s.type === 'desk' ? 0.08 : 0);
+
+const containsPoint = (fp, x, z) => x >= fp.minX && x <= fp.maxX && z >= fp.minZ && z <= fp.maxZ;
+
+// Highest surface whose footprint contains (x, z), ignoring the item itself and anything resting on it
+export function surfaceUnder(item, x, z, allItems) {
+  const riders = new Set(ridersOf(item, allItems).map(r => r.id));
+  let best = null;
+  allItems.forEach(s => {
+    if (s.id === item.id || riders.has(s.id) || !isSurface(s)) return;
+    if (!containsPoint(getFootprint(s), x, z)) return;
+    if (!best || surfaceTop(s) > surfaceTop(best)) best = s;
+  });
+  return best;
+}
+
+// Items currently sitting on `surface` (center inside its footprint, bottom at its top)
+export function ridersOf(surface, allItems) {
+  if (!isSurface(surface)) return [];
+  const fp = getFootprint(surface);
+  const top = surfaceTop(surface);
+  return allItems.filter(
+    i => i.id !== surface.id && isTabletop(i) && Math.abs((i.y || 0) - top) <= 0.2 && containsPoint(fp, i.x, i.z)
+  );
+}
+
+// Where a tabletop item lands when dragged to (x, z): on a surface (kept inside its edges) or the floor
+export function placeOnSurface(item, x, z, allItems) {
+  if (!isTabletop(item)) return { x, z, y: item.y || 0, surfaceId: null };
+  const s = surfaceUnder(item, x, z, allItems);
+  if (!s) return { x, z, y: 0, surfaceId: null };
+  const sfp = getFootprint(s);
+  const { halfX, halfZ } = getFootprint(item, 0, 0);
+  const keepIn = (v, min, max, half) => (max - min <= half * 2 ? (min + max) / 2 : Math.max(min + half, Math.min(max - half, v)));
+  return {
+    x: keepIn(x, sfp.minX, sfp.maxX, halfX),
+    z: keepIn(z, sfp.minZ, sfp.maxZ, halfZ),
+    y: Number(surfaceTop(s).toFixed(2)),
+    surfaceId: s.id
+  };
+}
+
+// Move everything resting on a surface from its `before` pose to its `after` pose (keeps relative offset)
+export function carryRiders(items, before, after) {
+  const riders = new Set(ridersOf(before, items).map(r => r.id));
+  if (!riders.size) return items;
+  const dRot = (after.rotY || 0) - (before.rotY || 0);
+  const cos = Math.cos(dRot);
+  const sin = Math.sin(dRot);
+  const dTop = surfaceTop(after) - surfaceTop(before);
+  return items.map(i => {
+    if (!riders.has(i.id)) return i;
+    const ox = i.x - before.x;
+    const oz = i.z - before.z;
+    // three.js rotation about +Y: x' = x cos + z sin, z' = -x sin + z cos
+    return {
+      ...i,
+      x: Number((after.x + ox * cos + oz * sin).toFixed(2)),
+      z: Number((after.z - ox * sin + oz * cos).toFixed(2)),
+      y: Number(((i.y || 0) + dTop).toFixed(2)),
+      rotY: (i.rotY || 0) + dRot
+    };
+  });
+}
+
+// Drop any tabletop item that's floating (no surface under it at its height) onto what's below, or the floor.
+// Returns the same array when nothing changes, so it's safe to run after every update.
+export function settleItems(items) {
+  let changed = false;
+  const next = items.map(i => {
+    if (!isTabletop(i)) return i;
+    if ((i.y || 0) <= 0.05) {
+      // A small item buried inside a surface (e.g. the fridge came back under the microwave) pops onto its top
+      const s = surfaceUnder(i, i.x, i.z, items);
+      if (!s || surfaceTop(s) <= 0.2) return i;
+      changed = true;
+      return { ...i, y: Number(surfaceTop(s).toFixed(2)) };
+    }
+    const supported = items.some(
+      s => s.id !== i.id && isSurface(s) && Math.abs(surfaceTop(s) - i.y) <= 0.2 && containsPoint(getFootprint(s), i.x, i.z)
+    );
+    if (supported) return i;
+    const s = surfaceUnder(i, i.x, i.z, items);
+    const y = s && surfaceTop(s) < i.y ? Number(surfaceTop(s).toFixed(2)) : 0;
+    changed = true;
+    return { ...i, y };
+  });
+  return changed ? next : items;
+}
+
+// A free spot on a surface top for a new tabletop item (avoids other items already on it)
+export function findSurfaceSpot(item, surface, allItems) {
+  const sfp = getFootprint(surface);
+  const { halfX, halfZ } = getFootprint(item, 0, 0);
+  const others = ridersOf(surface, allItems).map(r => getFootprint(r));
+  const steps = 5;
+  const candidates = [];
+  for (let a = 0; a < steps; a++) {
+    for (let b = 0; b < steps; b++) {
+      const x = sfp.minX + halfX + ((sfp.maxX - sfp.minX - halfX * 2) * a) / (steps - 1);
+      const z = sfp.minZ + halfZ + ((sfp.maxZ - sfp.minZ - halfZ * 2) * b) / (steps - 1);
+      if (!Number.isFinite(x) || !Number.isFinite(z)) continue;
+      candidates.push({ x, z, d: Math.hypot(x - surface.x, z - surface.z) });
+    }
+  }
+  // Desks: prefer the back corners (the laptop sits in the middle, you sit at the front).
+  // Other surfaces: prefer the middle.
+  const r = surface.rotY || 0;
+  const backX = -Math.sin(r);
+  const backZ = -Math.cos(r);
+  const score = c => (surface.type === 'desk' ? (c.x - surface.x) * backX + (c.z - surface.z) * backZ + c.d * 0.5 : -c.d);
+  candidates.sort((p, q) => score(q) - score(p));
+  const free = candidates.find(c => !others.some(o => overlaps2D(getFootprint(item, c.x, c.z), o)));
+  if (!free) return null;
+  return { x: Number(free.x.toFixed(2)), z: Number(free.z.toFixed(2)), y: Number(surfaceTop(surface).toFixed(2)) };
 }
