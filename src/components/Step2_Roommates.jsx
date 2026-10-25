@@ -71,7 +71,7 @@ export default function Step2_Roommates() {
           <Sparkles className="w-3.5 h-3.5" />
           Step 2 • Roommates & Collaboration
         </div>
-        <h1 className="text-3xl sm:text-4xl font-extrabold text-white tracking-tight">
+        <h1 className="text-3xl sm:text-4xl font-extrabold text-slate-100 tracking-tight">
           Who are you sharing your room with?
         </h1>
         <p className="text-sm text-slate-400 max-w-lg mx-auto">
@@ -85,15 +85,15 @@ export default function Step2_Roommates() {
           onClick={() => setIsAlone(false)}
           className={`p-4 rounded-2xl border text-left transition-all flex items-start gap-3.5 ${
             !isAlone
-              ? 'bg-indigo-600/15 border-indigo-500 text-white shadow-lg shadow-indigo-600/10'
-              : 'bg-slate-900/60 border-white/5 text-slate-400 hover:border-white/20'
+              ? 'bg-indigo-600/15 border-indigo-500 text-slate-100 shadow-lg shadow-indigo-600/10'
+              : 'bg-slate-900/60 border-[#EADFCF] text-slate-400 hover:border-[#DDD0BC]'
           }`}
         >
           <div className="w-10 h-10 rounded-xl bg-indigo-600/20 border border-indigo-500/30 flex items-center justify-center text-indigo-400 shrink-0">
             <Users className="w-5 h-5" />
           </div>
           <div>
-            <h3 className="font-bold text-sm text-white">Living with Roommate(s)</h3>
+            <h3 className="font-bold text-sm text-slate-100">Living with Roommate(s)</h3>
             <p className="text-xs text-slate-400 mt-0.5">
               Collaborate on style, split shared items, and sync budgets.
             </p>
@@ -104,15 +104,15 @@ export default function Step2_Roommates() {
           onClick={() => setIsAlone(true)}
           className={`p-4 rounded-2xl border text-left transition-all flex items-start gap-3.5 ${
             isAlone
-              ? 'bg-indigo-600/15 border-indigo-500 text-white shadow-lg shadow-indigo-600/10'
-              : 'bg-slate-900/60 border-white/5 text-slate-400 hover:border-white/20'
+              ? 'bg-indigo-600/15 border-indigo-500 text-slate-100 shadow-lg shadow-indigo-600/10'
+              : 'bg-slate-900/60 border-[#EADFCF] text-slate-400 hover:border-[#DDD0BC]'
           }`}
         >
-          <div className="w-10 h-10 rounded-xl bg-slate-800 border border-white/10 flex items-center justify-center text-slate-400 shrink-0">
+          <div className="w-10 h-10 rounded-xl bg-slate-800 border border-[#EADFCF] flex items-center justify-center text-slate-400 shrink-0">
             <Bed className="w-5 h-5" />
           </div>
           <div>
-            <h3 className="font-bold text-sm text-white">Living Solo (Single Room)</h3>
+            <h3 className="font-bold text-sm text-slate-100">Living Solo (Single Room)</h3>
             <p className="text-xs text-slate-400 mt-0.5">
               Plan your private space without roommates.
             </p>
@@ -121,17 +121,17 @@ export default function Step2_Roommates() {
       </div>
 
       {!isAlone && (
-        <div className="bg-slate-900/70 border border-white/10 rounded-3xl p-6 backdrop-blur-xl shadow-xl space-y-6">
-          <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 pb-4 border-b border-white/10">
+        <div className="bg-slate-900/70 border border-[#EADFCF] rounded-3xl p-6 backdrop-blur-xl shadow-xl space-y-6">
+          <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 pb-4 border-b border-[#EADFCF]">
             <div>
-              <h3 className="font-bold text-white text-base">Project Collaborators</h3>
+              <h3 className="font-bold text-slate-100 text-base">Project Collaborators</h3>
               <p className="text-xs text-slate-400">Everyone in this room can view 3D renders and edit the checklist.</p>
             </div>
 
             <div className="flex items-center gap-2">
               <button
                 onClick={handleCopyLink}
-                className="flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-200 text-xs font-semibold border border-white/10 transition-colors shadow"
+                className="flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-200 text-xs font-semibold border border-[#EADFCF] transition-colors shadow"
               >
                 {copiedLink ? <Check className="w-3.5 h-3.5 text-emerald-400" /> : <Link2 className="w-3.5 h-3.5 text-indigo-400" />}
                 <span>{copiedLink ? 'Invite Copied!' : 'Copy Invite Link'}</span>
@@ -152,15 +152,15 @@ export default function Step2_Roommates() {
             {roommates.map((member, idx) => (
               <div
                 key={member.id}
-                className="bg-slate-950/70 border border-white/10 rounded-2xl p-4 flex items-center justify-between"
+                className="bg-slate-950/70 border border-[#EADFCF] rounded-2xl p-4 flex items-center justify-between"
               >
                 <div className="flex items-center gap-3">
-                  <div className="w-12 h-12 rounded-2xl bg-slate-800 flex items-center justify-center text-2xl border border-white/10 shadow">
+                  <div className="w-12 h-12 rounded-2xl bg-slate-800 flex items-center justify-center text-2xl border border-[#EADFCF] shadow">
                     {member.avatar}
                   </div>
                   <div>
                     <div className="flex items-center gap-2">
-                      <span className="font-bold text-sm text-white">{member.name}</span>
+                      <span className="font-bold text-sm text-slate-100">{member.name}</span>
                       {idx === 0 && (
                         <span className="text-[10px] bg-indigo-500/20 text-indigo-300 font-bold px-1.5 py-0.5 rounded border border-indigo-500/30">
                           You
@@ -172,7 +172,7 @@ export default function Step2_Roommates() {
                       {member.email}
                     </p>
                     <div className="flex items-center gap-2 mt-2">
-                      <span className="text-[11px] bg-slate-800 text-slate-300 px-2 py-0.5 rounded-md font-medium border border-white/5">
+                      <span className="text-[11px] bg-slate-800 text-slate-300 px-2 py-0.5 rounded-md font-medium border border-[#EADFCF]">
                         {member.bed}
                       </span>
                       <span className="text-[11px] text-indigo-400 font-medium">
@@ -201,7 +201,7 @@ export default function Step2_Roommates() {
       <div className="flex items-center justify-between pt-4">
         <button
           onClick={() => setCurrentStep(1)}
-          className="px-5 py-2.5 rounded-xl text-xs font-semibold text-slate-400 hover:text-white transition-colors"
+          className="px-5 py-2.5 rounded-xl text-xs font-semibold text-slate-400 hover:text-slate-100 transition-colors"
         >
           Back to Room Specs
         </button>
@@ -217,17 +217,17 @@ export default function Step2_Roommates() {
 
       {/* Add Roommate Modal */}
       {showAddModal && (
-        <div className="fixed inset-0 bg-black/70 backdrop-blur-sm flex items-center justify-center p-4 z-50">
+        <div className="fixed inset-0 bg-[#1F2244]/40 backdrop-blur-sm flex items-center justify-center p-4 z-50">
           <form
             onSubmit={handleAddRoommate}
-            className="bg-slate-900 border border-white/10 rounded-3xl p-6 max-w-md w-full shadow-2xl space-y-4"
+            className="bg-slate-900 border border-[#EADFCF] rounded-3xl p-6 max-w-md w-full shadow-2xl space-y-4"
           >
-            <div className="flex items-center justify-between pb-2 border-b border-white/10">
-              <h3 className="font-bold text-white text-base">Add Roommate</h3>
+            <div className="flex items-center justify-between pb-2 border-b border-[#EADFCF]">
+              <h3 className="font-bold text-slate-100 text-base">Add Roommate</h3>
               <button
                 type="button"
                 onClick={() => setShowAddModal(false)}
-                className="text-slate-400 hover:text-white text-xs"
+                className="text-slate-400 hover:text-slate-100 text-xs"
               >
                 Cancel
               </button>
@@ -241,7 +241,7 @@ export default function Step2_Roommates() {
                 value={newName}
                 onChange={(e) => setNewName(e.target.value)}
                 placeholder="e.g. Jordan Miller"
-                className="w-full bg-slate-950 border border-white/10 rounded-xl px-3 py-2 text-xs text-white focus:outline-none focus:border-indigo-500"
+                className="w-full bg-slate-950 border border-[#EADFCF] rounded-xl px-3 py-2 text-xs text-slate-100 focus:outline-none focus:border-indigo-500"
               />
             </div>
 
@@ -252,7 +252,7 @@ export default function Step2_Roommates() {
                 value={newEmail}
                 onChange={(e) => setNewEmail(e.target.value)}
                 placeholder="e.g. jmiller@bentley.edu"
-                className="w-full bg-slate-950 border border-white/10 rounded-xl px-3 py-2 text-xs text-white focus:outline-none focus:border-indigo-500"
+                className="w-full bg-slate-950 border border-[#EADFCF] rounded-xl px-3 py-2 text-xs text-slate-100 focus:outline-none focus:border-indigo-500"
               />
             </div>
 
@@ -262,7 +262,7 @@ export default function Step2_Roommates() {
                 <select
                   value={newBed}
                   onChange={(e) => setNewBed(e.target.value)}
-                  className="w-full bg-slate-950 border border-white/10 rounded-xl px-3 py-2 text-xs text-white focus:outline-none focus:border-indigo-500"
+                  className="w-full bg-slate-950 border border-[#EADFCF] rounded-xl px-3 py-2 text-xs text-slate-100 focus:outline-none focus:border-indigo-500"
                 >
                   <option value="Bed B">Bed B (East Wall)</option>
                   <option value="Bed A">Bed A (West Wall)</option>
@@ -275,7 +275,7 @@ export default function Step2_Roommates() {
                 <select
                   value={newRole}
                   onChange={(e) => setNewRole(e.target.value)}
-                  className="w-full bg-slate-950 border border-white/10 rounded-xl px-3 py-2 text-xs text-white focus:outline-none focus:border-indigo-500"
+                  className="w-full bg-slate-950 border border-[#EADFCF] rounded-xl px-3 py-2 text-xs text-slate-100 focus:outline-none focus:border-indigo-500"
                 >
                   <option value="Tech & Appliances">Tech & Appliances</option>
                   <option value="Storage & Cleaning">Storage & Cleaning</option>
@@ -289,7 +289,7 @@ export default function Step2_Roommates() {
               <button
                 type="button"
                 onClick={() => setShowAddModal(false)}
-                className="px-4 py-2 rounded-xl text-xs font-semibold text-slate-400 hover:text-white"
+                className="px-4 py-2 rounded-xl text-xs font-semibold text-slate-400 hover:text-slate-100"
               >
                 Cancel
               </button>

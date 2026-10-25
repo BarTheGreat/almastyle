@@ -103,7 +103,7 @@ export default function Step3_StyleMatch() {
           <Building2 className="w-3.5 h-3.5" />
           <span>Bentley University • Miller Hall Room 204</span>
         </div>
-        <h1 className="text-3xl sm:text-4xl font-extrabold text-white tracking-tight">
+        <h1 className="text-3xl sm:text-4xl font-extrabold text-slate-100 tracking-tight">
           Find your shared dorm aesthetic
         </h1>
         <p className="text-sm text-slate-400 max-w-2xl mx-auto leading-relaxed">
@@ -112,21 +112,21 @@ export default function Step3_StyleMatch() {
       </div>
 
       {/* Top Controls: Mode Switcher & Active Theme Banner */}
-      <div className="flex flex-col sm:flex-row items-center justify-between gap-4 bg-slate-900/80 border border-white/10 rounded-3xl p-4 shadow-xl">
+      <div className="flex flex-col sm:flex-row items-center justify-between gap-4 bg-slate-900/80 border border-[#EADFCF] rounded-3xl p-4 shadow-xl">
         <div className="flex items-center gap-3">
           <div className="w-12 h-12 rounded-2xl bg-indigo-600/20 border border-indigo-500/30 flex items-center justify-center text-indigo-400">
             <Compass className="w-6 h-6" />
           </div>
           <div>
             <div className="flex items-center gap-2">
-              <span className="text-xs font-bold text-white">{selectedTheme.name}</span>
+              <span className="text-xs font-bold text-slate-100">{selectedTheme.name}</span>
               <span className="bg-emerald-500/20 text-emerald-300 text-[10px] font-bold px-2 py-0.5 rounded-full border border-emerald-500/30">
                 Active ({getThemeAffinity(selectedTheme.id)}% Match)
               </span>
             </div>
             <div className="flex items-center gap-1.5 mt-1">
               {Object.entries(selectedTheme.palette).slice(0, 5).map(([k, hex]) => (
-                <div key={k} style={{ backgroundColor: hex }} className="w-3.5 h-3.5 rounded-full border border-white/20" />
+                <div key={k} style={{ backgroundColor: hex }} className="w-3.5 h-3.5 rounded-full border border-[#DDD0BC]" />
               ))}
               <span className="text-[10px] text-slate-400 ml-1 font-medium">Calibrated for Miller 204</span>
             </div>
@@ -134,13 +134,13 @@ export default function Step3_StyleMatch() {
         </div>
 
         {/* View Toggle: Swipe Card Deck vs. Grid Matrix */}
-        <div className="flex items-center bg-slate-950 p-1 rounded-2xl border border-white/10">
+        <div className="flex items-center bg-slate-950 p-1 rounded-2xl border border-[#EADFCF]">
           <button
             onClick={() => setDisplayMode('swipe')}
             className={`flex items-center gap-1.5 px-3 py-1.5 rounded-xl text-xs font-semibold transition-all ${
               displayMode === 'swipe'
                 ? 'bg-indigo-600 text-white shadow'
-                : 'text-slate-400 hover:text-white'
+                : 'text-slate-400 hover:text-slate-100'
             }`}
           >
             <Layers className="w-3.5 h-3.5" />
@@ -151,7 +151,7 @@ export default function Step3_StyleMatch() {
             className={`flex items-center gap-1.5 px-3 py-1.5 rounded-xl text-xs font-semibold transition-all ${
               displayMode === 'grid'
                 ? 'bg-indigo-600 text-white shadow'
-                : 'text-slate-400 hover:text-white'
+                : 'text-slate-400 hover:text-slate-100'
             }`}
           >
             <Grid className="w-3.5 h-3.5" />
@@ -170,7 +170,7 @@ export default function Step3_StyleMatch() {
               <button
                 disabled={activeCardIndex === 0}
                 onClick={() => setActiveCardIndex(prev => Math.max(0, prev - 1))}
-                className="p-1.5 rounded-lg bg-slate-900 border border-white/10 disabled:opacity-30 hover:bg-slate-800 text-white transition-colors"
+                className="p-1.5 rounded-lg bg-slate-900 border border-[#EADFCF] disabled:opacity-30 hover:bg-slate-800 text-slate-100 transition-colors"
                 title="Previous Theme"
               >
                 <ChevronLeft className="w-4 h-4" />
@@ -178,7 +178,7 @@ export default function Step3_StyleMatch() {
               <button
                 disabled={activeCardIndex === DESIGN_THEMES.length - 1}
                 onClick={() => setActiveCardIndex(prev => Math.min(DESIGN_THEMES.length - 1, prev + 1))}
-                className="p-1.5 rounded-lg bg-slate-900 border border-white/10 disabled:opacity-30 hover:bg-slate-800 text-white transition-colors"
+                className="p-1.5 rounded-lg bg-slate-900 border border-[#EADFCF] disabled:opacity-30 hover:bg-slate-800 text-slate-100 transition-colors"
                 title="Next Theme"
               >
                 <ChevronRight className="w-4 h-4" />
@@ -187,7 +187,7 @@ export default function Step3_StyleMatch() {
           </div>
 
           {/* Gamified Main Card */}
-          <div className="relative bg-slate-900 border border-white/15 rounded-3xl overflow-hidden shadow-2xl transition-all duration-300">
+          <div className="relative bg-slate-900 border border-[#EADFCF] rounded-3xl overflow-hidden shadow-2xl transition-all duration-300">
             {/* Card Image */}
             <div className="relative h-80 overflow-hidden group">
               <img
@@ -199,7 +199,7 @@ export default function Step3_StyleMatch() {
 
               {/* Badges */}
               <div className="absolute top-4 left-4 flex flex-col gap-1.5">
-                <span className="bg-slate-900/90 backdrop-blur-md text-white text-xs font-bold px-3 py-1 rounded-full border border-white/15 shadow">
+                <span className="bg-slate-900/90 backdrop-blur-md text-slate-100 text-xs font-bold px-3 py-1 rounded-full border border-[#EADFCF] shadow">
                   {currentCardTheme.badge}
                 </span>
                 <span className="bg-indigo-950/80 backdrop-blur-md text-indigo-300 text-[10px] font-bold px-2.5 py-0.5 rounded-full border border-indigo-500/30 w-fit">
@@ -214,11 +214,11 @@ export default function Step3_StyleMatch() {
               </div>
 
               <div className="absolute bottom-4 left-5 right-5">
-                <h3 className="text-2xl font-black text-white">{currentCardTheme.name}</h3>
+                <h3 className="text-2xl font-black text-slate-100">{currentCardTheme.name}</h3>
                 <p className="text-xs text-indigo-200 mt-1 line-clamp-1">{currentCardTheme.tagline}</p>
                 <div className="flex flex-wrap gap-1.5 mt-2">
                   {currentCardTheme.moodKeywords.map(tag => (
-                    <span key={tag} className="text-[10px] text-slate-200 bg-black/60 backdrop-blur-sm px-2 py-0.5 rounded-md border border-white/10">
+                    <span key={tag} className="text-[10px] text-slate-200 bg-white/80 backdrop-blur-sm px-2 py-0.5 rounded-md border border-[#EADFCF]">
                       #{tag}
                     </span>
                   ))}
@@ -235,10 +235,10 @@ export default function Step3_StyleMatch() {
 
               {/* Miller Hall 204 Architectural Quirk Optimization Grid */}
               <div className="bg-slate-950/80 rounded-2xl border border-indigo-500/20 p-4 space-y-3.5">
-                <div className="flex items-center justify-between border-b border-white/10 pb-2.5">
+                <div className="flex items-center justify-between border-b border-[#EADFCF] pb-2.5">
                   <div className="flex items-center gap-2">
                     <Building2 className="w-4 h-4 text-indigo-400" />
-                    <span className="text-xs font-extrabold text-white tracking-wide uppercase">
+                    <span className="text-xs font-extrabold text-slate-100 tracking-wide uppercase">
                       Miller Hall Room 204 Physical Fit
                     </span>
                   </div>
@@ -250,7 +250,7 @@ export default function Step3_StyleMatch() {
                 {/* 5 Physical Quirk Cards */}
                 <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5 text-xs">
                   {/* North Window Daylight */}
-                  <div className="bg-slate-900/90 p-2.5 rounded-xl border border-white/5 space-y-1">
+                  <div className="bg-slate-900/90 p-2.5 rounded-xl border border-[#EADFCF] space-y-1">
                     <div className="flex items-center gap-1.5 text-amber-300 font-bold text-[11px]">
                       <Sun className="w-3.5 h-3.5" />
                       <span>North Window Daylight</span>
@@ -261,7 +261,7 @@ export default function Step3_StyleMatch() {
                   </div>
 
                   {/* 12'x16' Footprint & Circulation */}
-                  <div className="bg-slate-900/90 p-2.5 rounded-xl border border-white/5 space-y-1">
+                  <div className="bg-slate-900/90 p-2.5 rounded-xl border border-[#EADFCF] space-y-1">
                     <div className="flex items-center gap-1.5 text-sky-300 font-bold text-[11px]">
                       <Maximize2 className="w-3.5 h-3.5" />
                       <span>12'×16' Double Footprint</span>
@@ -272,7 +272,7 @@ export default function Step3_StyleMatch() {
                   </div>
 
                   {/* Oak Furniture Match */}
-                  <div className="bg-slate-900/90 p-2.5 rounded-xl border border-white/5 space-y-1">
+                  <div className="bg-slate-900/90 p-2.5 rounded-xl border border-[#EADFCF] space-y-1">
                     <div className="flex items-center gap-1.5 text-amber-200 font-bold text-[11px]">
                       <Layers className="w-3.5 h-3.5" />
                       <span>Bentley Oak Furniture Match</span>
@@ -283,7 +283,7 @@ export default function Step3_StyleMatch() {
                   </div>
 
                   {/* Radiator Under North Window */}
-                  <div className="bg-slate-900/90 p-2.5 rounded-xl border border-white/5 space-y-1">
+                  <div className="bg-slate-900/90 p-2.5 rounded-xl border border-[#EADFCF] space-y-1">
                     <div className="flex items-center gap-1.5 text-rose-300 font-bold text-[11px]">
                       <Thermometer className="w-3.5 h-3.5" />
                       <span>Under-Window Radiator Airflow</span>
@@ -295,7 +295,7 @@ export default function Step3_StyleMatch() {
                 </div>
 
                 {/* Bed Lofting Clearance Highlight */}
-                <div className="bg-slate-900/90 p-2.5 rounded-xl border border-white/5 flex items-start gap-2 text-xs">
+                <div className="bg-slate-900/90 p-2.5 rounded-xl border border-[#EADFCF] flex items-start gap-2 text-xs">
                   <ShieldCheck className="w-4 h-4 text-emerald-400 shrink-0 mt-0.5" />
                   <div>
                     <span className="text-[11px] font-bold text-emerald-300 block">Bed Lofting & Vertical Clearance:</span>
@@ -307,7 +307,7 @@ export default function Step3_StyleMatch() {
 
                 {/* Miller 204 Actionable Fit Tips */}
                 {currentCardTheme.fitTips && (
-                  <div className="pt-2 border-t border-white/10 space-y-1.5">
+                  <div className="pt-2 border-t border-[#EADFCF] space-y-1.5">
                     <span className="text-[11px] font-bold text-slate-400 uppercase tracking-wider block">
                       Architectural Fit Tips for Room 204:
                     </span>
@@ -324,7 +324,7 @@ export default function Step3_StyleMatch() {
               </div>
 
               {/* Two-Player Voting Panel */}
-              <div className="grid grid-cols-2 gap-3 bg-slate-950/70 p-3.5 rounded-2xl border border-white/5">
+              <div className="grid grid-cols-2 gap-3 bg-slate-950/70 p-3.5 rounded-2xl border border-[#EADFCF]">
                 {/* Alex's Vote */}
                 <div className="space-y-1.5">
                   <span className="text-[11px] font-bold text-slate-300 block">Alex (You):</span>
@@ -334,7 +334,7 @@ export default function Step3_StyleMatch() {
                       className={`p-2 rounded-xl border transition-all ${
                         roommateVotes['user-1']?.[currentCardTheme.id] === 'pass'
                           ? 'bg-red-600 text-white border-red-500 shadow'
-                          : 'bg-slate-900 text-slate-400 hover:text-white border-white/10'
+                          : 'bg-slate-900 text-slate-400 hover:text-slate-100 border-[#EADFCF]'
                       }`}
                       title="Pass"
                     >
@@ -345,7 +345,7 @@ export default function Step3_StyleMatch() {
                       className={`p-2 rounded-xl border transition-all ${
                         roommateVotes['user-1']?.[currentCardTheme.id] === 'like'
                           ? 'bg-indigo-600 text-white border-indigo-500 shadow'
-                          : 'bg-slate-900 text-slate-400 hover:text-white border-white/10'
+                          : 'bg-slate-900 text-slate-400 hover:text-slate-100 border-[#EADFCF]'
                       }`}
                       title="Like"
                     >
@@ -356,7 +356,7 @@ export default function Step3_StyleMatch() {
                       className={`p-2 rounded-xl border transition-all ${
                         roommateVotes['user-1']?.[currentCardTheme.id] === 'love'
                           ? 'bg-pink-600 text-white border-pink-500 shadow'
-                          : 'bg-slate-900 text-slate-400 hover:text-white border-white/10'
+                          : 'bg-slate-900 text-slate-400 hover:text-slate-100 border-[#EADFCF]'
                       }`}
                       title="Superlove"
                     >
@@ -374,7 +374,7 @@ export default function Step3_StyleMatch() {
                       className={`p-2 rounded-xl border transition-all ${
                         roommateVotes['user-2']?.[currentCardTheme.id] === 'pass'
                           ? 'bg-red-600 text-white border-red-500 shadow'
-                          : 'bg-slate-900 text-slate-400 hover:text-white border-white/10'
+                          : 'bg-slate-900 text-slate-400 hover:text-slate-100 border-[#EADFCF]'
                       }`}
                       title="Pass"
                     >
@@ -385,7 +385,7 @@ export default function Step3_StyleMatch() {
                       className={`p-2 rounded-xl border transition-all ${
                         roommateVotes['user-2']?.[currentCardTheme.id] === 'like'
                           ? 'bg-indigo-600 text-white border-indigo-500 shadow'
-                          : 'bg-slate-900 text-slate-400 hover:text-white border-white/10'
+                          : 'bg-slate-900 text-slate-400 hover:text-slate-100 border-[#EADFCF]'
                       }`}
                       title="Like"
                     >
@@ -396,7 +396,7 @@ export default function Step3_StyleMatch() {
                       className={`p-2 rounded-xl border transition-all ${
                         roommateVotes['user-2']?.[currentCardTheme.id] === 'love'
                           ? 'bg-pink-600 text-white border-pink-500 shadow'
-                          : 'bg-slate-900 text-slate-400 hover:text-white border-white/10'
+                          : 'bg-slate-900 text-slate-400 hover:text-slate-100 border-[#EADFCF]'
                       }`}
                       title="Superlove"
                     >
@@ -440,21 +440,21 @@ export default function Step3_StyleMatch() {
                 className={`rounded-3xl border transition-all overflow-hidden flex flex-col justify-between ${
                   isSelected
                     ? 'bg-slate-900 border-indigo-500 ring-2 ring-indigo-500/40 shadow-xl'
-                    : 'bg-slate-900/60 border-white/10 hover:border-white/20'
+                    : 'bg-slate-900/60 border-[#EADFCF] hover:border-[#DDD0BC]'
                 }`}
               >
                 <div className="relative h-48 overflow-hidden">
                   <img src={theme.previewImage} alt={theme.name} className="w-full h-full object-cover" />
                   <div className="absolute inset-0 bg-gradient-to-t from-slate-950 via-slate-950/20 to-transparent" />
-                  <div className="absolute top-3 right-3 bg-emerald-500/90 text-white text-xs font-black px-2.5 py-1 rounded-full flex items-center gap-1 shadow">
+                  <div className="absolute top-3 right-3 bg-emerald-500/90 text-slate-100 text-xs font-black px-2.5 py-1 rounded-full flex items-center gap-1 shadow">
                     <Flame className="w-3.5 h-3.5 fill-white" />
                     {matchPercent}%
                   </div>
-                  <div className="absolute top-3 left-3 bg-slate-900/80 backdrop-blur-md text-[10px] text-white font-semibold px-2 py-0.5 rounded-md border border-white/10">
+                  <div className="absolute top-3 left-3 bg-slate-900/80 backdrop-blur-md text-[10px] text-slate-100 font-semibold px-2 py-0.5 rounded-md border border-[#EADFCF]">
                     Miller 204 Ready
                   </div>
                   <div className="absolute bottom-3 left-4 right-4">
-                    <h3 className="font-extrabold text-white text-base">{theme.name}</h3>
+                    <h3 className="font-extrabold text-slate-100 text-base">{theme.name}</h3>
                     <p className="text-[11px] text-indigo-300 truncate">{theme.tagline}</p>
                   </div>
                 </div>
@@ -502,7 +502,7 @@ export default function Step3_StyleMatch() {
       <div className="flex items-center justify-between pt-4">
         <button
           onClick={() => setCurrentStep(2)}
-          className="px-5 py-2.5 rounded-xl text-xs font-semibold text-slate-400 hover:text-white transition-colors"
+          className="px-5 py-2.5 rounded-xl text-xs font-semibold text-slate-400 hover:text-slate-100 transition-colors"
         >
           Back to Roommates
         </button>

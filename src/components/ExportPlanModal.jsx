@@ -52,16 +52,16 @@ export default function ExportPlanModal() {
 
   return (
     <div className="fixed inset-0 bg-black/80 backdrop-blur-md flex items-center justify-center p-4 z-50 select-none animate-in fade-in duration-200">
-      <div className="bg-slate-900 border border-white/10 rounded-3xl max-w-3xl w-full max-h-[90vh] flex flex-col shadow-2xl overflow-hidden">
+      <div className="bg-slate-900 border border-[#EADFCF] rounded-3xl max-w-3xl w-full max-h-[90vh] flex flex-col shadow-2xl overflow-hidden">
         {/* Header */}
-        <div className="p-5 border-b border-white/10 flex items-center justify-between bg-slate-950/60">
+        <div className="p-5 border-b border-[#EADFCF] flex items-center justify-between bg-slate-950/60">
           <div className="flex items-center gap-3">
             <div className="w-10 h-10 rounded-2xl bg-indigo-600/20 border border-indigo-500/30 flex items-center justify-center text-indigo-400">
               <Sparkles className="w-5 h-5" />
             </div>
             <div>
               <div className="flex items-center gap-2">
-                <h3 className="font-extrabold text-white text-base">Move-In Day Pack & Room Blueprint</h3>
+                <h3 className="font-extrabold text-slate-100 text-base">Move-In Day Pack & Room Blueprint</h3>
                 <span className="bg-emerald-500/20 text-emerald-300 text-[10px] font-bold px-2 py-0.5 rounded-full border border-emerald-500/30">
                   Ready for Fall Move-In
                 </span>
@@ -75,14 +75,14 @@ export default function ExportPlanModal() {
           <div className="flex items-center gap-2">
             <button
               onClick={handlePrint}
-              className="p-2 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-300 hover:text-white transition-colors border border-white/10"
+              className="p-2 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-300 hover:text-slate-100 transition-colors border border-[#EADFCF]"
               title="Print Move-In Blueprint"
             >
               <Printer className="w-4 h-4" />
             </button>
             <button
               onClick={() => setExportModalOpen(false)}
-              className="p-2 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-400 hover:text-white transition-colors"
+              className="p-2 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-400 hover:text-slate-100 transition-colors"
             >
               <X className="w-4 h-4" />
             </button>
@@ -90,7 +90,7 @@ export default function ExportPlanModal() {
         </div>
 
         {/* Tab Switcher */}
-        <div className="px-5 pt-3 bg-slate-950/40 border-b border-white/5 flex gap-2">
+        <div className="px-5 pt-3 bg-slate-950/40 border-b border-[#EADFCF] flex gap-2">
           {[
             { id: 'blueprint', label: '📐 2D Layout Blueprint' },
             { id: 'packing', label: '📦 Who-Brings-What Checklist' },
@@ -102,7 +102,7 @@ export default function ExportPlanModal() {
               onClick={() => setActiveTab(tab.id)}
               className={`pb-2.5 px-3 text-xs font-bold border-b-2 transition-all ${
                 activeTab === tab.id
-                  ? 'border-indigo-500 text-white'
+                  ? 'border-indigo-500 text-slate-100'
                   : 'border-transparent text-slate-400 hover:text-slate-200'
               }`}
             >
@@ -116,8 +116,8 @@ export default function ExportPlanModal() {
           {/* TAB 1: 2D BLUEPRINT */}
           {activeTab === 'blueprint' && (
             <div className="space-y-4">
-              <div className="bg-slate-950 border border-white/10 rounded-2xl p-5 text-center space-y-3">
-                <div className="flex items-center justify-between text-xs text-slate-400 pb-2 border-b border-white/10">
+              <div className="bg-slate-950 border border-[#EADFCF] rounded-2xl p-5 text-center space-y-3">
+                <div className="flex items-center justify-between text-xs text-slate-400 pb-2 border-b border-[#EADFCF]">
                   <span>Room: {roomNumber} (Double)</span>
                   <span>Dimensions: 12' × 16' (192 sq ft)</span>
                   <span>Ceiling: 8'6"</span>
@@ -133,7 +133,7 @@ export default function ExportPlanModal() {
                   {/* Mid Room Elements */}
                   <div className="grid grid-cols-2 gap-4 my-auto h-3/4">
                     {/* Left Side: Bed A & Desk A */}
-                    <div className="flex flex-col justify-between border-r border-white/10 pr-2">
+                    <div className="flex flex-col justify-between border-r border-[#EADFCF] pr-2">
                       <div className="bg-indigo-600/30 border border-indigo-500/40 p-2 rounded text-indigo-200 font-bold">
                         Bed A (Alex)<br />Twin XL 38"×80"
                       </div>
@@ -154,7 +154,7 @@ export default function ExportPlanModal() {
                   </div>
 
                   {/* South Wall: Door & Wardrobe */}
-                  <div className="flex items-center justify-between pt-1 border-t border-white/10">
+                  <div className="flex items-center justify-between pt-1 border-t border-[#EADFCF]">
                     <span className="bg-emerald-500/20 text-emerald-300 px-2 py-0.5 rounded font-bold">
                       🚪 Entrance Door (36" Swing)
                     </span>
@@ -175,7 +175,7 @@ export default function ExportPlanModal() {
           {activeTab === 'packing' && (
             <div className="space-y-4">
               <div className="flex items-center justify-between">
-                <h4 className="text-sm font-bold text-white">Who Brings What (Zero Duplicates)</h4>
+                <h4 className="text-sm font-bold text-slate-100">Who Brings What (Zero Duplicates)</h4>
                 <span className="text-xs text-emerald-400 font-bold">
                   Saved ${preOwnedItems.length * 65}+ by bringing from home!
                 </span>
@@ -185,10 +185,10 @@ export default function ExportPlanModal() {
                 {preOwnedItems.map((item) => {
                   const owner = roommates.find(r => r.id === item.ownerId) || roommates[0];
                   return (
-                    <div key={item.id} className="flex items-center justify-between p-3 rounded-xl bg-slate-950 border border-white/5 text-xs">
+                    <div key={item.id} className="flex items-center justify-between p-3 rounded-xl bg-slate-950 border border-[#EADFCF] text-xs">
                       <div className="flex items-center gap-2.5">
                         <span className="w-2 h-2 rounded-full bg-emerald-400" />
-                        <span className="font-bold text-white">{item.name}</span>
+                        <span className="font-bold text-slate-100">{item.name}</span>
                       </div>
                       <span className="bg-emerald-500/10 text-emerald-300 font-bold px-2 py-0.5 rounded-lg border border-emerald-500/20">
                         Brought by {owner.name} ($0)
@@ -200,7 +200,7 @@ export default function ExportPlanModal() {
                 {shoppingList.map((item) => {
                   const claimLabel = item.claimedBy === 'split' ? 'Split 50/50' : `Paid by ${roommates.find(r => r.id === item.claimedBy)?.name || 'Roommate'}`;
                   return (
-                    <div key={item.id} className="flex items-center justify-between p-3 rounded-xl bg-slate-950/60 border border-white/5 text-xs">
+                    <div key={item.id} className="flex items-center justify-between p-3 rounded-xl bg-slate-950/60 border border-[#EADFCF] text-xs">
                       <div className="flex items-center gap-2.5">
                         <span className="w-2 h-2 rounded-full bg-indigo-400" />
                         <span className="text-slate-300 truncate max-w-[280px]">{item.title}</span>
@@ -218,10 +218,10 @@ export default function ExportPlanModal() {
           {/* TAB 3: AMAZON CART BUNDLE */}
           {activeTab === 'amazon' && (
             <div className="space-y-4">
-              <div className="bg-slate-950 p-4 rounded-2xl border border-white/10 flex items-center justify-between">
+              <div className="bg-slate-950 p-4 rounded-2xl border border-[#EADFCF] flex items-center justify-between">
                 <div>
                   <span className="text-xs text-slate-400">Total Amazon Shopping Bundle</span>
-                  <div className="text-2xl font-black text-white">${totalSpent.toFixed(2)}</div>
+                  <div className="text-2xl font-black text-slate-100">${totalSpent.toFixed(2)}</div>
                 </div>
                 <button
                   onClick={() => window.open(shoppingList[0]?.amazonUrl || 'https://www.amazon.com', '_blank')}
@@ -234,10 +234,10 @@ export default function ExportPlanModal() {
 
               <div className="space-y-2">
                 {shoppingList.map(item => (
-                  <div key={item.id} className="p-3 bg-slate-950 rounded-xl border border-white/5 flex items-center justify-between text-xs">
+                  <div key={item.id} className="p-3 bg-slate-950 rounded-xl border border-[#EADFCF] flex items-center justify-between text-xs">
                     <span className="text-slate-200 font-semibold truncate max-w-[340px]">{item.title}</span>
                     <div className="flex items-center gap-3 shrink-0">
-                      <span className="font-bold text-white">${item.price}</span>
+                      <span className="font-bold text-slate-100">${item.price}</span>
                       <a
                         href={item.amazonUrl}
                         target="_blank"
@@ -260,13 +260,13 @@ export default function ExportPlanModal() {
                 <Share2 className="w-8 h-8" />
               </div>
               <div>
-                <h4 className="text-base font-bold text-white">Share Your 3D Room Visualizer</h4>
+                <h4 className="text-base font-bold text-slate-100">Share Your 3D Room Visualizer</h4>
                 <p className="text-xs text-slate-400 max-w-sm mx-auto mt-1">
                   Send this interactive link to your parents, friends, or roommates so they can orbit and explore your styled room in 3D!
                 </p>
               </div>
 
-              <div className="max-w-md mx-auto flex items-center gap-2 bg-slate-950 border border-white/10 rounded-2xl p-2">
+              <div className="max-w-md mx-auto flex items-center gap-2 bg-slate-950 border border-[#EADFCF] rounded-2xl p-2">
                 <input
                   type="text"
                   readOnly
@@ -286,7 +286,7 @@ export default function ExportPlanModal() {
         </div>
 
         {/* Footer */}
-        <div className="p-4 border-t border-white/10 bg-slate-950/60 flex items-center justify-between">
+        <div className="p-4 border-t border-[#EADFCF] bg-slate-950/60 flex items-center justify-between">
           <span className="text-xs text-slate-400">
             Bentley University Housing Office Compliant • Fall 2025/2026
           </span>

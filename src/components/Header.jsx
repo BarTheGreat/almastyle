@@ -35,35 +35,39 @@ export default function Header() {
   } = useDorm();
 
   return (
-    <header className="h-14 bg-[#0B0E14] border-b border-neutral-800 px-4 md:px-6 flex items-center justify-between z-30 select-none">
+    <header className="h-14 bg-[#FFFFFF] border-b border-neutral-800 px-4 md:px-6 flex items-center justify-between z-30 select-none">
       {/* Brand & Room Info */}
       <div className="flex items-center gap-4">
         <div 
           onClick={() => setCurrentStep(1)}
           className="flex items-center gap-2 cursor-pointer group"
         >
-          <div className="w-7 h-7 rounded-md bg-white flex items-center justify-center text-black font-black text-xs">
-            DC
-          </div>
+          <svg viewBox="0 0 100 100" className="w-8 h-8" aria-hidden="true">
+            <polygon points="50,3 93,28 93,72 50,97 7,72 7,28" fill="#1F2244" />
+            <polygon points="50,15 50,52 14,73 14,34" fill="#E06B4A" />
+            <polygon points="50,15 86,34 86,73 50,52" fill="#F4A784" />
+            <polygon points="50,52 86,73 50,94 14,73" fill="#F0E2CC" />
+            <ellipse cx="50" cy="73" rx="16" ry="8" fill="#F1B84B" />
+          </svg>
           <div className="flex items-baseline gap-2">
-            <span className="font-bold text-sm tracking-tight text-white">
-              DormCraft
+            <span className="font-display font-black text-xl tracking-tight leading-none">
+              <span className="text-[#1F2244]">Alma</span><span className="text-[#E06B4A]">Style</span>
             </span>
-            <span className="text-[10px] font-mono bg-neutral-800 text-neutral-300 font-semibold px-1.5 py-0.2 rounded border border-neutral-700">
+            <span className="hidden 2xl:inline whitespace-nowrap text-[10px] font-mono bg-neutral-800 text-neutral-300 font-semibold px-1.5 py-0.2 rounded border border-neutral-700">
               Bentley • Miller 204
             </span>
           </div>
         </div>
 
         {/* Roommates Presence Pill */}
-        <div className="hidden lg:flex items-center gap-1.5 bg-[#0F131C] px-2.5 py-1 rounded-md border border-neutral-800 text-xs text-neutral-400">
+        <div className="hidden 2xl:flex whitespace-nowrap items-center gap-1.5 bg-[#FFFFFF] px-2.5 py-1 rounded-md border border-neutral-800 text-xs text-neutral-400">
           <span className="w-1.5 h-1.5 rounded-full bg-emerald-400" />
           <span>{roommates.map(r => r.name.split(' ')[0]).join(' & ')}</span>
         </div>
       </div>
 
       {/* Stepper Navigation (Segmented pill style) */}
-      <nav className="hidden md:flex items-center gap-1 bg-[#0F131C] p-1 rounded-lg border border-neutral-800">
+      <nav className="hidden lg:flex items-center gap-1 bg-[#FFFFFF] p-1 rounded-lg border border-neutral-800">
         {STEPS.map((step) => {
           const Icon = step.icon;
           const isActive = currentStep === step.id;
@@ -73,11 +77,11 @@ export default function Header() {
             <button
               key={step.id}
               onClick={() => setCurrentStep(step.id)}
-              className={`flex items-center gap-1.5 px-3 py-1 rounded-md text-xs font-medium transition-colors ${
+              className={`flex items-center gap-1.5 px-3 py-1 rounded-md text-xs font-medium whitespace-nowrap transition-colors ${
                 isActive
-                  ? 'bg-neutral-800 text-white font-semibold shadow-sm'
+                  ? 'bg-[#FBE3D9] text-[#C9573A] font-semibold shadow-sm'
                   : isPast
-                  ? 'text-neutral-300 hover:text-white'
+                  ? 'text-neutral-300 hover:text-slate-100'
                   : 'text-neutral-500 hover:text-neutral-300'
               }`}
             >
@@ -90,7 +94,7 @@ export default function Header() {
 
       {/* Right Controls: Financial Ticker & 3D Studio CTA */}
       <div className="flex items-center gap-3">
-        <div className="hidden sm:flex flex-col text-right">
+        <div className="hidden xl:flex flex-col text-right whitespace-nowrap">
           <span className="text-[9px] text-neutral-500 uppercase font-semibold">Budget Cushion</span>
           <span className={`text-xs font-mono font-bold ${remainingBudget >= 0 ? 'text-emerald-400' : 'text-rose-400'}`}>
             ${remainingBudget.toFixed(0)} / ${totalBudget}
@@ -103,16 +107,16 @@ export default function Header() {
           title="Export Move-In Blueprint"
         >
           <FileText className="w-3.5 h-3.5" />
-          <span className="hidden sm:inline">Export Plan</span>
+          <span className="hidden sm:inline whitespace-nowrap">Export Plan</span>
         </button>
 
         {currentStep !== 6 && (
           <button
             onClick={() => setCurrentStep(6)}
-            className="flex items-center gap-1.5 px-3 py-1.5 bg-white hover:bg-neutral-200 text-black text-xs font-bold rounded-lg transition-colors shadow-sm"
+            className="flex items-center gap-1.5 px-3 py-1.5 bg-[#1F2244] hover:bg-[#2E3466] text-white text-xs font-bold rounded-lg transition-colors shadow-sm"
           >
             <Box className="w-3.5 h-3.5 stroke-[2.5]" />
-            <span>3D Studio</span>
+            <span className="whitespace-nowrap">3D Studio</span>
           </button>
         )}
       </div>

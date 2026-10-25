@@ -73,7 +73,7 @@ export default function Step4_InventoryBudget() {
           <Sparkles className="w-3.5 h-3.5" />
           Step 4 • Existing Inventory & Budget Setup
         </div>
-        <h1 className="text-3xl sm:text-4xl font-extrabold text-white tracking-tight">
+        <h1 className="text-3xl sm:text-4xl font-extrabold text-slate-100 tracking-tight">
           What do you already own & what's your budget?
         </h1>
         <p className="text-sm text-slate-400 max-w-xl mx-auto">
@@ -84,13 +84,13 @@ export default function Step4_InventoryBudget() {
       {/* Budget Summary Cards */}
       <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
         {/* Total Budget Card */}
-        <div className="bg-slate-900/80 border border-white/10 rounded-3xl p-5 shadow-xl relative overflow-hidden">
+        <div className="bg-slate-900/80 border border-[#EADFCF] rounded-3xl p-5 shadow-xl relative overflow-hidden">
           <div className="flex items-center justify-between">
             <span className="text-xs font-bold text-slate-400 uppercase tracking-wider">Total Shared Budget</span>
             <DollarSign className="w-5 h-5 text-indigo-400" />
           </div>
           <div className="mt-2 flex items-baseline gap-2">
-            <span className="text-3xl font-black text-white">${totalBudget}</span>
+            <span className="text-3xl font-black text-slate-100">${totalBudget}</span>
             <span className="text-xs text-slate-400">
               (~${(totalBudget / Math.max(1, roommates.length)).toFixed(0)} / person)
             </span>
@@ -116,7 +116,7 @@ export default function Step4_InventoryBudget() {
         </div>
 
         {/* Estimated Savings from Pre-Owned */}
-        <div className="bg-slate-900/80 border border-white/10 rounded-3xl p-5 shadow-xl">
+        <div className="bg-slate-900/80 border border-[#EADFCF] rounded-3xl p-5 shadow-xl">
           <div className="flex items-center justify-between">
             <span className="text-xs font-bold text-slate-400 uppercase tracking-wider">Pre-Owned Savings</span>
             <PiggyBank className="w-5 h-5 text-emerald-400" />
@@ -131,13 +131,13 @@ export default function Step4_InventoryBudget() {
         </div>
 
         {/* Remaining Budget Cushion */}
-        <div className="bg-slate-900/80 border border-white/10 rounded-3xl p-5 shadow-xl">
+        <div className="bg-slate-900/80 border border-[#EADFCF] rounded-3xl p-5 shadow-xl">
           <div className="flex items-center justify-between">
             <span className="text-xs font-bold text-slate-400 uppercase tracking-wider">Remaining Buffer</span>
             <ShoppingBag className="w-5 h-5 text-indigo-400" />
           </div>
           <div className="mt-2 flex items-baseline gap-2">
-            <span className={`text-3xl font-black ${remainingBudget >= 0 ? 'text-white' : 'text-red-400'}`}>
+            <span className={`text-3xl font-black ${remainingBudget >= 0 ? 'text-slate-100' : 'text-red-400'}`}>
               ${remainingBudget.toFixed(0)}
             </span>
             <span className="text-xs text-slate-400">
@@ -151,12 +151,12 @@ export default function Step4_InventoryBudget() {
       </div>
 
       {/* Pre-Owned Inventory Checklist */}
-      <div className="bg-slate-900/70 border border-white/10 rounded-3xl p-6 backdrop-blur-xl shadow-xl space-y-6">
-        <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 pb-4 border-b border-white/10">
+      <div className="bg-slate-900/70 border border-[#EADFCF] rounded-3xl p-6 backdrop-blur-xl shadow-xl space-y-6">
+        <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 pb-4 border-b border-[#EADFCF]">
           <div>
             <div className="flex items-center gap-2">
               <PackageCheck className="w-5 h-5 text-indigo-400" />
-              <h3 className="font-bold text-white text-base">Prevent Duplicate Purchases</h3>
+              <h3 className="font-bold text-slate-100 text-base">Prevent Duplicate Purchases</h3>
             </div>
             <p className="text-xs text-slate-400 mt-0.5">
               Select items one of you is already bringing to Miller Hall. We'll automatically remove them from your shopping list!
@@ -170,7 +170,7 @@ export default function Step4_InventoryBudget() {
               value={customItemName}
               onChange={(e) => setCustomItemName(e.target.value)}
               placeholder="Add other item you have..."
-              className="bg-slate-950 border border-white/10 rounded-xl px-3 py-1.5 text-xs text-white placeholder-slate-500 focus:outline-none focus:border-indigo-500"
+              className="bg-slate-950 border border-[#EADFCF] rounded-xl px-3 py-1.5 text-xs text-slate-100 placeholder-slate-500 focus:outline-none focus:border-indigo-500"
             />
             <button
               type="submit"
@@ -192,8 +192,8 @@ export default function Step4_InventoryBudget() {
                 key={opt.id}
                 className={`p-3.5 rounded-2xl border transition-all flex flex-col justify-between ${
                   isChecked
-                    ? 'bg-indigo-600/10 border-indigo-500 text-white shadow-md'
-                    : 'bg-slate-950/60 border-white/5 text-slate-300 hover:border-white/20'
+                    ? 'bg-indigo-600/10 border-indigo-500 text-slate-100 shadow-md'
+                    : 'bg-slate-950/60 border-[#EADFCF] text-slate-300 hover:border-[#DDD0BC]'
                 }`}
               >
                 <div className="flex items-start justify-between gap-2">
@@ -203,13 +203,13 @@ export default function Step4_InventoryBudget() {
                       className={`w-5 h-5 rounded-lg border flex items-center justify-center transition-all ${
                         isChecked
                           ? 'bg-indigo-600 border-indigo-500 text-white'
-                          : 'border-white/20 bg-slate-900 text-transparent'
+                          : 'border-[#DDD0BC] bg-slate-900 text-transparent'
                       }`}
                     >
                       <Check className="w-3.5 h-3.5" />
                     </button>
                     <div>
-                      <span className="text-xs font-bold text-white block">{opt.name}</span>
+                      <span className="text-xs font-bold text-slate-100 block">{opt.name}</span>
                       <span className="text-[10px] text-slate-400">{opt.category}</span>
                     </div>
                   </div>
@@ -217,14 +217,14 @@ export default function Step4_InventoryBudget() {
 
                 {/* If already owned, choose who is bringing it */}
                 {isChecked && (
-                  <div className="mt-3 pt-2.5 border-t border-white/10 flex items-center justify-between text-xs">
+                  <div className="mt-3 pt-2.5 border-t border-[#EADFCF] flex items-center justify-between text-xs">
                     <span className="text-[11px] text-slate-400 flex items-center gap-1">
                       <UserCheck className="w-3.5 h-3.5 text-indigo-400" /> Brought by:
                     </span>
                     <select
                       value={owned.ownerId}
                       onChange={(e) => handleUpdateOwner(opt.id, e.target.value)}
-                      className="bg-slate-900 border border-white/10 text-xs rounded-lg px-2 py-0.5 text-indigo-300 font-semibold focus:outline-none"
+                      className="bg-slate-900 border border-[#EADFCF] text-xs rounded-lg px-2 py-0.5 text-indigo-300 font-semibold focus:outline-none"
                     >
                       {roommates.map((r) => (
                         <option key={r.id} value={r.id}>
@@ -244,7 +244,7 @@ export default function Step4_InventoryBudget() {
       <div className="flex items-center justify-between pt-4">
         <button
           onClick={() => setCurrentStep(3)}
-          className="px-5 py-2.5 rounded-xl text-xs font-semibold text-slate-400 hover:text-white transition-colors"
+          className="px-5 py-2.5 rounded-xl text-xs font-semibold text-slate-400 hover:text-slate-100 transition-colors"
         >
           Back to Style Match
         </button>

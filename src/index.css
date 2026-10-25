@@ -1,11 +1,129 @@
 @import "tailwindcss";
 
+/*
+ * AlmaStyle brand theme.
+ * The UI was originally authored dark (slate/neutral-950 backgrounds, light text).
+ * Rather than rewrite every component, the gray scales are inverted onto a warm
+ * light palette (950 = cream page, 900 = white card, 100 = navy text), and the
+ * accent scales are remapped so their "text" shades (300/400) stay readable on
+ * cream while 500/600 carry the brand color and 800-950 become soft tints.
+ *
+ * Brand: navy #1F2244 · terracotta #E06B4A · peach #F4A784 · cream #F0E2CC · mustard #F1B84B
+ */
+@theme {
+  --font-sans: 'Plus Jakarta Sans', system-ui, -apple-system, sans-serif;
+  --font-display: 'Fraunces', Georgia, serif;
+
+  --color-slate-50: #15172e;
+  --color-slate-100: #1f2244;
+  --color-slate-200: #2c2f52;
+  --color-slate-300: #3e4163;
+  --color-slate-400: #5e6080;
+  --color-slate-500: #8a8798;
+  --color-slate-600: #b4ada6;
+  --color-slate-700: #ddd0bc;
+  --color-slate-800: #eadfcf;
+  --color-slate-900: #ffffff;
+  --color-slate-950: #fbf6ee;
+
+  --color-neutral-50: #15172e;
+  --color-neutral-100: #1f2244;
+  --color-neutral-200: #2c2f52;
+  --color-neutral-300: #3e4163;
+  --color-neutral-400: #5e6080;
+  --color-neutral-500: #8a8798;
+  --color-neutral-600: #b4ada6;
+  --color-neutral-700: #ddd0bc;
+  --color-neutral-800: #eadfcf;
+  --color-neutral-900: #ffffff;
+  --color-neutral-950: #fbf6ee;
+
+  /* indigo + violet -> terracotta (primary) */
+  --color-indigo-50: #fdf1ec;
+  --color-indigo-100: #fbe3d9;
+  --color-indigo-200: #c9573a;
+  --color-indigo-300: #c9573a;
+  --color-indigo-400: #d35f40;
+  --color-indigo-500: #e06b4a;
+  --color-indigo-600: #d8603f;
+  --color-indigo-700: #c9573a;
+  --color-indigo-800: #f7cbb7;
+  --color-indigo-900: #fbe3d9;
+  --color-indigo-950: #fdf1ec;
+  --color-violet-300: #c9573a;
+  --color-violet-400: #d35f40;
+  --color-violet-500: #e06b4a;
+  --color-violet-600: #d8603f;
+
+  /* blue + sky -> navy */
+  --color-blue-200: #2e3466;
+  --color-blue-300: #2e3466;
+  --color-blue-400: #2e3466;
+  --color-blue-500: #1f2244;
+  --color-blue-600: #1f2244;
+  --color-blue-700: #15172e;
+  --color-blue-800: #d9dbea;
+  --color-blue-900: #e4e5f0;
+  --color-blue-950: #eff0f6;
+  --color-sky-300: #2e3466;
+  --color-sky-400: #2e3466;
+  --color-sky-500: #1f2244;
+  --color-sky-600: #1f2244;
+  --color-sky-900: #e4e5f0;
+
+  /* amber + yellow -> mustard */
+  --color-amber-200: #8f6210;
+  --color-amber-300: #9a6a12;
+  --color-amber-400: #a87313;
+  --color-amber-500: #f1b84b;
+  --color-amber-600: #e0a637;
+  --color-amber-800: #f6dca5;
+  --color-amber-900: #fcf0d6;
+  --color-amber-950: #fdf6e7;
+
+  /* pink -> peach */
+  --color-pink-300: #c9573a;
+  --color-pink-400: #d35f40;
+  --color-pink-500: #f4a784;
+  --color-pink-600: #e98f68;
+  --color-pink-900: #fdeee6;
+
+  /* emerald + green -> warm success green */
+  --color-emerald-200: #276548;
+  --color-emerald-300: #2b6f4e;
+  --color-emerald-400: #2f7a55;
+  --color-emerald-500: #3e9a6b;
+  --color-emerald-600: #348a5e;
+  --color-emerald-800: #c8e6d5;
+  --color-emerald-900: #e3f3ea;
+  --color-emerald-950: #f0f9f4;
+
+  /* rose + red -> brick */
+  --color-rose-300: #b83a3a;
+  --color-rose-400: #c23b3b;
+  --color-rose-500: #e05252;
+  --color-rose-600: #c94444;
+  --color-rose-900: #fbe1e1;
+  --color-red-300: #b83a3a;
+  --color-red-400: #c23b3b;
+  --color-red-500: #e05252;
+  --color-red-600: #c94444;
+  --color-red-900: #fbe1e1;
+}
+
 @layer base {
   * {
-    border-color: rgba(255, 255, 255, 0.1);
+    border-color: #eadfcf;
   }
   body {
-    font-family: 'Plus Jakarta Sans', system-ui, -apple-system, sans-serif;
+    font-family: var(--font-sans);
+    background: #fbf6ee;
+    color: #1f2244;
+  }
+  h1, h2 {
+    font-family: var(--font-display);
+    font-weight: 800;
+    letter-spacing: -0.01em;
   }
   code, pre {
     font-family: 'JetBrains Mono', monospace;
@@ -18,14 +136,14 @@
   height: 6px;
 }
 ::-webkit-scrollbar-track {
-  background: rgba(15, 23, 42, 0.6);
+  background: #f3eadc;
 }
 ::-webkit-scrollbar-thumb {
-  background: rgba(71, 85, 105, 0.6);
+  background: #ddd0bc;
   border-radius: 9999px;
 }
 ::-webkit-scrollbar-thumb:hover {
-  background: rgba(99, 102, 241, 0.8);
+  background: #e06b4a;
 }
 
 /* Pulse glow animation */

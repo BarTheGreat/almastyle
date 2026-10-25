@@ -46,37 +46,37 @@ export default function Step6_Studio() {
   const toBuyCount = roomItems.filter(i => i.movable && i.deletable && !i.isPreOwned).length;
 
   return (
-    <div className="relative w-full h-[calc(100vh-3.5rem)] flex flex-col bg-[#07090E] text-neutral-100 overflow-hidden select-none">
+    <div className="relative w-full h-[calc(100vh-3.5rem)] flex flex-col bg-[#FBF6EE] text-neutral-100 overflow-hidden select-none">
       {/* Top Studio Control Bar (Robinhood / Polymarket clean header) */}
-      <div className="h-12 bg-[#0B0E14] border-b border-neutral-800 px-4 flex items-center justify-between shrink-0 z-20">
+      <div className="h-12 bg-[#FFFFFF] border-b border-neutral-800 px-4 flex items-center justify-between shrink-0 z-20">
         {/* Left: Campus Badge & Layout Presets */}
         <div className="flex items-center gap-3">
           <div className="flex items-center gap-2 text-xs font-semibold">
             <span className="w-1.5 h-1.5 rounded-full bg-emerald-400" />
-            <span className="text-white font-bold">{activeUniversity.name}</span>
+            <span className="text-slate-100 font-bold">{activeUniversity.name}</span>
             <span className="text-neutral-500">•</span>
             <span className="text-neutral-300">{activeHall?.name?.split(' ')[0]} {roomNumber}</span>
             <span className="text-neutral-500">•</span>
             <span className="text-neutral-400 font-mono text-[11px]">12' × 16' (192 sq ft)</span>
           </div>
 
-          <div className="hidden sm:flex items-center gap-1 bg-[#07090E] p-0.5 rounded-lg border border-neutral-800 text-xs">
+          <div className="hidden sm:flex items-center gap-1 bg-[#FBF6EE] p-0.5 rounded-lg border border-neutral-800 text-xs">
             <span className="text-neutral-500 font-medium px-2 uppercase text-[10px]">Layout:</span>
             <button
               onClick={() => applyLayoutPreset('default')}
-              className="px-2 py-0.5 rounded text-neutral-300 hover:text-white hover:bg-neutral-800 transition-colors"
+              className="px-2 py-0.5 rounded text-neutral-300 hover:text-slate-100 hover:bg-neutral-800 transition-colors"
             >
               Default
             </button>
             <button
               onClick={() => applyLayoutPreset('lofted')}
-              className="px-2 py-0.5 rounded bg-neutral-800 text-white font-semibold hover:bg-neutral-700 transition-colors border border-neutral-700 flex items-center gap-1"
+              className="px-2 py-0.5 rounded bg-neutral-800 text-slate-100 font-semibold hover:bg-neutral-700 transition-colors border border-neutral-700 flex items-center gap-1"
             >
               <Zap className="w-3 h-3 text-amber-400" /> Loft Beds
             </button>
             <button
               onClick={() => applyLayoutPreset('window-desks')}
-              className="px-2 py-0.5 rounded text-neutral-300 hover:text-white hover:bg-neutral-800 transition-colors"
+              className="px-2 py-0.5 rounded text-neutral-300 hover:text-slate-100 hover:bg-neutral-800 transition-colors"
             >
               Window Desks
             </button>
@@ -90,14 +90,14 @@ export default function Step6_Studio() {
             onClick={() => setShowChecklistPanel(!showChecklistPanel)}
             className={`flex items-center gap-1.5 px-2.5 py-1 rounded-md text-xs font-medium border transition-colors ${
               showChecklistPanel
-                ? 'bg-neutral-800 text-white border-neutral-700 shadow-sm'
-                : 'bg-transparent text-neutral-400 border-neutral-800 hover:text-white'
+                ? 'bg-neutral-800 text-slate-100 border-neutral-700 shadow-sm'
+                : 'bg-transparent text-neutral-400 border-neutral-800 hover:text-slate-100'
             }`}
             title="Toggle Sourcing Checklist"
           >
             <ShoppingBag className="w-3.5 h-3.5 stroke-[1.75]" />
             <span className="hidden md:inline">To-Buy List</span>
-            <span className="bg-[#07090E] font-mono text-[10px] px-1.5 py-0.2 rounded font-bold border border-neutral-800">
+            <span className="bg-[#FBF6EE] font-mono text-[10px] px-1.5 py-0.2 rounded font-bold border border-neutral-800">
               {toBuyCount}
             </span>
           </button>
@@ -107,8 +107,8 @@ export default function Step6_Studio() {
             onClick={() => setShowAiBotPanel(!showAiBotPanel)}
             className={`flex items-center gap-1.5 px-2.5 py-1 rounded-md text-xs font-medium border transition-colors ${
               showAiBotPanel
-                ? 'bg-neutral-800 text-white border-neutral-700 shadow-sm'
-                : 'bg-transparent text-neutral-400 border-neutral-800 hover:text-white'
+                ? 'bg-neutral-800 text-slate-100 border-neutral-700 shadow-sm'
+                : 'bg-transparent text-neutral-400 border-neutral-800 hover:text-slate-100'
             }`}
             title="Toggle AI Stylist"
           >
@@ -119,7 +119,7 @@ export default function Step6_Studio() {
           {/* Export Plan */}
           <button
             onClick={() => setExportModalOpen(true)}
-            className="flex items-center gap-1.5 px-3 py-1 bg-white hover:bg-neutral-200 text-black text-xs font-bold rounded-lg transition-colors shadow-sm"
+            className="flex items-center gap-1.5 px-3 py-1 bg-[#1F2244] hover:bg-[#2E3466] text-white text-xs font-bold rounded-lg transition-colors shadow-sm"
           >
             <FileText className="w-3.5 h-3.5" />
             <span>Export Plan</span>
@@ -137,7 +137,7 @@ export default function Step6_Studio() {
         )}
 
         {/* Center: 3D Render & 2D Floor Plan Canvas */}
-        <div className="flex-1 relative h-full flex flex-col min-w-0 bg-[#07090E]">
+        <div className="flex-1 relative h-full flex flex-col min-w-0 bg-[#FBF6EE]">
           <div className="flex-1 w-full h-full">
             <RoomCanvas3D />
           </div>
@@ -148,7 +148,7 @@ export default function Step6_Studio() {
             <div className="flex justify-center">
               <button
                 onClick={() => setBottomDrawerOpen(!bottomDrawerOpen)}
-                className="flex items-center gap-1.5 px-4 py-1 rounded-t-lg bg-[#0F131C] border-t border-x border-neutral-800 text-xs font-semibold text-neutral-300 hover:text-white shadow-md"
+                className="flex items-center gap-1.5 px-4 py-1 rounded-t-lg bg-[#FFFFFF] border-t border-x border-neutral-800 text-xs font-semibold text-neutral-300 hover:text-slate-100 shadow-md"
               >
                 <Plus className="w-3.5 h-3.5 text-neutral-400" />
                 <span>1-Click Place into 3D</span>
@@ -158,13 +158,13 @@ export default function Step6_Studio() {
 
             {/* Drawer Contents */}
             {bottomDrawerOpen && (
-              <div className="bg-[#0B0E14] border-t border-neutral-800 p-3 shadow-xl">
+              <div className="bg-[#FFFFFF] border-t border-neutral-800 p-3 shadow-xl">
                 <div className="max-w-5xl mx-auto flex items-center gap-3 overflow-x-auto scrollbar-none py-1">
                   {CATALOG_PRODUCTS.map(prod => (
                     <button
                       key={prod.id}
                       onClick={() => addItemToRoom(prod)}
-                      className="shrink-0 flex items-center gap-2.5 p-2 pr-3.5 rounded-lg bg-[#0F131C] hover:bg-neutral-800 border border-neutral-800 hover:border-neutral-700 transition-all text-left group"
+                      className="shrink-0 flex items-center gap-2.5 p-2 pr-3.5 rounded-lg bg-[#FFFFFF] hover:bg-neutral-800 border border-neutral-800 hover:border-neutral-700 transition-all text-left group"
                     >
                       <img
                         src={prod.imageUrl}
@@ -172,11 +172,11 @@ export default function Step6_Studio() {
                         className="w-10 h-10 rounded-md object-cover shrink-0 bg-neutral-900 border border-neutral-800"
                       />
                       <div>
-                        <span className="text-xs font-semibold text-white block group-hover:text-blue-400 truncate max-w-[140px]">
+                        <span className="text-xs font-semibold text-slate-100 block group-hover:text-blue-400 truncate max-w-[140px]">
                           {prod.title}
                         </span>
                         <div className="flex items-center gap-2 text-[10px] text-neutral-400 mt-0.5">
-                          <span className="font-mono text-white">${prod.price}</span>
+                          <span className="font-mono text-slate-100">${prod.price}</span>
                           <span className="text-emerald-400 font-semibold">+ Place in 3D</span>
                         </div>
                       </div>

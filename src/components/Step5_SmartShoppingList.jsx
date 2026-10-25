@@ -84,7 +84,7 @@ export default function Step5_SmartShoppingList() {
           <Sparkles className="w-3.5 h-3.5" />
           Step 5 • Recommended Products & Amazon Links
         </div>
-        <h1 className="text-3xl sm:text-4xl font-extrabold text-white tracking-tight">
+        <h1 className="text-3xl sm:text-4xl font-extrabold text-slate-100 tracking-tight">
           Your Curated Miller Hall Shopping List
         </h1>
         <p className="text-sm text-slate-400 max-w-xl mx-auto">
@@ -93,20 +93,20 @@ export default function Step5_SmartShoppingList() {
       </div>
 
       {/* Floating Cost & Budget Summary Bar */}
-      <div className="bg-slate-900/90 border border-white/10 rounded-3xl p-5 shadow-2xl flex flex-col md:flex-row items-center justify-between gap-4">
+      <div className="bg-slate-900/90 border border-[#EADFCF] rounded-3xl p-5 shadow-2xl flex flex-col md:flex-row items-center justify-between gap-4">
         <div className="flex items-center gap-6">
           <div>
             <span className="text-[10px] text-slate-400 uppercase font-bold tracking-wider">Total Cart</span>
-            <div className="text-2xl font-black text-white">${totalSpent.toFixed(2)}</div>
+            <div className="text-2xl font-black text-slate-100">${totalSpent.toFixed(2)}</div>
           </div>
-          <div className="h-8 w-px bg-white/10" />
+          <div className="h-8 w-px bg-slate-800" />
           <div>
             <span className="text-[10px] text-slate-400 uppercase font-bold tracking-wider">Cost / Roommate</span>
             <div className="text-2xl font-black text-indigo-400">
               ${(totalSpent / Math.max(1, roommates.length)).toFixed(2)}
             </div>
           </div>
-          <div className="h-8 w-px bg-white/10" />
+          <div className="h-8 w-px bg-slate-800" />
           <div>
             <span className="text-[10px] text-slate-400 uppercase font-bold tracking-wider">Budget Status</span>
             <div className={`text-2xl font-black ${remainingBudget >= 0 ? 'text-emerald-400' : 'text-red-400'}`}>
@@ -118,7 +118,7 @@ export default function Step5_SmartShoppingList() {
         <div className="flex items-center gap-2">
           <button
             onClick={() => setShowAddCustomModal(true)}
-            className="flex items-center gap-1.5 px-4 py-2 bg-slate-800 hover:bg-slate-700 text-slate-200 text-xs font-semibold rounded-xl border border-white/10 transition-colors shadow"
+            className="flex items-center gap-1.5 px-4 py-2 bg-slate-800 hover:bg-slate-700 text-slate-200 text-xs font-semibold rounded-xl border border-[#EADFCF] transition-colors shadow"
           >
             <Plus className="w-4 h-4 text-indigo-400" />
             <span>Add Any Amazon Link</span>
@@ -146,7 +146,7 @@ export default function Step5_SmartShoppingList() {
             className={`px-3.5 py-1.5 rounded-xl text-xs font-semibold transition-all ${
               activeCategory === cat
                 ? 'bg-indigo-600 text-white shadow-md'
-                : 'bg-slate-900/80 text-slate-400 hover:text-white border border-white/5'
+                : 'bg-slate-900/80 text-slate-400 hover:text-slate-100 border border-[#EADFCF]'
             }`}
           >
             {cat}
@@ -165,7 +165,7 @@ export default function Step5_SmartShoppingList() {
               className={`bg-slate-900/80 border rounded-3xl p-4 transition-all flex flex-col justify-between ${
                 inList
                   ? 'border-indigo-500/60 shadow-lg shadow-indigo-600/10'
-                  : 'border-white/10 hover:border-white/20'
+                  : 'border-[#EADFCF] hover:border-[#DDD0BC]'
               }`}
             >
               <div>
@@ -181,7 +181,7 @@ export default function Step5_SmartShoppingList() {
                       {product.badge}
                     </span>
                   </div>
-                  <div className="absolute bottom-2.5 right-2.5 bg-slate-950/80 backdrop-blur-md text-white text-sm font-black px-2.5 py-1 rounded-xl">
+                  <div className="absolute bottom-2.5 right-2.5 bg-slate-950/80 backdrop-blur-md text-slate-100 text-sm font-black px-2.5 py-1 rounded-xl">
                     ${product.price}
                   </div>
                 </div>
@@ -195,7 +195,7 @@ export default function Step5_SmartShoppingList() {
                       {product.rating} ({product.reviews.toLocaleString()})
                     </span>
                   </div>
-                  <h4 className="text-sm font-bold text-white line-clamp-2 leading-snug">
+                  <h4 className="text-sm font-bold text-slate-100 line-clamp-2 leading-snug">
                     {product.title}
                   </h4>
                   <p className="text-xs text-slate-400 line-clamp-2">
@@ -205,10 +205,10 @@ export default function Step5_SmartShoppingList() {
               </div>
 
               {/* Action and Amazon Link */}
-              <div className="mt-4 pt-3 border-t border-white/10 space-y-2.5">
+              <div className="mt-4 pt-3 border-t border-[#EADFCF] space-y-2.5">
                 {/* Who pays selector if added */}
                 {inList && (
-                  <div className="flex items-center justify-between text-xs bg-slate-950/60 px-2.5 py-1.5 rounded-xl border border-white/5">
+                  <div className="flex items-center justify-between text-xs bg-slate-950/60 px-2.5 py-1.5 rounded-xl border border-[#EADFCF]">
                     <span className="text-[11px] text-slate-400 font-medium">Claimed:</span>
                     <select
                       value={inList.claimedBy}
@@ -265,7 +265,7 @@ export default function Step5_SmartShoppingList() {
       <div className="flex items-center justify-between pt-4">
         <button
           onClick={() => setCurrentStep(4)}
-          className="px-5 py-2.5 rounded-xl text-xs font-semibold text-slate-400 hover:text-white transition-colors"
+          className="px-5 py-2.5 rounded-xl text-xs font-semibold text-slate-400 hover:text-slate-100 transition-colors"
         >
           Back to Inventory & Budget
         </button>
@@ -281,17 +281,17 @@ export default function Step5_SmartShoppingList() {
 
       {/* Add Custom Amazon Product Modal */}
       {showAddCustomModal && (
-        <div className="fixed inset-0 bg-black/70 backdrop-blur-sm flex items-center justify-center p-4 z-50">
+        <div className="fixed inset-0 bg-[#1F2244]/40 backdrop-blur-sm flex items-center justify-center p-4 z-50">
           <form
             onSubmit={handleAddCustomProduct}
-            className="bg-slate-900 border border-white/10 rounded-3xl p-6 max-w-md w-full shadow-2xl space-y-4"
+            className="bg-slate-900 border border-[#EADFCF] rounded-3xl p-6 max-w-md w-full shadow-2xl space-y-4"
           >
-            <div className="flex items-center justify-between pb-2 border-b border-white/10">
-              <h3 className="font-bold text-white text-base">Add Product from Amazon</h3>
+            <div className="flex items-center justify-between pb-2 border-b border-[#EADFCF]">
+              <h3 className="font-bold text-slate-100 text-base">Add Product from Amazon</h3>
               <button
                 type="button"
                 onClick={() => setShowAddCustomModal(false)}
-                className="text-slate-400 hover:text-white text-xs"
+                className="text-slate-400 hover:text-slate-100 text-xs"
               >
                 Cancel
               </button>
@@ -305,7 +305,7 @@ export default function Step5_SmartShoppingList() {
                 value={customTitle}
                 onChange={(e) => setCustomTitle(e.target.value)}
                 placeholder="e.g. Memory Foam Pillow or Desk Lamp"
-                className="w-full bg-slate-950 border border-white/10 rounded-xl px-3 py-2 text-xs text-white focus:outline-none focus:border-indigo-500"
+                className="w-full bg-slate-950 border border-[#EADFCF] rounded-xl px-3 py-2 text-xs text-slate-100 focus:outline-none focus:border-indigo-500"
               />
             </div>
 
@@ -319,7 +319,7 @@ export default function Step5_SmartShoppingList() {
                   value={customPrice}
                   onChange={(e) => setCustomPrice(e.target.value)}
                   placeholder="34.99"
-                  className="w-full bg-slate-950 border border-white/10 rounded-xl px-3 py-2 text-xs text-white focus:outline-none focus:border-indigo-500"
+                  className="w-full bg-slate-950 border border-[#EADFCF] rounded-xl px-3 py-2 text-xs text-slate-100 focus:outline-none focus:border-indigo-500"
                 />
               </div>
 
@@ -328,7 +328,7 @@ export default function Step5_SmartShoppingList() {
                 <select
                   value={customCategory}
                   onChange={(e) => setCustomCategory(e.target.value)}
-                  className="w-full bg-slate-950 border border-white/10 rounded-xl px-3 py-2 text-xs text-white focus:outline-none focus:border-indigo-500"
+                  className="w-full bg-slate-950 border border-[#EADFCF] rounded-xl px-3 py-2 text-xs text-slate-100 focus:outline-none focus:border-indigo-500"
                 >
                   <option value="Decor">Decor</option>
                   <option value="Bedding">Bedding</option>
@@ -346,7 +346,7 @@ export default function Step5_SmartShoppingList() {
                 value={customUrl}
                 onChange={(e) => setCustomUrl(e.target.value)}
                 placeholder="https://www.amazon.com/dp/..."
-                className="w-full bg-slate-950 border border-white/10 rounded-xl px-3 py-2 text-xs text-white focus:outline-none focus:border-indigo-500"
+                className="w-full bg-slate-950 border border-[#EADFCF] rounded-xl px-3 py-2 text-xs text-slate-100 focus:outline-none focus:border-indigo-500"
               />
             </div>
 
@@ -354,7 +354,7 @@ export default function Step5_SmartShoppingList() {
               <button
                 type="button"
                 onClick={() => setShowAddCustomModal(false)}
-                className="px-4 py-2 rounded-xl text-xs font-semibold text-slate-400 hover:text-white"
+                className="px-4 py-2 rounded-xl text-xs font-semibold text-slate-400 hover:text-slate-100"
               >
                 Cancel
               </button>

@@ -51,7 +51,7 @@ export default function Step1_RoomSelection() {
           <Sparkles className="w-3.5 h-3.5 text-blue-400" />
           Flagship Campus Integration • Bentley University
         </div>
-        <h1 className="text-3xl sm:text-5xl font-black text-white tracking-tight">
+        <h1 className="text-3xl sm:text-5xl font-black text-slate-100 tracking-tight">
           Nathan R. Miller Hall Room Planner
         </h1>
         <p className="text-sm text-slate-400 max-w-2xl mx-auto">
@@ -60,14 +60,14 @@ export default function Step1_RoomSelection() {
       </div>
 
       {/* Flagship Hero Card: Bentley Blue + Architectural Showcase */}
-      <div className="bg-gradient-to-br from-[#001f45] via-slate-900 to-slate-950 border border-blue-500/30 rounded-3xl p-6 sm:p-8 shadow-2xl relative overflow-hidden">
+      <div className="bg-gradient-to-br from-white via-white to-[#FBE3D9] border border-[#EADFCF] rounded-3xl p-6 sm:p-8 shadow-2xl relative overflow-hidden">
         {/* Subtle background glow */}
-        <div className="absolute top-0 right-0 w-96 h-96 bg-blue-600/10 rounded-full blur-3xl pointer-events-none" />
+        <div className="absolute top-0 right-0 w-96 h-96 bg-[#FDF1EC] rounded-full blur-3xl pointer-events-none" />
 
         <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 items-center relative z-10">
           {/* Left: Hall Photo & Architectural Profile (5 cols) */}
           <div className="lg:col-span-5 space-y-4">
-            <div className="relative h-64 rounded-2xl overflow-hidden border border-white/10 shadow-xl group">
+            <div className="relative h-64 rounded-2xl overflow-hidden border border-[#EADFCF] shadow-xl group">
               <img
                 src="https://images.unsplash.com/photo-1541829070764-84a7d30dd3f3?auto=format&fit=crop&w=800&q=80"
                 alt="Bentley University Campus Residence"
@@ -82,33 +82,33 @@ export default function Step1_RoomSelection() {
 
               <div className="absolute bottom-3 left-4 right-4">
                 <span className="text-[10px] text-blue-300 font-bold uppercase tracking-wider">First-Year Traditional</span>
-                <h3 className="text-xl font-extrabold text-white">Nathan R. Miller Hall</h3>
+                <h3 className="text-xl font-extrabold text-slate-100">Nathan R. Miller Hall</h3>
                 <p className="text-xs text-slate-300 mt-0.5">Waltham, MA • Paired with Slade Hall</p>
               </div>
             </div>
 
             {/* Quick Metrics Chips */}
             <div className="grid grid-cols-3 gap-2.5 text-center">
-              <div className="bg-slate-950/60 p-3 rounded-2xl border border-white/5">
+              <div className="bg-slate-950/60 p-3 rounded-2xl border border-[#EADFCF]">
                 <span className="text-[10px] text-slate-400 uppercase font-semibold">Footprint</span>
-                <p className="text-sm font-extrabold text-white mt-0.5">12' × 16'</p>
+                <p className="text-sm font-extrabold text-slate-100 mt-0.5">12' × 16'</p>
                 <span className="text-[10px] text-blue-400 font-bold">192 sq ft</span>
               </div>
-              <div className="bg-slate-950/60 p-3 rounded-2xl border border-white/5">
+              <div className="bg-slate-950/60 p-3 rounded-2xl border border-[#EADFCF]">
                 <span className="text-[10px] text-slate-400 uppercase font-semibold">Ceiling</span>
-                <p className="text-sm font-extrabold text-white mt-0.5">8' 6"</p>
+                <p className="text-sm font-extrabold text-slate-100 mt-0.5">8' 6"</p>
                 <span className="text-[10px] text-emerald-400 font-bold">Loftable</span>
               </div>
-              <div className="bg-slate-950/60 p-3 rounded-2xl border border-white/5">
+              <div className="bg-slate-950/60 p-3 rounded-2xl border border-[#EADFCF]">
                 <span className="text-[10px] text-slate-400 uppercase font-semibold">Mattress</span>
-                <p className="text-sm font-extrabold text-white mt-0.5">Twin XL</p>
+                <p className="text-sm font-extrabold text-slate-100 mt-0.5">Twin XL</p>
                 <span className="text-[10px] text-slate-400 font-bold">38" × 80"</span>
               </div>
             </div>
           </div>
 
           {/* Right: Interactive Configuration Form (7 cols) */}
-          <div className="lg:col-span-7 space-y-5 bg-slate-950/80 border border-white/10 rounded-3xl p-6 backdrop-blur-xl">
+          <div className="lg:col-span-7 space-y-5 bg-slate-950/80 border border-[#EADFCF] rounded-3xl p-6 backdrop-blur-xl">
             {/* Step 1.1: Room Number Selection with Live View Tags */}
             <div className="space-y-2.5">
               <label className="text-xs font-bold text-slate-300 uppercase tracking-wider flex items-center justify-between">
@@ -125,12 +125,12 @@ export default function Step1_RoomSelection() {
                       onClick={() => setRoomNumber(item.room)}
                       className={`p-3 rounded-2xl text-left border transition-all flex items-center justify-between ${
                         isSelected
-                          ? 'bg-blue-600/20 border-blue-500 text-white shadow-md shadow-blue-600/10 ring-1 ring-blue-500/50'
-                          : 'bg-slate-900/60 border-white/5 text-slate-300 hover:border-white/20 hover:bg-slate-900'
+                          ? 'bg-[#FBE3D9] border-[#E06B4A] text-slate-100 shadow-md shadow-[#E06B4A]/10 ring-1 ring-[#E06B4A]/40'
+                          : 'bg-slate-900/60 border-[#EADFCF] text-slate-300 hover:border-[#DDD0BC] hover:bg-slate-900'
                       }`}
                     >
                       <div>
-                        <div className="font-extrabold text-sm text-white">{item.room}</div>
+                        <div className="font-extrabold text-sm text-slate-100">{item.room}</div>
                         <div className="flex items-center gap-2 mt-0.5">
                           <span className="text-[10px] text-blue-300 bg-blue-500/10 px-1.5 py-0.5 rounded font-medium">
                             {item.tag}
@@ -157,13 +157,13 @@ export default function Step1_RoomSelection() {
                   value={roomNumber}
                   onChange={(e) => setRoomNumber(e.target.value)}
                   placeholder="e.g. Miller 220"
-                  className="bg-slate-900 border border-white/10 rounded-xl px-3 py-1.5 text-xs text-white font-semibold focus:outline-none focus:border-blue-500"
+                  className="bg-slate-900 border border-[#EADFCF] rounded-xl px-3 py-1.5 text-xs text-slate-100 font-semibold focus:outline-none focus:border-[#E06B4A]"
                 />
               </div>
             </div>
 
             {/* Room Type Toggle */}
-            <div className="space-y-2 pt-2 border-t border-white/5">
+            <div className="space-y-2 pt-2 border-t border-[#EADFCF]">
               <label className="text-xs font-bold text-slate-300 uppercase tracking-wider">
                 2. Room Layout Type
               </label>
@@ -172,22 +172,22 @@ export default function Step1_RoomSelection() {
                   onClick={() => setRoomTypeId('double')}
                   className={`p-3 rounded-2xl border text-left transition-all ${
                     roomTypeId === 'double'
-                      ? 'bg-blue-600/20 border-blue-500 text-white'
-                      : 'bg-slate-900/60 border-white/5 text-slate-400 hover:border-white/20'
+                      ? 'bg-[#FBE3D9] border-[#E06B4A] text-slate-100'
+                      : 'bg-slate-900/60 border-[#EADFCF] text-slate-400 hover:border-[#DDD0BC]'
                   }`}
                 >
-                  <span className="font-bold text-xs text-white block">Standard Double</span>
+                  <span className="font-bold text-xs text-slate-100 block">Standard Double</span>
                   <span className="text-[11px] text-slate-400">12' × 16' • 2 Occupants (Most Popular)</span>
                 </button>
                 <button
                   onClick={() => setRoomTypeId('single')}
                   className={`p-3 rounded-2xl border text-left transition-all ${
                     roomTypeId === 'single'
-                      ? 'bg-blue-600/20 border-blue-500 text-white'
-                      : 'bg-slate-900/60 border-white/5 text-slate-400 hover:border-white/20'
+                      ? 'bg-[#FBE3D9] border-[#E06B4A] text-slate-100'
+                      : 'bg-slate-900/60 border-[#EADFCF] text-slate-400 hover:border-[#DDD0BC]'
                   }`}
                 >
-                  <span className="font-bold text-xs text-white block">Single Room</span>
+                  <span className="font-bold text-xs text-slate-100 block">Single Room</span>
                   <span className="text-[11px] text-slate-400">10' × 12' • 1 Occupant Private</span>
                 </button>
               </div>
@@ -219,37 +219,37 @@ export default function Step1_RoomSelection() {
       </div>
 
       {/* University-Provided Standard Furniture Breakdown */}
-      <div className="bg-slate-900/70 border border-white/10 rounded-3xl p-6 shadow-xl space-y-4">
-        <div className="flex items-center justify-between pb-3 border-b border-white/10">
+      <div className="bg-slate-900/70 border border-[#EADFCF] rounded-3xl p-6 shadow-xl space-y-4">
+        <div className="flex items-center justify-between pb-3 border-b border-[#EADFCF]">
           <div className="flex items-center gap-2">
             <Bed className="w-5 h-5 text-blue-400" />
-            <h3 className="font-bold text-white text-base">Standard Furniture Provided by Bentley University</h3>
+            <h3 className="font-bold text-slate-100 text-base">Standard Furniture Provided by Bentley University</h3>
           </div>
           <span className="text-xs text-slate-400">Ready in room on Move-In Day</span>
         </div>
 
         <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-4 gap-4">
-          <div className="bg-slate-950 p-4 rounded-2xl border border-white/5 space-y-1">
+          <div className="bg-slate-950 p-4 rounded-2xl border border-[#EADFCF] space-y-1">
             <span className="text-blue-400 font-extrabold text-xs">2× Beds</span>
-            <h4 className="text-sm font-bold text-white">Twin XL Bed Frames</h4>
+            <h4 className="text-sm font-bold text-slate-100">Twin XL Bed Frames</h4>
             <p className="text-xs text-slate-400">38" × 80" mattress with up to 34" adjustable under-bed storage height.</p>
           </div>
 
-          <div className="bg-slate-950 p-4 rounded-2xl border border-white/5 space-y-1">
+          <div className="bg-slate-950 p-4 rounded-2xl border border-[#EADFCF] space-y-1">
             <span className="text-blue-400 font-extrabold text-xs">2× Desks & Chairs</span>
-            <h4 className="text-sm font-bold text-white">Solid Oak Study Desks</h4>
+            <h4 className="text-sm font-bold text-slate-100">Solid Oak Study Desks</h4>
             <p className="text-xs text-slate-400">42" × 24" × 30" with wire routing and ergonomic desk chairs.</p>
           </div>
 
-          <div className="bg-slate-950 p-4 rounded-2xl border border-white/5 space-y-1">
+          <div className="bg-slate-950 p-4 rounded-2xl border border-[#EADFCF] space-y-1">
             <span className="text-blue-400 font-extrabold text-xs">2× Dressers</span>
-            <h4 className="text-sm font-bold text-white">3-Drawer Stackables</h4>
+            <h4 className="text-sm font-bold text-slate-100">3-Drawer Stackables</h4>
             <p className="text-xs text-slate-400">30" × 20" × 30". Can be stacked or slid underneath the lofted beds.</p>
           </div>
 
-          <div className="bg-slate-950 p-4 rounded-2xl border border-white/5 space-y-1">
+          <div className="bg-slate-950 p-4 rounded-2xl border border-[#EADFCF] space-y-1">
             <span className="text-blue-400 font-extrabold text-xs">2× Built-In Closets</span>
-            <h4 className="text-sm font-bold text-white">East Wall Wardrobes</h4>
+            <h4 className="text-sm font-bold text-slate-100">East Wall Wardrobes</h4>
             <p className="text-xs text-slate-400">36" × 24" × 72" with upper storage shelf and hanger rod.</p>
           </div>
         </div>
