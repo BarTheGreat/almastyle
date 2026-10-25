@@ -108,8 +108,8 @@ export default function RoomToBuyChecklist({ onFocusItem }) {
 
         {/* Title & Sourcing Badge */}
         <div className="flex-1 min-w-0">
-          <div className="flex items-center justify-between gap-1">
-            <h4 className="text-xs font-bold truncate text-slate-100">
+          <div className="flex items-start justify-between gap-2">
+            <h4 className="text-xs font-bold leading-snug text-slate-100 line-clamp-2">
               {item.name}
             </h4>
             <span className="font-mono text-xs font-bold text-slate-100 shrink-0">
@@ -250,9 +250,7 @@ export default function RoomToBuyChecklist({ onFocusItem }) {
               <span className="font-display text-2xl font-black tracking-tight text-[#E06B4A]">
                 ${toBuyTotal.toFixed(2)}
               </span>
-              <span className="text-xs text-neutral-500">
-                left to buy · ${(toBuyTotal / Math.max(1, roommates.length)).toFixed(0)} each
-              </span>
+              <span className="text-xs text-neutral-500 whitespace-nowrap">left to buy</span>
             </div>
           </div>
 
@@ -261,14 +259,14 @@ export default function RoomToBuyChecklist({ onFocusItem }) {
             className="flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-[#1F2244] hover:bg-[#2E3466] text-white text-xs font-semibold transition-colors shadow-sm"
           >
             <Plus className="w-3.5 h-3.5 stroke-[2.5]" />
-            <span>Add Item</span>
+            <span className="whitespace-nowrap">Add</span>
           </button>
         </div>
 
         {/* Move-in readiness */}
         <div className="p-2.5 rounded-xl bg-[#FBF6EE] border border-neutral-800 text-xs">
           <div className="flex items-center justify-between mb-1.5">
-            <span className="font-semibold text-neutral-200">{haveItems.length} of {dynamicItems.length} items ready</span>
+            <span className="font-semibold text-neutral-200 whitespace-nowrap">{haveItems.length} of {dynamicItems.length} ready · ${(toBuyTotal / Math.max(1, roommates.length)).toFixed(0)} each</span>
             <span className={`font-mono font-semibold ${remainingBudget >= 0 ? 'text-emerald-400' : 'text-rose-400'}`}>
               ${remainingBudget.toFixed(0)} {remainingBudget >= 0 ? 'under budget' : 'over budget'}
             </span>

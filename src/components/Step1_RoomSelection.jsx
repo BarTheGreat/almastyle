@@ -1,4 +1,5 @@
 // Step1_RoomSelection.jsx - Bentley University Miller Hall Flagship Showcase
+import { roomIllustration } from '../data/roomIllustration';
 import React from 'react';
 import { useDorm } from '../context/DormContext';
 import { UNIVERSITIES, MILLER_SAMPLE_ROOMS } from '../data/dormData';
@@ -64,16 +65,16 @@ export default function Step1_RoomSelection() {
         {/* Subtle background glow */}
         <div className="absolute top-0 right-0 w-96 h-96 bg-[#FDF1EC] rounded-full blur-3xl pointer-events-none" />
 
-        <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 items-center relative z-10">
+        <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 items-start relative z-10">
           {/* Left: Hall Photo & Architectural Profile (5 cols) */}
           <div className="lg:col-span-5 space-y-4">
             <div className="relative h-64 rounded-2xl overflow-hidden border border-[#EADFCF] shadow-xl group">
               <img
-                src="https://images.unsplash.com/photo-1541829070764-84a7d30dd3f3?auto=format&fit=crop&w=800&q=80"
-                alt="Bentley University Campus Residence"
+                src={roomIllustration()}
+                alt="Illustrated Miller Hall dorm room"
                 className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-700"
               />
-              <div className="absolute inset-0 bg-gradient-to-t from-slate-950 via-slate-950/20 to-transparent" />
+              <div className="absolute inset-0 bg-gradient-to-t from-white/90 via-transparent to-transparent" />
               
               <div className="absolute top-3 left-3 bg-[#002D62]/90 backdrop-blur-md px-3 py-1 rounded-full text-[11px] font-extrabold text-white border border-blue-400/30 flex items-center gap-1.5">
                 <Building2 className="w-3.5 h-3.5 text-blue-300" />

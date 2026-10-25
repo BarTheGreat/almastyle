@@ -11,7 +11,7 @@ export function processUserChatCommand(userMessage, dormState) {
       const fridge = CATALOG_PRODUCTS.find(p => p.id === 'app-fridge-black');
       dormState.addItemToRoom(fridge);
       return {
-        reply: "🧊 **Added Midea 3.1 Cu. Ft. Mini Refrigerator** along the north wall!\n\n• **Design Rationale**: Placing the fridge adjacent to the window keeps cooking/snack odors near ventilation and preserves central walking flow.\n• **Bentley Housing Check**: Fully compliant with Bentley's 3.2 cu. ft maximum policy.",
+        reply: "🧊 **Added Midea 3.1 Cu. Ft. Mini Refrigerator** by the door wall!\n\n• **Design Rationale**: Keeping the fridge near the door, clear of the beds, gives you snacks without crossing the room and keeps the middle open.\n• **Bentley Housing Check**: Fully compliant with Bentley's 3.2 cu. ft maximum policy.",
         action: 'Added Mini Fridge to 3D Room',
         canUndo: true,
         category: 'Appliances'
@@ -213,7 +213,7 @@ export function processUserChatCommand(userMessage, dormState) {
 
   // DEFAULT
   return {
-    reply: `I'm on it! For your 12×16 Miller Hall room, here are some commands you can try:\n• *"Loft the beds to save floor space"*\n• *"Move desks by the window"*\n• *"Add a mini fridge near the north wall"*\n• *"Switch theme to Modern Tech"* or *"Warm Boho"*\n• *"What is our budget status?"*\n• *"What are Bentley microwave rules?"*`,
+    reply: `I'm on it! For your 12×16 Miller Hall room, here are some commands you can try:\n• *"Loft the beds to save floor space"*\n• *"Move desks by the window"*\n• *"Add a mini fridge"*\n• *"Switch theme to Modern Tech"* or *"Warm Boho"*\n• *"What is our budget status?"*\n• *"What are Bentley microwave rules?"*`,
     action: null,
     canUndo: false
   };

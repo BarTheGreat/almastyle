@@ -1,4 +1,4 @@
-// RoomCanvas3D.jsx - Interactive Three.js 3D & 2D Floor Plan Visualizer with Hybrid Drag & Snap
+// RoomCanvas3D.jsx - Interactive Three.js 3D & 2D Floor Plan Visualizer with free drag placement
 import React, { useEffect, useRef, useState } from 'react';
 import * as THREE from 'three';
 import { OrbitControls } from 'three/examples/jsm/controls/OrbitControls.js';
@@ -37,6 +37,8 @@ export default function RoomCanvas3D() {
   const wallGroupsRef = useRef([]);
   const gridRef = useRef(null);
   const frameDefaultRef = useRef(null);
+  const userMovedCameraRef = useRef(false);
+  const viewModeRef = useRef('3d-dollhouse');
 
   // Dragging state refs (avoids re-triggering useEffect)
   const isDraggingRef = useRef(false);
@@ -105,11 +107,17 @@ export default function RoomCanvas3D() {
     controls.maxDistance = 48;
     controls.target.set(0, 1.5, 0);
     controlsRef.current = controls;
+    // Once the user orbits/zooms, stop auto-reframing on resize so we never fight their camera
+    controls.addEventListener('start', () => { userMovedCameraRef.current = true; });
 
-    // Frame the whole 12x16 room from an elevated 3/4 angle, adapting to the canvas aspect
+    // Frame the whole 12x16 room from an elevated 3/4 angle. The room's bounding sphere must fit
+    // inside BOTH the vertical and horizontal field of view, so narrow canvases pull the camera back.
     frameDefaultRef.current = () => {
       const aspect = camera.aspect || 1;
-      const dist = 31 / Math.min(1, aspect * 1.05);
+      const roomRadius = 10.6;
+      const halfV = THREE.MathUtils.degToRad(camera.fov / 2);
+      const halfH = Math.atan(Math.tan(halfV) * aspect);
+      const dist = roomRadius / Math.sin(Math.min(halfV, halfH));
       const dir = new THREE.Vector3(0.55, 0.62, 0.66).normalize();
       camera.position.copy(dir.multiplyScalar(dist)).add(new THREE.Vector3(0, 1.5, 0));
       controls.target.set(0, 1.5, 0);
@@ -525,6 +533,10 @@ export default function RoomCanvas3D() {
       camera.aspect = w / h;
       camera.updateProjectionMatrix();
       renderer.setSize(w, h);
+      if (!userMovedCameraRef.current && viewModeRef.current === '3d-dollhouse') {
+        frameDefaultRef.current?.();
+        controls.update();
+      }
     };
     window.addEventListener('resize', handleResize);
     const resizeObserver = new ResizeObserver(handleResize);
@@ -628,10 +640,15 @@ export default function RoomCanvas3D() {
     const controls = controlsRef.current;
 
     if (gridRef.current) gridRef.current.visible = viewMode === '2d-floorplan';
+    viewModeRef.current = viewMode;
+    userMovedCameraRef.current = false; // switching views resets to a framed camera
 
     if (viewMode === '2d-floorplan') {
       // 2D Architectural Plan
-      camera.position.set(0, 25 / Math.min(1, camera.aspect * 0.85), 0.001);
+      const halfV = THREE.MathUtils.degToRad(camera.fov / 2);
+      const fitH = 9.5 / Math.tan(halfV); // 16ft room length + margin
+      const fitW = 7.5 / (Math.tan(halfV) * camera.aspect); // 12ft room width + margin
+      camera.position.set(0, Math.max(fitH, fitW), 0.001);
       camera.lookAt(0, 0, 0);
       controls.target.set(0, 0, 0);
       controls.enableRotate = false;
@@ -885,7 +902,7 @@ export default function RoomCanvas3D() {
             }`}
           >
             <Layers className="w-3.5 h-3.5" />
-            3D Dollhouse
+            3D View
           </button>
           <button
             onClick={() => setViewMode('2d-floorplan')}
@@ -896,7 +913,7 @@ export default function RoomCanvas3D() {
             }`}
           >
             <Compass className="w-3.5 h-3.5" />
-            2D Floor Plan
+            Floor Plan
           </button>
           <button
             onClick={() => setViewMode('walkthrough')}
@@ -907,7 +924,7 @@ export default function RoomCanvas3D() {
             }`}
           >
             <User className="w-3.5 h-3.5" />
-            Walk Inside
+            Walk In
           </button>
         </div>
 
@@ -924,7 +941,7 @@ export default function RoomCanvas3D() {
             title="Toggle Door & Closet Clearance Zones"
           >
             <ShieldAlert className="w-3.5 h-3.5" />
-            <span>Clearance Zones</span>
+            <span className="hidden 2xl:inline">Clearance Zones</span>
           </button>
 
           {/* Lighting Mode: Daylight vs Cozy Evening */}

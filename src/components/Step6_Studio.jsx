@@ -48,16 +48,16 @@ export default function Step6_Studio() {
   return (
     <div className="relative w-full h-[calc(100vh-3.5rem)] flex flex-col bg-[#FBF6EE] text-neutral-100 overflow-hidden select-none">
       {/* Top Studio Control Bar (Robinhood / Polymarket clean header) */}
-      <div className="h-12 bg-[#FFFFFF] border-b border-neutral-800 px-4 flex items-center justify-between shrink-0 z-20">
+      <div className="h-12 bg-[#FFFFFF] border-b border-neutral-800 px-4 flex items-center justify-between gap-3 shrink-0 z-20 whitespace-nowrap">
         {/* Left: Campus Badge & Layout Presets */}
         <div className="flex items-center gap-3">
           <div className="flex items-center gap-2 text-xs font-semibold">
             <span className="w-1.5 h-1.5 rounded-full bg-emerald-400" />
-            <span className="text-slate-100 font-bold">{activeUniversity.name}</span>
-            <span className="text-neutral-500">•</span>
-            <span className="text-neutral-300">{activeHall?.name?.split(' ')[0]} {roomNumber}</span>
-            <span className="text-neutral-500">•</span>
-            <span className="text-neutral-400 font-mono text-[11px]">12' × 16' (192 sq ft)</span>
+            <span className="hidden 2xl:inline text-slate-100 font-bold">{activeUniversity.name}</span>
+            <span className="hidden 2xl:inline text-neutral-500">•</span>
+            <span className="text-slate-100 font-bold">{roomNumber}</span>
+            <span className="hidden xl:inline text-neutral-500">•</span>
+            <span className="hidden xl:inline text-neutral-400 font-mono text-[11px]">12' × 16'</span>
           </div>
 
           <div className="hidden sm:flex items-center gap-1 bg-[#FBF6EE] p-0.5 rounded-lg border border-neutral-800 text-xs">
@@ -131,7 +131,7 @@ export default function Step6_Studio() {
       <div className="flex-1 relative flex flex-row overflow-hidden">
         {/* Left Side: To-Buy Checklist (With Amazon photos & live 3D sync) */}
         {showChecklistPanel && (
-          <div className="w-80 lg:w-96 h-full shrink-0 z-10 shadow-lg transition-all">
+          <div className="w-72 xl:w-80 2xl:w-96 h-full shrink-0 z-10 shadow-lg transition-all">
             <RoomToBuyChecklist onFocusItem={handleFocusItemIn3D} />
           </div>
         )}
@@ -190,7 +190,7 @@ export default function Step6_Studio() {
 
         {/* Right Side: AI Stylist Chatbot */}
         {showAiBotPanel && (
-          <div className="w-80 lg:w-96 h-full shrink-0 z-10 shadow-lg transition-all">
+          <div className="w-72 xl:w-80 2xl:w-96 h-full shrink-0 z-10 shadow-lg transition-all">
             <AiStylistChatbot />
           </div>
         )}

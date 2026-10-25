@@ -1,4 +1,5 @@
 // catalogData.js - Curated Amazon Dorm Catalog & Room Items
+import { productThumb } from './productThumbs';
 
 export const PRE_OWNED_OPTIONS = [
   { id: 'pre-fridge', name: 'Mini Refrigerator (compact)', category: 'Appliances', defaultPrice: 169.99, icon: 'Refrigerator' },
@@ -326,3 +327,8 @@ export const CATALOG_PRODUCTS = [
     threeD: { type: 'plant', color: '#15803D', width: 1.2, depth: 1.2, height: 3.0 }
   }
 ];
+
+// Swap stock photos for on-brand illustrations that actually show each product
+CATALOG_PRODUCTS.forEach(p => {
+  p.imageUrl = productThumb(p.id) || p.imageUrl;
+});

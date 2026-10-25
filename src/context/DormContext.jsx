@@ -552,7 +552,11 @@ export function DormProvider({ children }) {
   const activeHall = activeUniversity.halls?.find(h => h.id === hallId) || activeUniversity.halls?.[0];
   const activeRoomType = activeHall?.roomTypes?.find(r => r.id === roomTypeId) || activeHall?.roomTypes?.[0];
 
-  const totalSpent = shoppingList.reduce((acc, item) => acc + item.price, 0);
+  // Spend = what's still to be bought for the room in the studio (owned items cost $0),
+  // so the header, buy list and export all show the same number
+  const totalSpent = roomItems
+    .filter(i => i.deletable && !i.isPreOwned)
+    .reduce((acc, i) => acc + (CATALOG_PRODUCTS.find(p => p.id === i.catalogId)?.price || 0), 0);
   const remainingBudget = totalBudget - totalSpent;
 
   return (

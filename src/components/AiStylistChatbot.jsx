@@ -13,6 +13,17 @@ import {
   ArrowRight
 } from 'lucide-react';
 
+// Chat replies use **bold** / *italic*; render those instead of showing raw asterisks
+function renderInlineMarkdown(text) {
+  return String(text)
+    .split(/(\*\*[^*]+\*\*|\*[^*\n]+\*)/g)
+    .map((part, i) => {
+      if (part.startsWith('**') && part.endsWith('**')) return <strong key={i}>{part.slice(2, -2)}</strong>;
+      if (part.length > 2 && part.startsWith('*') && part.endsWith('*')) return <em key={i}>{part.slice(1, -1)}</em>;
+      return part;
+    });
+}
+
 export default function AiStylistChatbot() {
   const dormState = useDorm();
   const { chatMessages, setChatMessages, undoLastAction, actionHistory } = dormState;
@@ -106,7 +117,7 @@ export default function AiStylistChatbot() {
       </div>
 
       {/* Quick Prompts (Polymarket segmented pills) */}
-      <div className="p-2.5 bg-[#FBF6EE] border-b border-neutral-800 overflow-x-auto flex gap-1.5 scrollbar-none">
+      <div className="p-2.5 bg-[#FBF6EE] border-b border-neutral-800 flex flex-wrap gap-1.5">
         <button
           onClick={() => handleSendMessage('Loft the beds to maximize floor space')}
           className="shrink-0 px-2.5 py-1 rounded-md bg-neutral-800 hover:bg-neutral-700 text-neutral-300 border border-neutral-700 text-[11px] font-medium transition-colors"
@@ -148,7 +159,7 @@ export default function AiStylistChatbot() {
               }`}
             >
               <div className="whitespace-pre-line space-y-1">
-                {msg.text}
+                {renderInlineMarkdown(msg.text)}
               </div>
 
               {/* Action Pill with Undo */}

@@ -1,4 +1,5 @@
 // themesData.js - Aesthetic Themes & Design Vibe Matching for Bentley Miller Hall Room 204
+import { roomIllustration } from './roomIllustration';
 
 export const DESIGN_THEMES = [
   {
@@ -177,3 +178,8 @@ export const DESIGN_THEMES = [
     ]
   }
 ];
+
+// Each style's preview is an illustrated dorm room in that style's own colors (not a stock photo)
+DESIGN_THEMES.forEach(t => {
+  t.previewImage = roomIllustration(t.palette);
+});
