@@ -13,10 +13,9 @@ import {
 } from 'lucide-react';
 
 const STEPS = [
-  { id: 1, name: 'Room & Specs', icon: Building2 },
-  { id: 3, name: 'Style Match', icon: Palette },
-  { id: 4, name: 'Inventory & Budget', icon: DollarSign },
-  { id: 5, name: 'Sourcing List', icon: ShoppingBag },
+  { id: 1, name: 'Your Room', icon: Building2 },
+  { id: 3, name: 'Style', icon: Palette },
+  { id: 4, name: 'Budget', icon: DollarSign },
   { id: 6, name: '3D Studio', icon: Box }
 ];
 

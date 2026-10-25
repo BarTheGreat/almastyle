@@ -1,70 +1,153 @@
-// aiStylistService.js - Intelligent NLP Rule Engine & Assistant for DormCraft
+// aiStylistService.js - Rule-based AlmaStyle room stylist: suggests real Amazon products, adds them
+// to the 3D room (which also puts them on the buy list), and runs layout / theme / rules commands.
 import { CATALOG_PRODUCTS } from '../data/catalogData';
 import { DESIGN_THEMES } from '../data/themesData';
 
+const productById = id => CATALOG_PRODUCTS.find(p => p.id === id);
+
+// Keyword -> product, most specific first. Rugs are picked per theme below.
+const ADD_KEYWORDS = [
+  [['fairy', 'string light', 'twinkle', 'curtain light'], 'light-fairy-curtain'],
+  [['light bar', 'lightbar', 'monitor light'], 'lamp-bar-screen'],
+  [['cart'], 'org-cart-cream'], // before 'art' so "cart" isn't read as wall art
+  [['pennant'], 'poster-pennant'],
+  [['gallery'], 'poster-gallery-set'],
+  [['poster', 'art print', 'wall art', 'artwork', 'print', 'art'], 'poster-art-print'],
+  [['mirror'], 'mirror-arch-white'],
+  [['bedside shelf', 'bed shelf', 'shelf'], 'org-bedside-shelf'],
+  [['bins', 'underbed', 'under-bed', 'storage container'], 'org-underbed-bins'],
+  [['topper'], 'bed-topper-lucid'],
+  [['sheet'], 'bed-sheet-slate'],
+  [['comforter', 'duvet'], 'bed-duvet-sage'],
+  [['throw', 'blanket'], 'bed-throw-rust'],
+  [['keurig', 'coffee'], 'app-keurig-mini'],
+  [['fridge', 'refrigerator'], 'app-fridge-black'],
+  [['microwave'], 'app-microwave-700w'],
+  [['plant', 'monstera', 'greenery'], 'plant-monstera-fake'],
+  [['sunset', 'lamp', 'light'], 'lamp-sunset']
+];
+
+const RUG_BY_THEME = {
+  'modern-tech-lofi': 'rug-tech-dark',
+  'coastal-breeze-neutral': 'rug-jute-stripe',
+  'dark-academia-classic': 'rug-tech-dark'
+};
+const themeRug = themeId => RUG_BY_THEME[themeId] || 'rug-boho-sage';
+
+// One-line reason shown when a product is added
+const RATIONALE = {
+  'light-fairy-curtain': 'Warm string lights soften harsh overhead dorm lighting and are allowed where candles are not.',
+  'lamp-bar-screen': 'A monitor light bar lights your desk without glare and takes zero desk space.',
+  'poster-pennant': 'A pennant set adds school spirit and color to a bare wall in seconds.',
+  'poster-gallery-set': 'A gallery set fills a big blank wall and makes the room feel finished.',
+  'poster-art-print': 'One framed print gives your wall a focal point; hang it with Command strips.',
+  'mirror-arch-white': 'A full-length mirror bounces window light and makes a 10×12 room feel bigger.',
+  'org-bedside-shelf': 'Clips to the bed frame so your phone, glasses and water are in reach.',
+  'org-underbed-bins': 'Under-bed bins use dead space for off-season clothes and extra bedding.',
+  'org-cart-cream': 'A rolling cart is a snack station, skincare shelf or coffee bar that moves where you need it.',
+  'bed-topper-lucid': 'Dorm mattresses are firm; a 3" topper is the biggest sleep upgrade per dollar.',
+  'bed-sheet-slate': 'Twin XL deep-pocket sheets actually fit Miller Hall mattresses.',
+  'bed-duvet-sage': 'The comforter is the biggest block of color in the room, so it sets the whole vibe.',
+  'bed-throw-rust': 'A chunky throw adds texture and warmth at the foot of the bed.',
+  'app-keurig-mini': 'Fits on the cart or desk for coffee before 8am classes.',
+  'app-fridge-black': 'Under Bentley’s 3.2 cu ft limit, placed by the door so the room stays open.',
+  'app-microwave-700w': 'Meets Bentley’s 700W microwave limit, so it won’t trip the breaker.',
+  'plant-monstera-fake': 'Greenery by the window makes the room feel less institutional, zero watering.',
+  'lamp-sunset': 'A sunset lamp washes the wall in warm light for evenings.',
+  'rug-boho-sage': 'A rug warms up the floor and defines the open middle of the room.',
+  'rug-tech-dark': 'A dark geometric rug grounds the room and hides wear.',
+  'rug-jute-stripe': 'A light jute rug keeps the room bright and breezy.'
+};
+
+const CATEGORY_KEYWORDS = [
+  [['wall', 'poster', 'art', 'decor'], ['poster-art-print', 'poster-gallery-set', 'poster-pennant', 'light-fairy-curtain', 'mirror-arch-white']],
+  [['rug', 'floor'], ['__rug__', 'rug-boho-sage', 'rug-jute-stripe', 'rug-tech-dark']],
+  [['lamp', 'light', 'lighting'], ['lamp-sunset', 'light-fairy-curtain', 'lamp-bar-screen']],
+  [['storage', 'organiz', 'space'], ['org-underbed-bins', 'org-cart-cream', 'org-bedside-shelf']],
+  [['bedding', 'bed', 'sleep', 'comfort'], ['bed-topper-lucid', 'bed-duvet-sage', 'bed-sheet-slate', 'bed-throw-rust']],
+  [['cozy', 'warm', 'vibe'], ['light-fairy-curtain', 'bed-throw-rust', '__rug__', 'lamp-sunset']],
+  [['kitchen', 'food', 'snack', 'appliance', 'coffee'], ['app-keurig-mini', 'app-microwave-700w', 'app-fridge-black']]
+];
+
+const inRoom = (dormState, id) => dormState.roomItems.some(i => i.catalogId === id);
+const fmt = n => `$${Number(n).toFixed(2)}`;
+
+// What's missing from the room, in priority order, as product ids
+function pickRoomSuggestions(dormState) {
+  const items = dormState.roomItems;
+  const has = pred => items.some(pred);
+  const wallIds = ['poster-art-print', 'poster-gallery-set', 'poster-pennant', 'light-fairy-curtain', 'mirror-arch-white'];
+  const candidates = [];
+  if (!has(i => i.type === 'rug')) candidates.push(themeRug(dormState.selectedThemeId));
+  if (!has(i => wallIds.includes(i.catalogId))) candidates.push(dormState.selectedThemeId === 'cozy-boho-terracotta' ? 'poster-gallery-set' : 'poster-art-print');
+  if (!has(i => i.catalogId === 'light-fairy-curtain')) candidates.push('light-fairy-curtain');
+  if (!has(i => ['org-underbed-bins', 'org-cart-cream'].includes(i.catalogId))) candidates.push('org-underbed-bins');
+  if (!has(i => i.catalogId === 'bed-topper-lucid')) candidates.push('bed-topper-lucid');
+  ['bed-throw-rust', 'org-bedside-shelf', 'lamp-bar-screen', 'poster-pennant', 'plant-monstera-fake', 'mirror-arch-white'].forEach(id => candidates.push(id));
+
+  const budget = dormState.remainingBudget ?? Infinity;
+  const picks = [];
+  let total = 0;
+  for (const id of candidates) {
+    const p = productById(id);
+    if (!p || picks.includes(id) || inRoom(dormState, id)) continue;
+    if (total + p.price > budget) continue;
+    picks.push(id);
+    total += p.price;
+    if (picks.length === 4) break;
+  }
+  return { picks, total };
+}
+
 export function processUserChatCommand(userMessage, dormState) {
   const query = userMessage.toLowerCase().trim();
+  const wantsSuggestions = /suggest|recommend|ideas?\b|what should i (add|get|buy)|what'?s missing|what else|inspire/.test(query);
 
-  // 1. ADD PRODUCTS TO ROOM
-  if (query.includes('add') || query.includes('put in') || query.includes('buy') || query.includes('place') || query.includes('need')) {
-    if (query.includes('fridge') || query.includes('refrigerator')) {
-      const fridge = CATALOG_PRODUCTS.find(p => p.id === 'app-fridge-black');
-      dormState.addItemToRoom(fridge);
-      return {
-        reply: "🧊 **Added Midea 3.1 Cu. Ft. Mini Refrigerator** by the door wall!\n\n• **Design Rationale**: Keeping the fridge near the door, clear of the beds, gives you snacks without crossing the room and keeps the middle open.\n• **Bentley Housing Check**: Fully compliant with Bentley's 3.2 cu. ft maximum policy.",
-        action: 'Added Mini Fridge to 3D Room',
-        canUndo: true,
-        category: 'Appliances'
-      };
+  // 0. SUGGESTIONS (category-specific first, then "what's missing")
+  if (wantsSuggestions) {
+    for (const [keys, ids] of CATEGORY_KEYWORDS) {
+      if (keys.some(k => query.includes(k))) {
+        const resolved = [...new Set(ids.map(id => (id === '__rug__' ? themeRug(dormState.selectedThemeId) : id)))];
+        const picks = resolved.filter(id => !inRoom(dormState, id) && productById(id)).slice(0, 3);
+        if (picks.length === 0) {
+          return { reply: "You already have everything I'd suggest in that category. Ask me *\"what should I add?\"* for other ideas.", action: null, canUndo: false };
+        }
+        return {
+          reply: `✨ **A few picks for your room:** tap **Add to room** and it lands in 3D and on your buy list.`,
+          suggestions: picks,
+          action: null,
+          canUndo: false
+        };
+      }
     }
-    if (query.includes('plant') || query.includes('monstera') || query.includes('greenery')) {
-      const plant = CATALOG_PRODUCTS.find(p => p.id === 'plant-monstera-fake');
-      dormState.addItemToRoom(plant);
-      return {
-        reply: "🌿 **Added 3ft Potted Monstera** in the northeast corner!\n\n• **Design Rationale**: Miller Hall dorm rooms can feel institutional with plain drywall. Living (or faux) greenery adds depth, color contrast, and reduces academic stress.",
-        action: 'Added Potted Plant to 3D Room',
-        canUndo: true,
-        category: 'Decor'
-      };
+    const { picks, total } = pickRoomSuggestions(dormState);
+    if (picks.length === 0) {
+      return { reply: "Your room is looking complete within your budget! 🎉 Try *\"suggest wall decor\"* or raise your budget for more ideas.", action: null, canUndo: false };
     }
-    if (query.includes('cart') || query.includes('utility cart') || query.includes('shelf')) {
-      const cart = CATALOG_PRODUCTS.find(p => p.id === 'org-cart-cream');
-      dormState.addItemToRoom(cart);
-      return {
-        reply: "🛒 **Added 3-Tier Rolling Utility Cart**!\n\n• **Design Rationale**: Highly versatile for tight college rooms. Use it as a mobile Keurig coffee station, skincare cart, or late-night study snack organizer.",
-        action: 'Added Utility Cart to 3D Room',
-        canUndo: true,
-        category: 'Storage'
-      };
+    return {
+      reply: `✨ **Here's what would finish your room** (${fmt(total)} total, ${fmt(dormState.remainingBudget ?? 0)} left in your budget). Tap **Add to room** to place one in 3D and add it to your buy list.`,
+      suggestions: picks,
+      action: null,
+      canUndo: false
+    };
+  }
+
+  // 1. ADD PRODUCTS TO ROOM (any catalog product by keyword)
+  if (/\b(add|put|buy|place|need|get me|hang)\b/.test(query)) {
+    let productId = null;
+    if (query.includes('rug')) productId = themeRug(dormState.selectedThemeId);
+    else {
+      const hit = ADD_KEYWORDS.find(([keys]) => keys.some(k => query.includes(k)));
+      if (hit) productId = hit[1];
     }
-    if (query.includes('lamp') || query.includes('sunset') || query.includes('light')) {
-      const lamp = CATALOG_PRODUCTS.find(p => p.id === 'lamp-sunset');
-      dormState.addItemToRoom(lamp);
+    const product = productId && productById(productId);
+    if (product) {
+      dormState.addItemToRoom(product);
       return {
-        reply: "🌅 **Added 16-Color Sunset Projection Lamp** onto Desk A!\n\n• **Design Rationale**: Overhead dorm fluorescent lighting is notoriously harsh. Warm golden amber projection completely transforms evening room ambiance for relaxing after business classes.",
-        action: 'Added Sunset Lamp to 3D Room',
-        canUndo: true,
-        category: 'Lighting'
-      };
-    }
-    if (query.includes('mirror') || query.includes('full length')) {
-      const mirror = CATALOG_PRODUCTS.find(p => p.id === 'mirror-arch-white');
-      dormState.addItemToRoom(mirror);
-      return {
-        reply: "🪞 **Added 64\" Arch Full-Length Mirror** next to the wardrobe!\n\n• **Design Rationale**: Reflects the north window daylight, creating the visual illusion that your 12×16 room is 30% wider.",
-        action: 'Added Full-Length Mirror',
-        canUndo: true,
-        category: 'Decor'
-      };
-    }
-    if (query.includes('microwave')) {
-      const mw = CATALOG_PRODUCTS.find(p => p.id === 'app-microwave-700w');
-      dormState.addItemToRoom(mw);
-      return {
-        reply: "🍿 **Added Toshiba 700W Eco Microwave**!\n\n• **Bentley Compliance Alert**: Passed! Bentley strictly limits microwaves to 700W to prevent circuit tripping in Miller & Slade Halls.",
-        action: 'Added Microwave',
-        canUndo: true,
-        category: 'Appliances'
+        reply: `**Added ${product.title}** (${fmt(product.price)}) to your room and buy list.\n\n• ${RATIONALE[product.id] || 'Placed in a sensible spot; drag it anywhere you like.'}`,
+        suggestions: [product.id],
+        action: `Added ${product.title.split(' ').slice(0, 4).join(' ')}`,
+        canUndo: true
       };
     }
   }
@@ -74,12 +157,12 @@ export function processUserChatCommand(userMessage, dormState) {
     dormState.applyLayoutPreset('lofted');
     return {
       reply: "🛏️⬆️ **Lofted Bed Layout Applied**!\n\n• **Space Gained**: Your bed is raised and the desk + chair slide underneath, freeing the whole east wall of your 10×12 single for a reading chair, mirror or extra storage.",
-      action: 'Applied Lofted Beds Preset',
+      action: 'Applied Lofted Bed Layout',
       canUndo: true
     };
   }
 
-  if (query.includes('window desk') || query.includes('desk by window') || query.includes('desks near window') || query.includes('view')) {
+  if (query.includes('window desk') || (query.includes('desk') && query.includes('window')) || query.includes('view')) {
     dormState.applyLayoutPreset('window-desks');
     return {
       reply: "🪟 **Desk Moved Under the Window**!\n\n• **Design Rationale**: Maximizes natural daytime reading light overlooking the Bentley campus green, keeping study energy high and reducing eye strain.",
@@ -158,7 +241,7 @@ export function processUserChatCommand(userMessage, dormState) {
     };
   }
 
-  // 5. BUDGET & ROOMMATE EXPENSE BREAKDOWN
+  // 5. BUDGET BREAKDOWN
   if (query.includes('budget') || query.includes('cost') || query.includes('spent') || query.includes('split') || query.includes('price')) {
     const total = dormState.totalSpent ?? dormState.shoppingList.reduce((acc, item) => acc + item.price, 0);
     const remaining = dormState.totalBudget - total;
@@ -170,9 +253,9 @@ export function processUserChatCommand(userMessage, dormState) {
   }
 
   // 6. ROOMMATE MEDIATION / CONFLICT ADVICE
-  if (query.includes('roommate') || query.includes('disagree') || query.includes('compromise') || query.includes('split')) {
+  if (query.includes('roommate') || query.includes('color rule') || query.includes('combine') || query.includes('mix')) {
     return {
-      reply: "🤝 **Stylist Roommate Advice**: Aesthetic disagreements are common in college! The easiest solution is the **60-30-10 Rule**:\n\n1. Pick a neutral base color you both agree on (e.g. Cream/Oatmeal) for 60% of the room (walls, rug).\n2. Allocate 30% to Bed A (Alex's side) and Bed B (Jordan's side) for personal bedding tastes.\n3. Share the remaining 10% in accent decor (plants, sunset lamp).",
+      reply: "🎨 **Stylist Tip, the 60-30-10 Rule**:\n\n1. 60% neutral base (walls, rug, big furniture).\n2. 30% your main color (bedding, curtains).\n3. 10% accents (plants, lamp, wall art).\n\nPlanning with a roommate comes in a later version; for now your single is all yours.",
       action: null,
       canUndo: false
     };
@@ -212,7 +295,7 @@ export function processUserChatCommand(userMessage, dormState) {
 
   // DEFAULT
   return {
-    reply: `I'm on it! For your 10×12 Miller Hall single, here are some commands you can try:\n• *"Loft the bed to save floor space"*\n• *"Move my desk by the window"*\n• *"Add a mini fridge"*\n• *"Switch theme to Modern Tech"* or *"Warm Boho"*\n• *"What is our budget status?"*\n• *"What are Bentley microwave rules?"*`,
+    reply: `I'm on it! For your 10×12 Miller Hall single, here are some commands you can try:\n• *"Loft the bed to save floor space"*\n• *"Move my desk by the window"*\n• *"What should I add?"*\n• *"Add a poster"* or *"Add a rug"*\n• *"Switch theme to Modern Tech"* or *"Warm Boho"*\n• *"What is our budget status?"*\n• *"What are Bentley microwave rules?"*`,
     action: null,
     canUndo: false
   };

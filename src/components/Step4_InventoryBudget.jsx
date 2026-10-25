@@ -62,27 +62,24 @@ export default function Step4_InventoryBudget() {
     setCustomItemName('');
   };
 
-  // Calculate estimated money saved by bringing what you already have
-  const estimatedSavings = preOwnedItems.length * 65;
-
   return (
     <div className="max-w-5xl mx-auto px-4 py-8 space-y-8 select-none">
       {/* Header */}
       <div className="text-center space-y-2">
         <div className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-indigo-500/10 text-indigo-400 text-xs font-semibold border border-indigo-500/20">
           <Sparkles className="w-3.5 h-3.5" />
-          Step 4 • Existing Inventory & Budget Setup
+          Step 3 of 3 • Budget & What You Own
         </div>
         <h1 className="text-3xl sm:text-4xl font-extrabold text-slate-100 tracking-tight">
           What do you already own & what's your budget?
         </h1>
         <p className="text-sm text-slate-400 max-w-xl mx-auto">
-          Mark down appliances or bedding either of you already has from home so you don't double-buy. Then set a target budget to keep spending in check.
+          Set your budget, then tick what you're bringing from home so we don't tell you to buy it again.
         </p>
       </div>
 
       {/* Budget Summary Cards */}
-      <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
+      <div className="max-w-xl mx-auto w-full">
         {/* Total Budget Card */}
         <div className="bg-slate-900/80 border border-[#EADFCF] rounded-3xl p-5 shadow-xl relative overflow-hidden">
           <div className="flex items-center justify-between">
@@ -103,7 +100,7 @@ export default function Step4_InventoryBudget() {
             <input
               type="range"
               min="0"
-              max="3000"
+              max="2000"
               step="50"
               value={totalBudget}
               onChange={(e) => setTotalBudget(Number(e.target.value))}
@@ -111,45 +108,12 @@ export default function Step4_InventoryBudget() {
             />
             <div className="flex justify-between text-[10px] text-slate-500 mt-1">
               <span>$0 Minimal</span>
-              <span>$1,500 Standard</span>
-              <span>$3,000 Deluxe</span>
+              <span>$1,000 Standard</span>
+              <span>$2,000 Deluxe</span>
             </div>
           </div>
         </div>
 
-        {/* Estimated Savings from Pre-Owned */}
-        <div className="bg-slate-900/80 border border-[#EADFCF] rounded-3xl p-5 shadow-xl">
-          <div className="flex items-center justify-between">
-            <span className="text-xs font-bold text-slate-400 uppercase tracking-wider">Pre-Owned Savings</span>
-            <PiggyBank className="w-5 h-5 text-emerald-400" />
-          </div>
-          <div className="mt-2 flex items-baseline gap-2">
-            <span className="text-3xl font-black text-emerald-400">+${estimatedSavings}</span>
-            <span className="text-xs text-emerald-500 font-semibold">saved!</span>
-          </div>
-          <p className="text-xs text-slate-400 mt-3">
-            Bringing <strong>{preOwnedItems.length} items</strong> from home saved you both from duplicate purchases!
-          </p>
-        </div>
-
-        {/* Remaining Budget Cushion */}
-        <div className="bg-slate-900/80 border border-[#EADFCF] rounded-3xl p-5 shadow-xl">
-          <div className="flex items-center justify-between">
-            <span className="text-xs font-bold text-slate-400 uppercase tracking-wider">Remaining Buffer</span>
-            <ShoppingBag className="w-5 h-5 text-indigo-400" />
-          </div>
-          <div className="mt-2 flex items-baseline gap-2">
-            <span className={`text-3xl font-black ${remainingBudget >= 0 ? 'text-slate-100' : 'text-red-400'}`}>
-              ${remainingBudget.toFixed(0)}
-            </span>
-            <span className="text-xs text-slate-400">
-              of ${totalBudget} left
-            </span>
-          </div>
-          <p className="text-xs text-slate-400 mt-3">
-            Estimated shopping list items currently total <strong>${totalSpent.toFixed(2)}</strong>.
-          </p>
-        </div>
       </div>
 
       {/* Pre-Owned Inventory Checklist */}
@@ -161,7 +125,7 @@ export default function Step4_InventoryBudget() {
               <h3 className="font-bold text-slate-100 text-base">Prevent Duplicate Purchases</h3>
             </div>
             <p className="text-xs text-slate-400 mt-0.5">
-              Select items one of you is already bringing to Miller Hall. We'll automatically remove them from your shopping list!
+              Tick what you're bringing from home. We'll mark it as "You have" so you don't buy it twice.
             </p>
           </div>
 
@@ -256,10 +220,10 @@ export default function Step4_InventoryBudget() {
         </button>
 
         <button
-          onClick={() => setCurrentStep(5)}
+          onClick={() => setCurrentStep(6)}
           className="flex items-center gap-2 px-6 py-3 bg-indigo-600 hover:bg-indigo-500 text-white text-sm font-bold rounded-2xl shadow-lg shadow-indigo-600/30 transition-all hover:scale-102"
         >
-          <span>Continue to Smart Shopping List</span>
+          <span>Build My Room in 3D</span>
           <ArrowRight className="w-4 h-4" />
         </button>
       </div>

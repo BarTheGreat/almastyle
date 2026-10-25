@@ -1,7 +1,8 @@
-// AiStylistChatbot.jsx - Conversational AI Dorm Stylist (Robinhood / Polymarket Minimalist UI)
+// AiStylistChatbot.jsx - Conversational room stylist: layout commands plus Amazon product suggestions
 import React, { useState, useRef, useEffect } from 'react';
 import { useDorm } from '../context/DormContext';
 import { processUserChatCommand } from '../services/aiStylistService';
+import { CATALOG_PRODUCTS } from '../data/catalogData';
 import { 
   Send, 
   RotateCcw, 
@@ -10,7 +11,10 @@ import {
   Sliders, 
   Bot,
   Zap,
-  ArrowRight
+  ArrowRight,
+  ExternalLink,
+  Plus,
+  Check
 } from 'lucide-react';
 
 // Chat replies use **bold** / *italic*; render those instead of showing raw asterisks
@@ -24,20 +28,54 @@ function renderInlineMarkdown(text) {
     });
 }
 
+// Compact Amazon product card shown inside a bot message
+function ProductSuggestionCard({ product, added, onAdd }) {
+  return (
+    <div className="flex gap-2.5 p-2 rounded-lg bg-white border border-[#EADFCF]">
+      <img
+        src={product.imageUrl}
+        alt={product.title}
+        className="w-12 h-12 rounded-md object-contain bg-white border border-[#EADFCF] shrink-0"
+      />
+      <div className="min-w-0 flex-1">
+        <div className="text-[11px] font-semibold text-[#1F2244] leading-snug line-clamp-2">{product.title}</div>
+        <div className="mt-1 flex flex-wrap items-center gap-x-2 gap-y-1">
+          <span className="text-[11px] font-mono font-bold text-[#1F2244]">${product.price.toFixed(2)}</span>
+          <a
+            href={product.amazonUrl}
+            target="_blank"
+            rel="noopener noreferrer"
+            className="text-[10px] font-semibold text-[#9A6A0C] hover:text-[#C9573A] flex items-center gap-0.5"
+          >
+            Amazon <ExternalLink className="w-2.5 h-2.5" />
+          </a>
+          <button
+            onClick={onAdd}
+            disabled={added}
+            className={`ml-auto text-[10px] font-bold px-2 py-0.5 rounded-full flex items-center gap-1 transition-colors ${
+              added ? 'bg-[#E3F3EA] text-[#2F7A55] cursor-default' : 'bg-[#E06B4A] hover:bg-[#C9573A] text-white'
+            }`}
+          >
+            {added ? <><Check className="w-3 h-3 stroke-[3]" /> Added</> : <><Plus className="w-3 h-3 stroke-[3]" /> Add to room</>}
+          </button>
+        </div>
+      </div>
+    </div>
+  );
+}
+
 export default function AiStylistChatbot() {
   const dormState = useDorm();
-  const { chatMessages, setChatMessages, undoLastAction, actionHistory } = dormState;
+  const { chatMessages, setChatMessages, undoLastAction, actionHistory, roomItems, addItemToRoom } = dormState;
   const [inputValue, setInputValue] = useState('');
   const [isTyping, setIsTyping] = useState(false);
   const messagesEndRef = useRef(null);
 
   const quickPrompts = [
-    'Loft the beds to maximize floor space',
-    'Move desks by the north window',
-    'Add a mini fridge near the appliance nook',
-    'Switch theme to Modern Tech & Lo-Fi',
-    'What are Bentley microwave rules?',
-    'What is our remaining budget status?'
+    { label: 'What should I add?', text: 'What should I add?' },
+    { label: 'Suggest wall decor', text: 'Suggest wall decor' },
+    { label: 'Loft my bed', text: 'Loft my bed' },
+    { label: 'Check budget', text: 'Check budget' }
   ];
 
   const scrollToBottom = () => {
@@ -71,6 +109,7 @@ export default function AiStylistChatbot() {
         text: result.reply,
         actionExecuted: result.action,
         canUndo: result.canUndo,
+        suggestions: result.suggestions || null,
         time: new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })
       };
       setChatMessages(prev => [...prev, aiMsg]);
@@ -95,12 +134,12 @@ export default function AiStylistChatbot() {
           </div>
           <div>
             <div className="flex items-center gap-1.5">
-              <h3 className="text-xs font-bold text-slate-100">Bentley Room Stylist</h3>
+              <h3 className="text-xs font-bold text-slate-100">AlmaStyle Stylist</h3>
               <span className="text-[10px] font-mono bg-blue-500/10 text-blue-400 border border-blue-500/20 px-1.5 py-0.2 rounded font-semibold">
-                Miller 204
+                {dormState.roomNumber}
               </span>
             </div>
-            <p className="text-[10px] text-neutral-400">Controls 3D layout, checks rules & budgets</p>
+            <p className="text-[10px] text-neutral-400">Suggests items, arranges your room, checks rules</p>
           </div>
         </div>
 
@@ -116,32 +155,17 @@ export default function AiStylistChatbot() {
         )}
       </div>
 
-      {/* Quick Prompts (Polymarket segmented pills) */}
+      {/* Quick Prompts */}
       <div className="p-2.5 bg-[#FBF6EE] border-b border-neutral-800 flex flex-wrap gap-1.5">
-        <button
-          onClick={() => handleSendMessage('Loft the beds to maximize floor space')}
-          className="shrink-0 px-2.5 py-1 rounded-md bg-neutral-800 hover:bg-neutral-700 text-neutral-300 border border-neutral-700 text-[11px] font-medium transition-colors"
-        >
-          Loft Beds
-        </button>
-        <button
-          onClick={() => handleSendMessage('Move desks by the north window')}
-          className="shrink-0 px-2.5 py-1 rounded-md bg-neutral-800 hover:bg-neutral-700 text-neutral-300 border border-neutral-700 text-[11px] font-medium transition-colors"
-        >
-          Desks to Window
-        </button>
-        <button
-          onClick={() => handleSendMessage('Add a mini fridge near the appliance nook')}
-          className="shrink-0 px-2.5 py-1 rounded-md bg-neutral-800 hover:bg-neutral-700 text-neutral-300 border border-neutral-700 text-[11px] font-medium transition-colors"
-        >
-          Add Mini Fridge
-        </button>
-        <button
-          onClick={() => handleSendMessage('What is our remaining budget status?')}
-          className="shrink-0 px-2.5 py-1 rounded-md bg-neutral-800 hover:bg-neutral-700 text-neutral-300 border border-neutral-700 text-[11px] font-medium transition-colors"
-        >
-          Check Budget
-        </button>
+        {quickPrompts.map(prompt => (
+          <button
+            key={prompt.label}
+            onClick={() => handleSendMessage(prompt.text)}
+            className="px-2.5 py-1 rounded-md bg-neutral-800 hover:bg-neutral-700 text-neutral-300 border border-neutral-700 text-[11px] font-medium transition-colors whitespace-nowrap"
+          >
+            {prompt.label}
+          </button>
+        ))}
       </div>
 
       {/* Messages Scroll Area */}
@@ -152,7 +176,7 @@ export default function AiStylistChatbot() {
             className={`flex flex-col ${msg.sender === 'user' ? 'items-end' : 'items-start'}`}
           >
             <div
-              className={`max-w-[88%] rounded-xl px-3.5 py-2.5 text-xs leading-relaxed ${
+              className={`${msg.suggestions?.length ? 'w-full' : 'max-w-[88%]'} min-w-0 rounded-xl px-3.5 py-2.5 text-xs leading-relaxed ${
                 msg.sender === 'user'
                   ? 'bg-[#1F2244] text-white font-medium shadow-sm'
                   : 'bg-[#F7F1E7] text-neutral-200 border border-neutral-800/80 shadow-sm'
@@ -161,6 +185,24 @@ export default function AiStylistChatbot() {
               <div className="whitespace-pre-line space-y-1">
                 {renderInlineMarkdown(msg.text)}
               </div>
+
+              {/* Amazon product suggestions */}
+              {msg.suggestions?.length > 0 && (
+                <div className="mt-2.5 space-y-1.5">
+                  {msg.suggestions.map(id => {
+                    const product = CATALOG_PRODUCTS.find(p => p.id === id);
+                    if (!product) return null;
+                    return (
+                      <ProductSuggestionCard
+                        key={id}
+                        product={product}
+                        added={roomItems.some(i => i.catalogId === id)}
+                        onAdd={() => addItemToRoom(product)}
+                      />
+                    );
+                  })}
+                </div>
+              )}
 
               {/* Action Pill with Undo */}
               {msg.actionExecuted && (
@@ -202,7 +244,7 @@ export default function AiStylistChatbot() {
             value={inputValue}
             onChange={(e) => setInputValue(e.target.value)}
             onKeyDown={handleKeyDown}
-            placeholder="Type a spatial command or styling question..."
+            placeholder="Ask for ideas, or say “add a rug”…"
             className="flex-1 bg-transparent text-xs text-slate-100 placeholder-neutral-500 focus:outline-none"
           />
           <button

@@ -3,14 +3,13 @@ import { productThumb } from './productThumbs';
 
 export const PRE_OWNED_OPTIONS = [
   { id: 'pre-fridge', name: 'Mini Refrigerator (compact)', category: 'Appliances', defaultPrice: 169.99, icon: 'Refrigerator' },
-  { id: 'pre-microwave', name: 'Microwave (<=700W)', category: 'Appliances', defaultPrice: 74.99, icon: 'Microwave' },
+  { id: 'pre-microwave', name: 'Microwave (≤ 700W)', category: 'Appliances', defaultPrice: 74.99, icon: 'Microwave' },
   { id: 'pre-keurig', name: 'Keurig / Single Serve Coffee Maker', category: 'Appliances', defaultPrice: 69.99, icon: 'Coffee' },
   { id: 'pre-tv', name: 'Smart TV (32"-43")', category: 'Tech', defaultPrice: 179.99, icon: 'Tv' },
   { id: 'pre-iron', name: 'Steamer / Iron & Board', category: 'Appliances', defaultPrice: 34.99, icon: 'Sparkles' },
   { id: 'pre-mirror', name: 'Full-Length Over-Door Mirror', category: 'Decor', defaultPrice: 39.99, icon: 'Framing' },
   { id: 'pre-vacuum', name: 'Cordless Stick Vacuum', category: 'Cleaning', defaultPrice: 89.99, icon: 'Zap' },
-  { id: 'pre-sheets-a', name: 'Twin XL Bedding Set (Student A)', category: 'Bedding', defaultPrice: 45.00, icon: 'Bed' },
-  { id: 'pre-sheets-b', name: 'Twin XL Bedding Set (Student B)', category: 'Bedding', defaultPrice: 45.00, icon: 'Bed' },
+  { id: 'pre-sheets-a', name: 'Twin XL Bedding Set', category: 'Bedding', defaultPrice: 45.00, icon: 'Bed' },
   { id: 'pre-lamp', name: 'Desk Task Lamp', category: 'Lighting', defaultPrice: 24.99, icon: 'Lamp' }
 ];
 
@@ -25,7 +24,7 @@ export const CATALOG_PRODUCTS = [
     rating: 4.6,
     reviews: 14200,
     dimensions: { wInches: 18.5, dInches: 19.3, hInches: 33.0 },
-    amazonUrl: 'https://www.amazon.com/dp/B07RGR8L9M?tag=dormcraft-20',
+    amazonUrl: 'https://www.amazon.com/dp/B07RGR8L9M',
     imageUrl: 'https://images.unsplash.com/photo-1571175443880-49e1d25b2bc5?auto=format&fit=crop&w=400&q=80',
     badge: 'Bentley Approved (<3.2 cu ft)',
     description: 'Separate true freezer compartment, quiet 38dB compressor, reversible door. Fits neatly under lofted bed.',
@@ -33,14 +32,14 @@ export const CATALOG_PRODUCTS = [
   },
   {
     id: 'app-fridge-white',
-    title: 'Insignia 3.0 Cu. Ft. Mini Refrigerator - Crisp White',
-    brand: 'Insignia',
+    title: 'Igloo Compact Mini Fridge - White',
+    brand: 'Igloo',
     category: 'Appliances',
     price: 159.99,
     rating: 4.5,
     reviews: 8200,
     dimensions: { wInches: 19.0, dInches: 19.5, hInches: 33.4 },
-    amazonUrl: 'https://www.amazon.com/s?k=Insignia+3.0+Cu.+Ft.+Mini+Fridge&tag=dormcraft-20',
+    amazonUrl: 'https://www.amazon.com/s?k=Insignia+3.0+Cu.+Ft.+Mini+Fridge',
     imageUrl: 'https://images.unsplash.com/photo-1571175443880-49e1d25b2bc5?auto=format&fit=crop&w=400&q=80',
     badge: 'Energy Star Rated',
     description: 'Clean aesthetic, glass shelves, built-in can rack in door.',
@@ -55,7 +54,7 @@ export const CATALOG_PRODUCTS = [
     rating: 4.7,
     reviews: 6400,
     dimensions: { wInches: 18.5, dInches: 17.5, hInches: 31.5 },
-    amazonUrl: 'https://www.amazon.com/s?k=Frigidaire+Retro+Compact+Refrigerator+3.2&tag=dormcraft-20',
+    amazonUrl: 'https://www.amazon.com/s?k=Frigidaire+Retro+Compact+Refrigerator+3.2',
     imageUrl: 'https://images.unsplash.com/photo-1571175443880-49e1d25b2bc5?auto=format&fit=crop&w=400&q=80',
     badge: 'Retro Vibe',
     description: 'Vintage chrome handle and bottle opener. Compact footprint for tight dorm layouts.',
@@ -70,7 +69,7 @@ export const CATALOG_PRODUCTS = [
     rating: 4.6,
     reviews: 23000,
     dimensions: { wInches: 19.2, dInches: 15.9, hInches: 11.5 },
-    amazonUrl: 'https://www.amazon.com/dp/B071WCB1WB?tag=dormcraft-20',
+    amazonUrl: 'https://www.amazon.com/dp/B071WCB1WB',
     imageUrl: 'https://images.unsplash.com/photo-1574269909862-7e1d70bb8078?auto=format&fit=crop&w=400&q=80',
     badge: 'Bentley Wattage Compliant',
     description: 'Sound on/off mute function so you do not wake your roommate during midnight study snacks.',
@@ -85,7 +84,7 @@ export const CATALOG_PRODUCTS = [
     rating: 4.6,
     reviews: 95000,
     dimensions: { wInches: 4.5, dInches: 11.3, hInches: 12.1 },
-    amazonUrl: 'https://www.amazon.com/dp/B07FBKBQ67?tag=dormcraft-20',
+    amazonUrl: 'https://www.amazon.com/dp/B07FBKBQ67',
     imageUrl: 'https://images.unsplash.com/photo-1517668808822-9ebb02f2a0e6?auto=format&fit=crop&w=400&q=80',
     badge: 'Less than 5" wide',
     description: 'Fits anywhere, brews 6-12 oz in minutes, cord storage keeps desk neat.',
@@ -102,7 +101,7 @@ export const CATALOG_PRODUCTS = [
     rating: 4.5,
     reviews: 84000,
     dimensions: { wInches: 38.0, dInches: 80.0, hInches: 3.0 },
-    amazonUrl: 'https://www.amazon.com/dp/B01N122ZZB?tag=dormcraft-20',
+    amazonUrl: 'https://www.amazon.com/dp/B01N122ZZB',
     imageUrl: 'https://images.unsplash.com/photo-1631049307264-da0ec9d70304?auto=format&fit=crop&w=400&q=80',
     badge: '#1 Dorm Bed Must-Have',
     description: 'Turns stiff dorm mattresses into luxury hotel clouds. Ventilated design for cooling.',
@@ -117,7 +116,7 @@ export const CATALOG_PRODUCTS = [
     rating: 4.6,
     reviews: 320000,
     dimensions: { wInches: 39.0, dInches: 80.0, hInches: 16.0 },
-    amazonUrl: 'https://www.amazon.com/dp/B00NLLUPS4?tag=dormcraft-20',
+    amazonUrl: 'https://www.amazon.com/dp/B00NLLUPS4',
     imageUrl: 'https://images.unsplash.com/photo-1522771739844-6a9f6d5f14af?auto=format&fit=crop&w=400&q=80',
     badge: 'Over 300k 5-Star Reviews',
     description: 'Silky soft, wrinkle resistant, fits mattress plus 3" topper easily.',
@@ -132,7 +131,7 @@ export const CATALOG_PRODUCTS = [
     rating: 4.7,
     reviews: 29000,
     dimensions: { wInches: 68.0, dInches: 90.0, hInches: 2.0 },
-    amazonUrl: 'https://www.amazon.com/s?k=Bedsure+Waffle+Weave+Sage+Green+Twin+XL&tag=dormcraft-20',
+    amazonUrl: 'https://www.amazon.com/s?k=Bedsure+Waffle+Weave+Sage+Green+Twin+XL',
     imageUrl: 'https://images.unsplash.com/photo-1584100936595-c0654b55a2e2?auto=format&fit=crop&w=400&q=80',
     badge: 'Japandi Aesthetic',
     description: 'Breathable, tactile texture with fluffy hypoallergenic cloud-fill.',
@@ -147,7 +146,7 @@ export const CATALOG_PRODUCTS = [
     rating: 4.8,
     reviews: 7300,
     dimensions: { wInches: 50.0, dInches: 60.0, hInches: 1.5 },
-    amazonUrl: 'https://www.amazon.com/s?k=Chunky+Knit+Chenille+Throw+Blanket+Terracotta&tag=dormcraft-20',
+    amazonUrl: 'https://www.amazon.com/s?k=Chunky+Knit+Chenille+Throw+Blanket+Terracotta',
     imageUrl: 'https://images.unsplash.com/photo-1608248543803-ba4f8c70ae0b?auto=format&fit=crop&w=400&q=80',
     badge: 'Cozy Accent',
     description: 'Heavyweight cozy knit for bed foot or reading chair.',
@@ -157,14 +156,14 @@ export const CATALOG_PRODUCTS = [
   // RUGS & FLOORING
   {
     id: 'rug-boho-sage',
-    title: 'Loloi II Loren Collection Terracotta/Sky Vintage Washable Rug (5ft x 7ft)',
+    title: 'Loloi Washable Vintage Area Rug (5ft x 7ft)',
     brand: 'Loloi II',
     category: 'Decor',
     price: 94.99,
     rating: 4.6,
     reviews: 18000,
     dimensions: { wInches: 60.0, dInches: 84.0, hInches: 0.3 },
-    amazonUrl: 'https://www.amazon.com/s?k=Loloi+II+Loren+Collection+Rug+5x7&tag=dormcraft-20',
+    amazonUrl: 'https://www.amazon.com/s?k=Loloi+II+Loren+Collection+Rug+5x7',
     imageUrl: 'https://images.unsplash.com/photo-1600121848594-d8644e57abab?auto=format&fit=crop&w=400&q=80',
     badge: 'Fits Miller 12x16 Center',
     description: 'Perfect 5x7 footprint between the two beds in Miller Hall. Machine washable for college life.',
@@ -179,7 +178,7 @@ export const CATALOG_PRODUCTS = [
     rating: 4.5,
     reviews: 11000,
     dimensions: { wInches: 60.0, dInches: 84.0, hInches: 0.4 },
-    amazonUrl: 'https://www.amazon.com/s?k=Artistic+Weavers+Geometric+Charcoal+5x7+Rug&tag=dormcraft-20',
+    amazonUrl: 'https://www.amazon.com/s?k=Artistic+Weavers+Geometric+Charcoal+5x7+Rug',
     imageUrl: 'https://images.unsplash.com/photo-1579656381226-5fc0f0100c3b?auto=format&fit=crop&w=400&q=80',
     badge: 'Stain Resistant',
     description: 'Low-pile fiber that office chairs roll easily over, sleek modern pattern.',
@@ -194,7 +193,7 @@ export const CATALOG_PRODUCTS = [
     rating: 4.6,
     reviews: 9400,
     dimensions: { wInches: 60.0, dInches: 84.0, hInches: 0.5 },
-    amazonUrl: 'https://www.amazon.com/s?k=nuLOOM+Natural+Jute+Rug+5x7&tag=dormcraft-20',
+    amazonUrl: 'https://www.amazon.com/s?k=nuLOOM+Natural+Jute+Rug+5x7',
     imageUrl: 'https://images.unsplash.com/photo-1600121848594-d8644e57abab?auto=format&fit=crop&w=400&q=80',
     badge: 'Natural Fiber',
     description: 'Timeless New England coastal look, durable organic jute woven with soft cotton yarns.',
@@ -211,7 +210,7 @@ export const CATALOG_PRODUCTS = [
     rating: 4.7,
     reviews: 31000,
     dimensions: { wInches: 17.7, dInches: 11.8, hInches: 29.5 },
-    amazonUrl: 'https://www.amazon.com/dp/B085CDWZ85?tag=dormcraft-20',
+    amazonUrl: 'https://www.amazon.com/dp/B085CDWZ85',
     imageUrl: 'https://images.unsplash.com/photo-1595515106969-1ce29566ff1c?auto=format&fit=crop&w=400&q=80',
     badge: 'Dorm Must-Have',
     description: 'Stores snacks, cosmetics, study supplies, or Keurig coffee station. Rolls smoothly next to desk or bed.',
@@ -219,14 +218,14 @@ export const CATALOG_PRODUCTS = [
   },
   {
     id: 'org-underbed-bins',
-    title: 'Storage Works Underbed Storage Containers with Clear Lids (Set of 2)',
+    title: 'Clear Underbed Storage Bins with Snap Lids (Set of 2)',
     brand: 'StorageWorks',
     category: 'Storage',
     price: 29.99,
     rating: 4.6,
     reviews: 14000,
     dimensions: { wInches: 33.0, dInches: 17.0, hInches: 6.0 },
-    amazonUrl: 'https://www.amazon.com/dp/B07R46R6ZJ?tag=dormcraft-20',
+    amazonUrl: 'https://www.amazon.com/dp/B07R46R6ZJ',
     imageUrl: 'https://images.unsplash.com/photo-1544816155-12df9643f363?auto=format&fit=crop&w=400&q=80',
     badge: 'Fits Miller Bed Clearance',
     description: 'Low-profile slide bins for seasonal clothes, shoes, and extra bedding.',
@@ -241,7 +240,7 @@ export const CATALOG_PRODUCTS = [
     rating: 4.8,
     reviews: 12000,
     dimensions: { wInches: 14.0, dInches: 10.0, hInches: 3.0 },
-    amazonUrl: 'https://www.amazon.com/dp/B076C3L1QG?tag=dormcraft-20',
+    amazonUrl: 'https://www.amazon.com/dp/B076C3L1QG',
     imageUrl: 'https://images.unsplash.com/photo-1505693416388-ac5ce068fe85?auto=format&fit=crop&w=400&q=80',
     badge: 'Shark Tank Feature',
     description: 'Clamps directly to Miller Hall bed frame so you don not need a floor nightstand.',
@@ -251,14 +250,14 @@ export const CATALOG_PRODUCTS = [
   // LIGHTING
   {
     id: 'lamp-sunset',
-    title: 'SolSet 16-Color Remote Controlled RGB Sunset Projection Lamp',
-    brand: 'SolSet',
+    title: 'Sunset Projection Lamp, 16 Colors with Remote',
+    brand: 'Sunset Lamp',
     category: 'Lighting',
     price: 21.99,
     rating: 4.5,
     reviews: 16000,
     dimensions: { wInches: 4.0, dInches: 4.0, hInches: 10.0 },
-    amazonUrl: 'https://www.amazon.com/s?k=Sunset+Projection+Lamp+16+Colors&tag=dormcraft-20',
+    amazonUrl: 'https://www.amazon.com/s?k=Sunset+Projection+Lamp+16+Colors',
     imageUrl: 'https://images.unsplash.com/photo-1507473885765-e6ed057f782c?auto=format&fit=crop&w=400&q=80',
     badge: 'TikTok Viral Decor',
     description: 'Casts a warm golden hour halo across dorm walls. 16 color modes for evening study or relaxing.',
@@ -266,14 +265,14 @@ export const CATALOG_PRODUCTS = [
   },
   {
     id: 'lamp-bar-screen',
-    title: 'Baseus LED Monitor Light Bar with Auto-Dimming & Blue Light Filter',
-    brand: 'Baseus',
+    title: 'Quntis LED Monitor Light Bar with Auto-Dimming',
+    brand: 'Quntis',
     category: 'Lighting',
     price: 39.99,
     rating: 4.7,
     reviews: 19000,
     dimensions: { wInches: 18.0, dInches: 2.0, hInches: 2.0 },
-    amazonUrl: 'https://www.amazon.com/dp/B08C7KG5LP?tag=dormcraft-20',
+    amazonUrl: 'https://www.amazon.com/dp/B08C7KG5LP',
     imageUrl: 'https://images.unsplash.com/photo-1513506003901-1e6a229e2d15?auto=format&fit=crop&w=400&q=80',
     badge: 'Zero Desk Footprint',
     description: 'Clips to top of laptop/monitor. Illuminates desk without reflecting on screen or waking roommate.',
@@ -288,7 +287,7 @@ export const CATALOG_PRODUCTS = [
     rating: 4.6,
     reviews: 91000,
     dimensions: { wInches: 118.0, dInches: 1.0, hInches: 118.0 },
-    amazonUrl: 'https://www.amazon.com/dp/B072349JLH?tag=dormcraft-20',
+    amazonUrl: 'https://www.amazon.com/dp/B072349JLH',
     imageUrl: 'https://images.unsplash.com/photo-1512496015851-a90fb38ba796?auto=format&fit=crop&w=400&q=80',
     badge: 'Command Strip Hangable',
     description: 'Hang over Miller Hall north window or behind headboards for warm ambient aesthetic.',
@@ -305,7 +304,7 @@ export const CATALOG_PRODUCTS = [
     rating: 4.7,
     reviews: 15000,
     dimensions: { wInches: 21.0, dInches: 2.0, hInches: 64.0 },
-    amazonUrl: 'https://www.amazon.com/dp/B08F22485S?tag=dormcraft-20',
+    amazonUrl: 'https://www.amazon.com/dp/B08F22485S',
     imageUrl: 'https://images.unsplash.com/photo-1618221195710-dd6b41faaea6?auto=format&fit=crop&w=400&q=80',
     badge: 'Fits Next to Closet',
     description: 'Sleek aluminum frame, HD shatterproof glass. Leans securely against wall or stands free.',
@@ -328,7 +327,7 @@ export const CATALOG_PRODUCTS = [
   },
   {
     id: 'poster-pennant',
-    title: 'Bentley Falcons Felt Pennant Banner 12x30"',
+    title: 'Felt Mini College Pennant Set',
     brand: 'Campus Colors',
     category: 'Decor',
     price: 14.99,
@@ -365,7 +364,7 @@ export const CATALOG_PRODUCTS = [
     rating: 4.6,
     reviews: 8200,
     dimensions: { wInches: 14.0, dInches: 14.0, hInches: 36.0 },
-    amazonUrl: 'https://www.amazon.com/s?k=Nearly+Natural+Artificial+Plant+3ft&tag=dormcraft-20',
+    amazonUrl: 'https://www.amazon.com/s?k=Nearly+Natural+Artificial+Plant+3ft',
     imageUrl: 'https://images.unsplash.com/photo-1485955900006-10f4d324d411?auto=format&fit=crop&w=400&q=80',
     badge: 'Zero Maintenance',
     description: 'Brings vibrant natural green vibes to your room without needing sunlight or watering.',
@@ -373,7 +372,111 @@ export const CATALOG_PRODUCTS = [
   }
 ];
 
-// Swap stock photos for on-brand illustrations that actually show each product
+// Real Amazon listings (ASIN + product photo id), looked up on amazon.com search.
+// Products without a listing fall back to an on-brand illustration.
+const AMAZON_LISTINGS = {
+  'app-fridge-black': [
+    'B00MVVIMFG',
+    '61g-L5SQ3SL'
+  ],
+  'app-fridge-retro': [
+    'B07PNDH3RN',
+    '51wro7a7qnL'
+  ],
+  'app-fridge-white': [
+    'B0CVQZPP4Q',
+    '71vGSof+J5L'
+  ],
+  'app-keurig-mini': [
+    'B0FMTSRKYL',
+    '618D34n8gLL'
+  ],
+  'app-microwave-700w': [
+    'B0F7RB5BQ8',
+    '71vNES9EGDL'
+  ],
+  'bed-duvet-sage': [
+    'B0GC3ZXSGL',
+    '81P2p0TuQWL'
+  ],
+  'bed-sheet-slate': [
+    'B016P42E9E',
+    '71a1L7Tg+zL'
+  ],
+  'bed-throw-rust': [
+    'B0F23Z9CB9',
+    '91ib5Pt8N-L'
+  ],
+  'bed-topper-lucid': [
+    'B01H2OCWOI',
+    '81u9zQ0JkyL'
+  ],
+  'lamp-bar-screen': [
+    'B08DKQ3JG1',
+    '51p1Ui5sa7L'
+  ],
+  'lamp-sunset': [
+    'B0H14CL1ZL',
+    '617WGLoc7LL'
+  ],
+  'light-fairy-curtain': [
+    'B0BZZ38D3Q',
+    '810bzqsg4bL'
+  ],
+  'mirror-arch-white': [
+    'B09XHR6F53',
+    '81-pTGAXVrL'
+  ],
+  'org-bedside-shelf': [
+    'B09XLWZ1T1',
+    '81oi1zR8CiL'
+  ],
+  'org-cart-cream': [
+    'B09X2TKBH2',
+    '71ojluHd4LL'
+  ],
+  'org-underbed-bins': [
+    'B0HBC78LK2',
+    '41fTuXseFyL'
+  ],
+  'plant-monstera-fake': [
+    'B0H7FR5KYM',
+    '71zTVhzMpmL'
+  ],
+  'poster-art-print': [
+    'B0FSRGD6KY',
+    '81VVlPIKMOL'
+  ],
+  'poster-gallery-set': [
+    'B0FPCXLBTP',
+    '813g5Udi0xL'
+  ],
+  'poster-pennant': [
+    'B0DK45H9MT',
+    '818+szGdKdL'
+  ],
+  'rug-boho-sage': [
+    'B07WDJMHYT',
+    'A1rnv3ibHLL'
+  ],
+  'rug-jute-stripe': [
+    'B0F31V5NDX',
+    '91x47JpLvlL'
+  ],
+  'rug-tech-dark': [
+    'B0FDJWWML8',
+    '91aNHPpchOL'
+  ]
+};
+
 CATALOG_PRODUCTS.forEach(p => {
-  p.imageUrl = productThumb(p.id) || p.imageUrl;
+  const listing = AMAZON_LISTINGS[p.id];
+  if (listing) {
+    const [asin, imageId] = listing;
+    p.asin = asin;
+    p.imageUrl = `https://m.media-amazon.com/images/I/${imageId}._AC_SL500_.jpg`;
+    p.amazonUrl = `https://www.amazon.com/dp/${asin}`;
+  } else {
+    p.imageUrl = productThumb(p.id) || p.imageUrl;
+  }
 });

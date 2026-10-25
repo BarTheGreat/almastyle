@@ -34,7 +34,7 @@ export function DormProvider({ children }) {
   const [inviteModalOpen, setInviteModalOpen] = useState(false);
 
   // Step 3: Design Inspiration & Roommate Alignment
-  const [selectedThemeId, setSelectedThemeId] = useState('warm-sage-minimalist');
+  const [selectedThemeId, setSelectedThemeId] = useState('basic-room');
   const [roommateVotes, setRoommateVotes] = useState({
     'user-1': {
       'warm-sage-minimalist': 'love',
@@ -301,13 +301,21 @@ export function DormProvider({ children }) {
     }
   ]);
 
+  const starterDecorRef = useRef(null);
+
   // Sync theme bedding / rug colors when theme changes
   useEffect(() => {
     const currentTheme = DESIGN_THEMES.find(t => t.id === selectedThemeId);
     if (!currentTheme) return;
 
-    setRoomItems(prev =>
-      prev.map(item => {
+    setRoomItems(prev => {
+      // "Basic Room" starts from just the school furniture + what you own; other styles get the starter decor
+      if (!starterDecorRef.current) starterDecorRef.current = prev.filter(i => i.deletable && !i.isPreOwned);
+      const starterIds = new Set(starterDecorRef.current.map(i => i.id));
+      let next = currentTheme.isBasic
+        ? prev.filter(i => !starterIds.has(i.id))
+        : [...prev, ...starterDecorRef.current.filter(d => !prev.some(i => i.id === d.id))];
+      return next.map(item => {
         if (item.id === 'bed-a') {
           return { ...item, color: currentTheme.palette.beddingA };
         }
@@ -318,9 +326,29 @@ export function DormProvider({ children }) {
           return { ...item, color: currentTheme.palette.rugColor };
         }
         return item;
+      });
+    });
+  }, [selectedThemeId]);
+
+  // Items ticked in "What do you already own?" show as "You have" in the studio (matched by item type)
+  useEffect(() => {
+    const OWNED_TYPE_BY_OPTION = {
+      'pre-fridge': 'fridge',
+      'pre-microwave': 'microwave',
+      'pre-keurig': 'coffee',
+      'pre-mirror': 'mirror',
+      'pre-lamp': 'lamp'
+    };
+    const ownedTypes = new Set(preOwnedItems.map(p => OWNED_TYPE_BY_OPTION[p.id]).filter(Boolean));
+    setRoomItems(prev =>
+      prev.map(item => {
+        if (!item.deletable) return item;
+        const owned = ownedTypes.has(item.type);
+        if (owned === !!item.isPreOwned) return item;
+        return { ...item, isPreOwned: owned, broughtBy: owned ? 'You ($0)' : undefined };
       })
     );
-  }, [selectedThemeId]);
+  }, [preOwnedItems]);
 
   // Record action for undo
   const recordHistory = (description) => {

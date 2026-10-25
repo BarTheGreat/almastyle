@@ -3,6 +3,26 @@ import { roomIllustration } from './roomIllustration';
 
 export const DESIGN_THEMES = [
   {
+    id: 'basic-room',
+    isBasic: true,
+    name: 'Basic Room',
+    tagline: 'Just the furniture your school provides. Build your own look in the studio.',
+    palette: {
+      primary: '#1F2244',
+      secondary: '#F0E2CC',
+      accent: '#F1B84B',
+      wood: '#D8B48C',
+      wallColor: '#F4EFE8',
+      rugColor: '#F0E2CC',
+      beddingA: '#E9E4DA',
+      beddingB: '#E9E4DA',
+      lighting: '#FBF6EE'
+    },
+    moodKeywords: ['Blank canvas', 'Your way', 'Minimal'],
+    description: 'Start with only the university furniture and add pieces yourself or with the AI stylist.',
+    starterItemIds: []
+  },
+  {
     id: 'warm-sage-minimalist',
     name: 'Warm Sage & Japandi Minimalist',
     tagline: 'Engineered for Miller 204: Balances cool north daylight with soothing sage & oak furniture',

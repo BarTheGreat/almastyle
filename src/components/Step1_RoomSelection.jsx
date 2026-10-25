@@ -1,4 +1,4 @@
-// Step1_RoomSelection.jsx - Bentley University Miller Hall Flagship Showcase
+// Step1_RoomSelection.jsx - Intake step 1: university, hall, room number
 import { roomIllustration } from '../data/roomIllustration';
 import React from 'react';
 import { useDorm } from '../context/DormContext';
@@ -50,13 +50,13 @@ export default function Step1_RoomSelection() {
       <div className="text-center space-y-2">
         <div className="inline-flex items-center gap-1.5 px-3.5 py-1 rounded-full bg-blue-500/10 text-blue-400 text-xs font-semibold border border-blue-500/20">
           <Sparkles className="w-3.5 h-3.5 text-blue-400" />
-          Flagship Campus Integration • Bentley University
+          Step 1 of 3 • Your Room
         </div>
         <h1 className="text-3xl sm:text-5xl font-black text-slate-100 tracking-tight">
-          Nathan R. Miller Hall Room Planner
+          Tell us about your room
         </h1>
         <p className="text-sm text-slate-400 max-w-2xl mx-auto">
-          Welcome Falcon! We've pre-loaded the 10' × 12' single-room dimensions and university-issued furniture for Bentley Miller Hall.
+          Three quick questions, then you'll be designing your room in 3D.
         </p>
       </div>
 
@@ -78,13 +78,13 @@ export default function Step1_RoomSelection() {
               
               <div className="absolute top-3 left-3 bg-[#002D62]/90 backdrop-blur-md px-3 py-1 rounded-full text-[11px] font-extrabold text-white border border-blue-400/30 flex items-center gap-1.5">
                 <Building2 className="w-3.5 h-3.5 text-blue-300" />
-                Bentley University • Upper Campus
+                {activeUniversity.name}
               </div>
 
               <div className="absolute bottom-3 left-4 right-4">
-                <span className="text-[10px] text-blue-300 font-bold uppercase tracking-wider">First-Year Traditional</span>
-                <h3 className="text-xl font-extrabold text-slate-100">Nathan R. Miller Hall</h3>
-                <p className="text-xs text-slate-300 mt-0.5">Waltham, MA • Paired with Slade Hall</p>
+                <span className="text-[10px] text-blue-300 font-bold uppercase tracking-wider">{activeHall?.hallType || 'Residence hall'}</span>
+                <h3 className="text-xl font-extrabold text-slate-100">{activeHall?.name || 'Your residence hall'}</h3>
+                <p className="text-xs text-slate-300 mt-0.5">{activeUniversity.location}{roomNumber ? ` • Room ${roomNumber.replace(/^\D+/, '')}` : ''}</p>
               </div>
             </div>
 
@@ -110,55 +110,55 @@ export default function Step1_RoomSelection() {
 
           {/* Right: Interactive Configuration Form (7 cols) */}
           <div className="lg:col-span-7 space-y-5 bg-slate-950/80 border border-[#EADFCF] rounded-3xl p-6 backdrop-blur-xl">
-            {/* Step 1.1: Room Number Selection with Live View Tags */}
-            <div className="space-y-2.5">
-              <label className="text-xs font-bold text-slate-300 uppercase tracking-wider flex items-center justify-between">
-                <span>1. Select Room Number in Miller Hall</span>
-                <span className="text-blue-400 text-xs font-semibold">Current: {roomNumber}</span>
-              </label>
+            {/* Step 1.1: University, hall and room number */}
+            <div className="space-y-3">
+              <label className="text-xs font-bold text-slate-300 uppercase tracking-wider">1. Where are you living?</label>
 
-              <div className="grid grid-cols-1 sm:grid-cols-2 gap-2">
-                {MILLER_ROOM_DETAILS.map(item => {
-                  const isSelected = roomNumber.includes(item.room.split(' ')[1] || item.room);
-                  return (
-                    <button
-                      key={item.room}
-                      onClick={() => setRoomNumber(item.room)}
-                      className={`p-3 rounded-2xl text-left border transition-all flex items-center justify-between ${
-                        isSelected
-                          ? 'bg-[#FBE3D9] border-[#E06B4A] text-slate-100 shadow-md shadow-[#E06B4A]/10 ring-1 ring-[#E06B4A]/40'
-                          : 'bg-slate-900/60 border-[#EADFCF] text-slate-300 hover:border-[#DDD0BC] hover:bg-slate-900'
-                      }`}
-                    >
-                      <div>
-                        <div className="font-extrabold text-sm text-slate-100">{item.room}</div>
-                        <div className="flex items-center gap-2 mt-0.5">
-                          <span className="text-[10px] text-blue-300 bg-blue-500/10 px-1.5 py-0.5 rounded font-medium">
-                            {item.tag}
-                          </span>
-                        </div>
-                      </div>
-                      {isSelected ? (
-                        <div className="w-5 h-5 rounded-full bg-blue-600 flex items-center justify-center text-white shrink-0">
-                          <Check className="w-3.5 h-3.5" />
-                        </div>
-                      ) : (
-                        <span className="text-[10px] text-slate-500">{item.floor}</span>
-                      )}
-                    </button>
-                  );
-                })}
+              <div className="space-y-1">
+                <span className="text-[11px] font-semibold text-slate-400">University</span>
+                <select
+                  value={universityId}
+                  onChange={(e) => {
+                    const uni = UNIVERSITIES.find(u => u.id === e.target.value);
+                    setUniversityId(e.target.value);
+                    setHallId(uni?.halls?.[0]?.id || '');
+                    setRoomNumber('');
+                  }}
+                  className="w-full bg-white border border-[#EADFCF] rounded-xl px-3 py-2.5 text-sm font-semibold text-slate-100 focus:outline-none focus:border-[#E06B4A]"
+                >
+                  {UNIVERSITIES.map(u => (
+                    <option key={u.id} value={u.id}>{u.name}</option>
+                  ))}
+                </select>
               </div>
 
-              {/* Custom Room Number input */}
-              <div className="pt-1 flex items-center gap-2">
-                <span className="text-xs text-slate-400 font-semibold shrink-0">Other room #:</span>
+              <div className="space-y-1">
+                <span className="text-[11px] font-semibold text-slate-400">Residence hall</span>
+                {activeUniversity.halls?.length ? (
+                  <select
+                    value={hallId}
+                    onChange={(e) => { setHallId(e.target.value); setRoomNumber(''); }}
+                    className="w-full bg-white border border-[#EADFCF] rounded-xl px-3 py-2.5 text-sm font-semibold text-slate-100 focus:outline-none focus:border-[#E06B4A]"
+                  >
+                    {activeUniversity.halls.map(h => (
+                      <option key={h.id} value={h.id}>{h.name}</option>
+                    ))}
+                  </select>
+                ) : (
+                  <div className="w-full bg-[#FBF6EE] border border-dashed border-[#DDD0BC] rounded-xl px-3 py-2.5 text-xs text-slate-400">
+                    {activeUniversity.shortName} halls aren't mapped yet — we'll start you with a standard 10' × 12' single you can adjust.
+                  </div>
+                )}
+              </div>
+
+              <div className="space-y-1">
+                <span className="text-[11px] font-semibold text-slate-400">Room number</span>
                 <input
                   type="text"
                   value={roomNumber}
                   onChange={(e) => setRoomNumber(e.target.value)}
-                  placeholder="e.g. Miller 220"
-                  className="bg-slate-900 border border-[#EADFCF] rounded-xl px-3 py-1.5 text-xs text-slate-100 font-semibold focus:outline-none focus:border-[#E06B4A]"
+                  placeholder={hallId === 'miller' ? 'e.g. Miller 204' : 'e.g. 204'}
+                  className="w-full bg-white border border-[#EADFCF] rounded-xl px-3 py-2.5 text-sm font-semibold text-slate-100 placeholder:text-slate-500 focus:outline-none focus:border-[#E06B4A]"
                 />
               </div>
             </div>
@@ -166,7 +166,7 @@ export default function Step1_RoomSelection() {
             {/* Room Type Toggle */}
             <div className="space-y-2 pt-2 border-t border-[#EADFCF]">
               <label className="text-xs font-bold text-slate-300 uppercase tracking-wider">
-                2. Room Layout Type
+                2. Room type
               </label>
               <div className="grid grid-cols-2 gap-3">
                 <button
@@ -191,7 +191,7 @@ export default function Step1_RoomSelection() {
             <div className="p-3 bg-amber-500/10 border border-amber-500/20 rounded-2xl text-xs space-y-1">
               <div className="flex items-center gap-1.5 font-bold text-amber-300">
                 <ShieldCheck className="w-4 h-4 text-amber-400" />
-                <span>Bentley Housing Office Regulations Verified</span>
+                <span>{activeUniversity.shortName} housing rules we'll check for you</span>
               </div>
               <p className="text-[11px] text-amber-200/80 leading-relaxed">
                 Microwaves must be ≤ 700W • Mini fridges ≤ 3.2 cu ft • 3M Command strips only • No open flames.
@@ -217,7 +217,7 @@ export default function Step1_RoomSelection() {
         <div className="flex items-center justify-between pb-3 border-b border-[#EADFCF]">
           <div className="flex items-center gap-2">
             <Bed className="w-5 h-5 text-blue-400" />
-            <h3 className="font-bold text-slate-100 text-base">Standard Furniture Provided by Bentley University</h3>
+            <h3 className="font-bold text-slate-100 text-base">Furniture Your School Provides</h3>
           </div>
           <span className="text-xs text-slate-400">Ready in room on Move-In Day</span>
         </div>
