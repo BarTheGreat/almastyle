@@ -71,7 +71,7 @@ export const INTEREST_PACKS = [
       { kind: 'add', productId: 'ts-bracelet-kit', label: 'Left a friendship bracelet kit on the desk' },
       { kind: 'add', productId: 'ts-rug', label: 'Laid a pink faux fur rug' }
     ],
-    extras: ['ts-cardigan', 'ts-disco', 'bluetooth-speaker'],
+    extras: ['ts-cardigan', 'ts-disco', 'photo-clips'],
     alternates: ['ts-rug-shag', 'ts-poster-midnights', 'ts-moon-lamp'],
     outro: 'Long live this room. Prices marked "est." are estimates — tap Amazon to see live listings.',
     followUps: ['Show it at night', 'Add more Taylor Swift', 'Swap the poster', 'Make it cheaper']

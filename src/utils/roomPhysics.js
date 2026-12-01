@@ -110,8 +110,34 @@ const isExpectedOverlap = (a, b) => {
   if (types.some(t => BED_ATTACHED.includes(t))) return true; // linens dress the bed, they aren't a separate object
   if (types.includes('rug')) return true; // furniture stands on rugs
   if (types.includes('chair') && types.includes('desk')) return true; // chairs tuck under desks
+  if ((a.underBed && b.type === 'bed') || (b.underBed && a.type === 'bed')) return true; // under-bed storage
   return false;
 };
+
+// Home spots for floor products that have no type slot (bins, trunk, bean bag, hamper…).
+// Returns the target the free-spot search starts from, plus flags for under-bed storage.
+export function floorHomeFor(item, allItems) {
+  const bed = allItems.find(i => i.type === 'bed');
+  const bfp = bed ? getFootprint(bed) : null;
+  const { halfZ } = getFootprint(item, 0, 0);
+  switch (item.catalogId) {
+    case 'org-underbed-bins':
+      // Slides under the bed (toward the foot); a lofted bed has a desk under it, so the search moves it
+      return bed ? { x: bed.x, z: bed.z + 1.4, rotY: 0, underBed: true } : null;
+    case 'hp-trunk':
+    case 'storage-ottoman':
+      // Across the foot of the bed
+      return bfp ? { x: bed.x, z: Number((bfp.maxZ + halfZ + 0.1).toFixed(2)), rotY: 0 } : null;
+    case 'bean-bag':
+      // An open corner: the north-east corner by the window is usually free
+      return { x: ROOM_BOUNDS.maxX - 1.6, z: ROOM_BOUNDS.minZ + 1.6, rotY: 0 };
+    case 'laundry-hamper':
+      // By the closet, near the door
+      return { x: CLOSET.minX - 0.8, z: CLOSET.maxZ - 0.8, rotY: 0 };
+    default:
+      return null;
+  }
+}
 
 // Describe how an item sits relative to everything else.
 // Returns { restingOn: [names], conflicts: [names] } — conflicts are shown as warnings, never blocked.
@@ -213,17 +239,65 @@ export function getWallIssues(item, allItems) {
 // Preferred spots per wall-item type; the first free one wins.
 // North and west walls come first because they stay visible from the default dollhouse camera.
 const WALL_SLOTS = {
-  fairylights: [['west', -2.55, 6.6], ['east', -1.0, 6.6], ['south', 1.6, 6.6]],
+  fairylights: [['west', -2.55, 6.0], ['west', 3.0, 6.0], ['north', 3.7, 6.0]],
   mirror: [['west', 3.6, 0.6], ['south', 1.4, 0.6], ['north', 3.7, 0.6]],
   default: [['north', 3.7, 4.0], ['west', 3.6, 4.2], ['north', -3.7, 4.0], ['west', -4.4, 4.4], ['east', -3.6, 4.3], ['east', 0.35, 4.2], ['south', 1.0, 4.6]]
 };
 
+// Wall spans hidden behind furniture: a lofted bed covers the whole wall it stands against
+// (nothing hung there is visible), a regular bed covers the wall up to just above its top.
+function furnitureWallBlocks(allItems) {
+  const blocks = [];
+  allItems
+    .filter(i => i.type === 'bed')
+    .forEach(bed => {
+      const fp = getFootprint(bed);
+      const lofted = bed.isLofted || (bed.y || 0) > 3;
+      const yMax = lofted ? ROOM_BOUNDS.height : (bed.y || 0) + (bed.height || 2.8) + 0.3;
+      if (fp.minX - ROOM_BOUNDS.minX < 0.3) blocks.push({ wall: 'west', min: fp.minZ - 0.2, max: fp.maxZ + 0.2, yMin: 0, yMax });
+      if (ROOM_BOUNDS.maxX - fp.maxX < 0.3) blocks.push({ wall: 'east', min: fp.minZ - 0.2, max: fp.maxZ + 0.2, yMin: 0, yMax });
+      if (fp.minZ - ROOM_BOUNDS.minZ < 0.3) blocks.push({ wall: 'north', min: fp.minX - 0.2, max: fp.maxX + 0.2, yMin: 0, yMax });
+    });
+  return blocks;
+}
+
+// Heights (bottom edge, ft) to try per kind of wall item: string lights hang high, art at eye level
+const WALL_HEIGHTS = {
+  fairylights: [6.0, 5.6, 5.2],
+  mirror: [0.6],
+  default: [4.2, 4.6, 3.8, 5.0]
+};
+// North and west stay visible from the default dollhouse camera; south/east only as a last resort
+const WALL_ORDER = ['north', 'west', 'south', 'east'];
+
 export function findWallSlot(item, allItems) {
+  const blocks = furnitureWallBlocks(allItems);
+  const isFree = placed =>
+    getWallIssues(placed, allItems).conflicts.length === 0 &&
+    !blocks.some(b => b.wall === placed.wall && rectsOverlap(wallRect(placed), b));
+
+  // 1. Hand-picked spots first (they look best), when free and visible
   const slots = WALL_SLOTS[item.type] || WALL_SLOTS.default;
   for (const [wall, along, y] of slots) {
+    if (wall === 'east' || wall === 'south') continue;
     const placed = { ...item, ...placeOnWall(item, wall, along, y) };
-    if (getWallIssues(placed, allItems).conflicts.length === 0) return placed;
+    if (isFree(placed)) return placed;
   }
+
+  // 2. Scan the visible walls (centre-out) at sensible heights for any free span
+  const heights = WALL_HEIGHTS[item.type] || WALL_HEIGHTS.default;
+  for (const wall of WALL_ORDER) {
+    const half = wallLength(wall) / 2;
+    const alongs = [];
+    for (let a = 0; a <= half; a += 0.5) alongs.push(a, -a);
+    for (const y of heights) {
+      for (const along of alongs) {
+        const placed = { ...item, ...placeOnWall(item, wall, along, y) };
+        if (isFree(placed)) return placed;
+      }
+    }
+  }
+
   const [wall, along, y] = slots[0];
   return { ...item, ...placeOnWall(item, wall, along, y) };
 }
@@ -447,7 +521,7 @@ export function findSurfaceSpot(item, surface, allItems) {
   const sfp = getFootprint(surface);
   const { halfX, halfZ } = getFootprint(item, 0, 0);
   const others = ridersOf(surface, allItems).map(r => getFootprint(r));
-  const steps = 5;
+  const steps = 9;
   const candidates = [];
   for (let a = 0; a < steps; a++) {
     for (let b = 0; b < steps; b++) {
@@ -485,6 +559,30 @@ export function rehomeOrphanAppliances(items) {
         return;
       }
     }
+  });
+  return next;
+}
+
+// After a layout change, two things on the same desk/dresser can end up on the same spot
+// (a preset puts one there and another rides along). Move the later one to a free spot on that surface.
+export function resolveSurfaceCollisions(items) {
+  let next = items;
+  next.filter(isSurface).forEach(surface => {
+    const riders = ridersOf(surface, next);
+    riders.forEach((rider, idx) => {
+      const current = next.find(i => i.id === rider.id);
+      const clashes = riders.slice(0, idx).some(o => {
+        const other = next.find(i => i.id === o.id);
+        return other && overlaps2D(getFootprint(current), getFootprint(other));
+      });
+      if (!clashes) return;
+      const others = next.filter(i => i.id !== current.id);
+      // Another free spot on the same surface, else on any other surface (desk full -> dresser)
+      const spot =
+        findSurfaceSpot(current, surface, others) ||
+        others.filter(s => isSurface(s) && s.id !== surface.id).map(s => findSurfaceSpot(current, s, others)).find(Boolean);
+      if (spot) next = next.map(i => (i.id === current.id ? { ...i, ...spot } : i));
+    });
   });
   return next;
 }

@@ -364,7 +364,7 @@ export function planFollowUp(rawText, dormState, context) {
       .filter(x => !signature(x.item))
       .sort((a, b) => (FAN_PREFIX.test(a.product.id) - FAN_PREFIX.test(b.product.id)) || b.product.price - a.product.price);
     for (const { item, product } of order) {
-      if (running <= target || steps.length >= 6) break;
+      if (running <= target || steps.length >= (underMatch ? 14 : 6)) break;
       // Only like-for-like swaps (a rug for a rug, a lamp for a lamp); furniture-ish items are just dropped
       const swappable = ['rug', 'lamp', 'fairylights', 'throw'].includes(item.type);
       const cheaper = swappable
@@ -389,7 +389,10 @@ export function planFollowUp(rawText, dormState, context) {
       kind: 'followup',
       intro: underMatch ? `Getting you under $${target}:` : 'Trimming the cost without losing the look:',
       steps,
-      summary: () => `💸 Saved **$${(total - running).toFixed(2)}** — still to buy is now **$${running.toFixed(2)}**.`,
+      summary: () =>
+        underMatch && running > target
+          ? `💸 Saved **$${(total - running).toFixed(2)}** — **$${running.toFixed(2)}** is as low as I can go without losing the pieces that make the look.`
+          : `💸 Saved **$${(total - running).toFixed(2)}** — still to buy is now **$${running.toFixed(2)}**.`,
       emptyText:
         total === 0
           ? 'Nothing to trim — your buy list is empty.'

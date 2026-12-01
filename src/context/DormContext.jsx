@@ -3,7 +3,7 @@ import React, { createContext, useContext, useState, useEffect, useRef } from 'r
 import { UNIVERSITIES, MILLER_SAMPLE_ROOMS } from '../data/dormData';
 import { DESIGN_THEMES } from '../data/themesData';
 import { CATALOG_PRODUCTS, PRE_OWNED_OPTIONS } from '../data/catalogData';
-import { clampToRoom, LAYOUT_PRESETS, SLOT_BY_TYPE, softSnapFloor, softSnapWall, placeOnWall, findWallSlot, wallAlong, isSurface, isTabletop, placeOnSurface, carryRiders, settleItems, surfaceUnder, surfaceTop, findSurfaceSpot, ridersOf, rehomeOrphanAppliances, getPlacementIssues, getFootprint, ROOM_BOUNDS } from '../utils/roomPhysics';
+import { clampToRoom, LAYOUT_PRESETS, SLOT_BY_TYPE, softSnapFloor, softSnapWall, placeOnWall, findWallSlot, wallAlong, isSurface, isTabletop, placeOnSurface, carryRiders, settleItems, surfaceUnder, surfaceTop, findSurfaceSpot, ridersOf, rehomeOrphanAppliances, getPlacementIssues, getFootprint, ROOM_BOUNDS, floorHomeFor, resolveSurfaceCollisions } from '../utils/roomPhysics';
 
 const DormContext = createContext(null);
 
@@ -563,11 +563,17 @@ export function DormProvider({ children }) {
             .find(Boolean) || slotFree;
           newItem = spot ? { ...newItem, ...spot } : { ...newItem, y: 0 };
         }
-      } else if (pType !== 'rug' && getPlacementIssues(newItem, prev).conflicts.length > 0) {
-        // Floor items: if the usual spot is taken, use the nearest free spot along a wall, then anywhere free
-        newItem = { ...newItem, ...findFreeFloorSpot(newItem, prev) };
+      } else if (pType !== 'rug') {
+        // Floor items without a type slot (bins, trunk, bean bag…) start from their own home spot;
+        // if that spot is taken, or there is no home, use the nearest free spot along a wall, never mid-room
+        const hasSlot = !!SLOT_BY_TYPE[pType];
+        const home = hasSlot ? null : floorHomeFor(newItem, prev);
+        if (home) newItem = { ...newItem, ...home };
+        if ((!hasSlot && !home) || getPlacementIssues(newItem, prev).conflicts.length > 0) {
+          newItem = { ...newItem, ...findFreeFloorSpot(newItem, prev) };
+        }
       }
-      return [...prev, newItem];
+      return resolveSurfaceCollisions([...prev, newItem]);
     });
     setSelectedItemId(newId);
     return newId;
@@ -591,7 +597,7 @@ export function DormProvider({ children }) {
         const ids = new Set(ridersPrev.map(r => r.id));
         next = next.map(i => (ids.has(i.id) ? moved.find(m => m.id === i.id) || i : i));
       });
-      return rehomeOrphanAppliances(settleItems(next));
+      return resolveSurfaceCollisions(rehomeOrphanAppliances(settleItems(next)));
     });
   };
 

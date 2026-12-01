@@ -148,6 +148,7 @@ export default function RoomCanvas3D() {
   const [ghostTick, setGhostTick] = useState(0);
   const dragWallOffsetRef = useRef({ along: 0, y: 0 });
   const glassMatRef = useRef(null);
+  const clearanceMatsRef = useRef([]); // unlit floor overlays, dimmed at night so they don't read as light
   const wallMatsRef = useRef(null);
   const fitFloorPlanRef = useRef(null);
   const windowTexRef = useRef({ day: null, night: null });
@@ -597,6 +598,7 @@ export default function RoomCanvas3D() {
     closetZone.position.set(roomW / 2 - 2.1, 0.012, (CLOSET.minZ + CLOSET.maxZ) / 2);
     clearanceGroup.add(closetZone);
 
+    clearanceMatsRef.current = [swingMat, closetZoneMat];
     scene.add(clearanceGroup);
     clearanceGroupRef.current = clearanceGroup;
 
@@ -844,6 +846,14 @@ export default function RoomCanvas3D() {
     while (lightsGroup.children.length > 0) {
       lightsGroup.remove(lightsGroup.children[0]);
     }
+
+    // Clearance overlays are unlit; at night they'd look like glowing patches, so dim and darken them
+    clearanceMatsRef.current.forEach((m, i) => {
+      const night = atmosphereMode === 'cozy-evening';
+      m.color.set(i === 0 ? (night ? 0x6b5a3a : 0xf1b84b) : night ? 0x5e3a35 : 0xe06b4a);
+      m.opacity = night ? 0.22 : i === 0 ? 0.45 : 0.25;
+      m.needsUpdate = true;
+    });
 
     // Window shows the night sky after dark, the campus view by day
     if (glassMatRef.current) {
@@ -1186,27 +1196,80 @@ export default function RoomCanvas3D() {
         }
 
       } else if (item.type === 'fairylights') {
-        // String of bulbs drooping along the wall; same bulbs by day (unlit) and night (glowing)
-        const bulbMat = new THREE.MeshStandardMaterial({
-          color: isSelected ? SELECT : 0xfff1c9,
-          emissive: 0xffc46b,
-          emissiveIntensity: isNight ? 2.4 : 0.05,
-          toneMapped: !isNight
-        });
-        const wirePts = [];
-        const n = 15;
-        for (let i = 0; i <= n; i++) {
-          const t = i / n;
-          const x = -item.width / 2 + t * item.width;
-          const y = item.height - Math.sin(t * Math.PI * 2) ** 2 * item.height * 0.8;
-          wirePts.push(new THREE.Vector3(x, y, 0));
-          add(itemGroup, new THREE.Mesh(new THREE.SphereGeometry(0.07, 10, 10), bulbMat), x, y - 0.08, 0.02, false);
-        }
-        itemGroup.add(new THREE.Line(new THREE.BufferGeometry().setFromPoints(wirePts), new THREE.LineBasicMaterial({ color: 0x5c5248 })));
-        if (isNight) {
-          const glow = new THREE.PointLight(0xffc27a, 5, 12, 1.2);
-          glow.position.set(0, item.height / 2, 0.6);
-          itemGroup.add(glow);
+        // Wall lights in the item's own color: unlit (tinted) by day, glowing at night.
+        // Pure white strings glow a warm white so they still read as light.
+        const lightColor = new THREE.Color(item.color || '#FFD58A');
+        const glowColor = lightColor.getHexString() === 'ffffff' ? new THREE.Color('#FFF1D6') : lightColor;
+
+        if (item.catalogId === 'ts-neon') {
+          // Neon sign: one glowing tube drawn as a looping script line
+          const pts = [];
+          const n = 60;
+          for (let i = 0; i <= n; i++) {
+            const t = i / n;
+            const x = -item.width / 2 + 0.15 + t * (item.width - 0.3);
+            const y = item.height * 0.5 + Math.sin(t * Math.PI * 6) * item.height * 0.28 + Math.sin(t * Math.PI * 2) * item.height * 0.08;
+            pts.push(new THREE.Vector3(x, y, 0.08 + Math.cos(t * Math.PI * 6) * 0.04));
+          }
+          const tubeMat = new THREE.MeshStandardMaterial({
+            color: isSelected ? SELECT : glowColor,
+            emissive: glowColor,
+            emissiveIntensity: isNight ? 3.2 : 0.9,
+            toneMapped: !isNight
+          });
+          add(itemGroup, new THREE.Mesh(new THREE.TubeGeometry(new THREE.CatmullRomCurve3(pts), 160, 0.045, 10, false), tubeMat), 0, 0, 0, false);
+          // Clear acrylic backing plate
+          add(itemGroup, new THREE.Mesh(rb(item.width, item.height, 0.04, 0.03), new THREE.MeshStandardMaterial({ color: 0xffffff, transparent: true, opacity: 0.18, roughness: 0.2 })), 0, item.height / 2, 0.02, false);
+          if (isNight) {
+            const glow = new THREE.PointLight(glowColor, 6, 10, 1.3);
+            glow.position.set(0, item.height / 2, 0.7);
+            itemGroup.add(glow);
+          }
+        } else if (item.catalogId === 'hp-candles') {
+          // Floating candles: white cylinders at varied heights with small flame tips, no string
+          const count = Math.max(5, Math.round(item.width * 1.6));
+          const waxMat = mat(isSelected ? SELECT : 0xfff8e7, 0.6);
+          const flameMat = new THREE.MeshStandardMaterial({
+            color: 0xffd58a,
+            emissive: 0xffa94d,
+            emissiveIntensity: isNight ? 3 : 0.8,
+            toneMapped: !isNight
+          });
+          for (let i = 0; i < count; i++) {
+            const x = -item.width / 2 + 0.2 + (i / (count - 1)) * (item.width - 0.4);
+            const y = item.height * 0.2 + [0, 0.22, 0.08, 0.3, 0.12][i % 5];
+            const z = 0.35 + (i % 2) * 0.25;
+            add(itemGroup, new THREE.Mesh(new THREE.CylinderGeometry(0.055, 0.06, 0.34, 12), waxMat), x, y, z, false);
+            add(itemGroup, new THREE.Mesh(new THREE.ConeGeometry(0.035, 0.1, 10), flameMat), x, y + 0.23, z, false);
+          }
+          if (isNight) {
+            const glow = new THREE.PointLight(0xffb066, 5, 10, 1.3);
+            glow.position.set(0, item.height / 2, 0.8);
+            itemGroup.add(glow);
+          }
+        } else {
+          // String of bulbs drooping along the wall
+          const bulbMat = new THREE.MeshStandardMaterial({
+            color: isSelected ? SELECT : glowColor.clone().lerp(new THREE.Color('#ffffff'), 0.35),
+            emissive: glowColor,
+            emissiveIntensity: isNight ? 2.4 : 0.05,
+            toneMapped: !isNight
+          });
+          const wirePts = [];
+          const n = 15;
+          for (let i = 0; i <= n; i++) {
+            const t = i / n;
+            const x = -item.width / 2 + t * item.width;
+            const y = item.height - Math.sin(t * Math.PI * 2) ** 2 * item.height * 0.8;
+            wirePts.push(new THREE.Vector3(x, y, 0));
+            add(itemGroup, new THREE.Mesh(new THREE.SphereGeometry(0.07, 10, 10), bulbMat), x, y - 0.08, 0.02, false);
+          }
+          itemGroup.add(new THREE.Line(new THREE.BufferGeometry().setFromPoints(wirePts), new THREE.LineBasicMaterial({ color: 0x5c5248 })));
+          if (isNight) {
+            const glow = new THREE.PointLight(glowColor, 5, 12, 1.2);
+            glow.position.set(0, item.height / 2, 0.6);
+            itemGroup.add(glow);
+          }
         }
 
       } else if (item.type === 'mirror') {
