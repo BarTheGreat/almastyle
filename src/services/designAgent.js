@@ -229,8 +229,8 @@ export function planFollowUp(rawText, dormState, context) {
       kind: 'followup',
       intro: 'Dimming the lights:',
       steps: [{ kind: 'night', label: 'Switched to night mode — every glow comes from something in your room' }],
-      summary: () => 'Here it is after dark ✨ Say **"show it in the day"** to switch back.',
-      followUps: others
+      summary: () => 'Here it is after dark ✨',
+      followUps: [...new Set(['Show it in the day', ...others.filter(f => f !== 'Show it at night')])]
     };
   }
   if (/\b(daytime|in the day|day ?mode|morning|lights? on)\b/.test(text)) {
@@ -239,7 +239,7 @@ export function planFollowUp(rawText, dormState, context) {
       intro: 'Opening the blinds:',
       steps: [{ kind: 'day', label: 'Back to daylight' }],
       summary: () => 'Good morning ☀️',
-      followUps: others
+      followUps: [...new Set(['Show it at night', ...others.filter(f => f !== 'Show it in the day')])]
     };
   }
 
@@ -262,24 +262,44 @@ export function planFollowUp(rawText, dormState, context) {
     ? SWAP_TARGETS.find(t => t.words.some(w => new RegExp(`\\b${w}s?\\b`).test(text)))
     : null;
   if (swapTarget) {
-    const current = [...items].reverse().find(i => swapTarget.match({ type: i.type, mount: i.mount }));
+    const word = swapTarget.words[0];
+    // Never swap out something the student is bringing from home
+    const ofKind = [...items].reverse().filter(i => !i.isPreOwned && swapTarget.match({ type: i.type, mount: i.mount }));
+    // Prefer the piece whose name says what was asked for ("swap the poster" -> a poster, not the pennants)
+    const named = ofKind.find(i => swapTarget.words.some(w => new RegExp(`\\b${w}`, 'i').test(productOf(i)?.title || i.name)));
+    const current = named || ofKind[0];
     if (!current) {
-      return { kind: 'followup', intro: '', steps: [], emptyText: `There's no ${swapTarget.words[0]} in your room yet — say **"add a ${swapTarget.words[0]}"** and I'll pick one.` };
+      const owned = items.some(i => i.isPreOwned && swapTarget.match({ type: i.type, mount: i.mount }));
+      return {
+        kind: 'followup',
+        intro: '',
+        steps: [],
+        emptyText: owned
+          ? `The only ${word} in your room is one you're bringing from home, so I'll leave it. Say **"add a ${word}"** if you want another.`
+          : `There's no ${word} in your room yet — say **"add a ${word}"** and I'll pick one.`
+      };
     }
     const currentProduct = productOf(current);
     const slot = { type: current.type, mount: current.mount };
     const candidates = CATALOG_PRODUCTS.filter(p => p.threeD && !inRoom.has(p.id) && sameSlot(p.threeD, slot) && fitsDesign(p, packIds));
-    const replacement = candidates.find(p => packIds.includes(p.id)) || candidates[0];
+    // Same design first, then the same kind of thing by name, then anything that fits the spot
+    const replacement =
+      candidates.find(p => packIds.includes(p.id)) ||
+      candidates.find(p => swapTarget.words.some(w => new RegExp(`\\b${w}`, 'i').test(p.title))) ||
+      candidates[0];
     if (!replacement) {
-      return { kind: 'followup', intro: '', steps: [], emptyText: `I don't have another ${swapTarget.words[0]} to swap in yet — try searching the buy list.` };
+      return { kind: 'followup', intro: '', steps: [], emptyText: `I don't have another ${word} to swap in yet — try searching the buy list.` };
     }
+    const diff = replacement.price - (currentProduct?.price || 0);
+    const diffText = Math.abs(diff) < 0.01 ? 'same price' : `${diff > 0 ? '+' : '−'}$${Math.abs(diff).toFixed(2)}`;
     return {
       kind: 'followup',
-      intro: `Trying a different ${swapTarget.words[0]}:`,
+      intro: `Trying a different ${word}:`,
       steps: [
         { kind: 'remove', itemId: current.id, label: `${swapTarget.verbs[0]} the ${currentProduct ? shortName(currentProduct) : current.name}` },
         { kind: 'add', productId: replacement.id, label: `${swapTarget.verbs[1]} the ${shortName(replacement)}` }
       ],
+      summary: () => `🔁 Swapped in the **${shortName(replacement)}** (${diffText}). Your buy list is updated.`,
       followUps: others
     };
   }
@@ -338,9 +358,12 @@ export function planFollowUp(rawText, dormState, context) {
   const addMatch = text.match(/\badd (?:a |an |some |the |another |more )?([a-z ]{3,30})$/);
   if (addMatch) {
     const want = addMatch[1].trim().replace(/s$/, '');
-    const matches = p => p && !inRoom.has(p.id) && `${p.title} ${p.threeD?.type || ''}`.toLowerCase().includes(want);
-    const themed = [...new Set(packIds)].map(id => CATALOG_PRODUCTS.find(p => p.id === id)).find(matches);
-    const any = themed || CATALOG_PRODUCTS.find(p => p.threeD && matches(p) && fitsDesign(p, packIds));
+    // Whole-word match ("lamp" must not match "Clamp"); items whose type is the word come first
+    const wordRe = new RegExp(`\\b${want.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')}s?\\b`, 'i');
+    const matches = p => p && !inRoom.has(p.id) && (p.threeD?.type === want || wordRe.test(p.title));
+    const byType = list => [...list].sort((a, b) => (b.threeD?.type === want) - (a.threeD?.type === want));
+    const themed = byType([...new Set(packIds)].map(id => CATALOG_PRODUCTS.find(p => p.id === id)).filter(matches))[0];
+    const any = themed || byType(CATALOG_PRODUCTS.filter(p => p.threeD && matches(p) && fitsDesign(p, packIds)))[0];
     if (any) {
       return {
         kind: 'followup',
