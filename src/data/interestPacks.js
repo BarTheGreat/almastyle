@@ -10,7 +10,7 @@ export const INTEREST_PACKS = [
     themeId: 'star-wars',
     layout: 'window-desks',
     steps: [
-      { kind: 'theme', label: 'Restyled the room in deep-space navy, grey & Sith red' },
+      { kind: 'theme', label: 'Switched your colors to deep-space navy, grey & Sith red' },
       { kind: 'layout', label: 'Moved your desk under the window — your cockpit view' },
       { kind: 'add', productId: 'sw-comforter', label: 'Dressed the bed with the Star Wars comforter set' },
       { kind: 'add', productId: 'sw-poster', label: 'Hung the framed Star Wars poster' },

@@ -189,7 +189,7 @@ export default function AiStylistChatbot() {
       {
         id: Date.now() + 2,
         sender: 'ai',
-        text: `✨ **Your ${pack.name} room is ready** — ${added.length} items, **$${total.toFixed(2)}** total. ${pack.outro}${skippedNote}`,
+        text: `✨ **Your ${pack.name ? `${pack.name === 'Star Wars' ? pack.name : pack.name.toLowerCase()} ` : ''}room is ready** — ${added.length} items, **$${total.toFixed(2)}** total. ${pack.outro}${skippedNote}`,
         suggestions: added,
         time: nowTime()
       }

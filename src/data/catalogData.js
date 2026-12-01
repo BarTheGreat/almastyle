@@ -63,7 +63,7 @@ export const CATALOG_PRODUCTS = [
   },
   {
     id: 'app-microwave-700w',
-    title: 'Toshiba EM925A5A-BS 0.9 Cu. ft 900W / 700W Eco Dorm Microwave',
+    title: 'Toshiba 0.7 Cu. Ft. 700W Compact Microwave',
     brand: 'Toshiba',
     category: 'Appliances',
     price: 84.99,
@@ -166,8 +166,8 @@ export const CATALOG_PRODUCTS = [
     dimensions: { wInches: 60.0, dInches: 84.0, hInches: 0.3 },
     amazonUrl: 'https://www.amazon.com/s?k=Loloi+II+Loren+Collection+Rug+5x7',
     imageUrl: 'https://images.unsplash.com/photo-1600121848594-d8644e57abab?auto=format&fit=crop&w=400&q=80',
-    badge: 'Fits Miller 12x16 Center',
-    description: 'Perfect 5x7 footprint between the two beds in Miller Hall. Machine washable for college life.',
+    badge: 'Machine Washable',
+    description: 'A 5x7 rug that fills the open middle of a single. Machine washable for college life.',
     threeD: { type: 'rug', color: '#A5B69F', width: 5.0, depth: 7.0, height: 0.02 }
   },
   {

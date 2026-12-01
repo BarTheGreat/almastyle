@@ -253,8 +253,8 @@ export function DormProvider({ children }) {
     },
     {
       id: 'item-sunset-lamp',
-      catalogId: 'lamp-sunset',
-      name: 'Sunset Ambient Lamp',
+      catalogId: 'desk-lamp-led',
+      name: 'LED Desk Lamp',
       type: 'lamp',
       category: 'Lighting',
       x: -4.0,
@@ -306,7 +306,7 @@ export function DormProvider({ children }) {
     {
       id: 1,
       sender: 'ai',
-      text: 'Hey Alex! 👋 I’m your AI Dorm Stylist. Your 10ft × 12ft Miller Hall single is loaded with university furniture and a starter layout. Ask me to arrange, add, or check anything.',
+      text: 'Hey! 👋 I’m your AlmaStyle stylist. Your 10ft × 12ft Miller Hall single is loaded with the furniture your school provides. Tell me what you love (“I like Star Wars”, “make it cozy”) and I’ll design the room for you.',
       time: 'Just now',
       actionExecuted: null
     }
@@ -515,7 +515,7 @@ export function DormProvider({ children }) {
       let newItem = {
         id: newId,
         catalogId: product.id,
-        name: product.title.split(' ').slice(0, 4).join(' '),
+        name: product.title,
         type: pType,
         category: product.category,
         x: slot.x,

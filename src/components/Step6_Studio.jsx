@@ -45,7 +45,7 @@ export default function Step6_Studio() {
     setSelectedItemId(item.id);
   };
 
-  const toBuyCount = roomItems.filter(i => i.movable && i.deletable && !i.isPreOwned).length;
+  const toBuyCount = roomItems.filter(i => i.deletable && !i.isPreOwned).length;
 
   return (
     <div className="relative w-full h-[calc(100vh-3.5rem)] flex flex-col bg-[#FBF6EE] text-neutral-100 overflow-hidden select-none">

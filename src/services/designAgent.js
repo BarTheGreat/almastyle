@@ -130,7 +130,7 @@ const wordHit = (text, kw) => new RegExp(`(^|[^a-z])${kw.replace(/[-/\\^$*+?.()|
 
 function describeStep(product) {
   const t = product.threeD || {};
-  const short = product.title.split(/[,(–-]/)[0].trim();
+  const short = product.title.split(/,|\s\(|\s[–-]\s/)[0].trim();
   if (t.type === 'bedding' || t.type === 'throw' || t.type === 'topper') return `Dressed the bed with the ${short}`;
   if (t.mount === 'wall') return `Hung the ${short} on the wall`;
   if (t.surface) return `Put the ${short} on your desk`;
@@ -149,7 +149,7 @@ export function planDesign(rawText, dormState) {
   const pack = INTEREST_PACKS.find(p => p.keywords.some(k => text.includes(k)));
   if (pack) return pack;
 
-  const interest = text.match(INTEREST_PHRASE)?.[5]?.replace(/[.!?]+$/, '').trim();
+  const interest = text.match(INTEREST_PHRASE)?.[6]?.replace(/[.!?]+$/, '').trim();
   const hasIntent = DESIGN_INTENT.test(text) || !!interest;
   const vibe = VIBES.find(v => v.keywords.some(k => wordHit(text, k)));
 
@@ -162,7 +162,7 @@ export function planDesign(rawText, dormState) {
   if (base.themeId && base.themeId !== dormState?.selectedThemeId) {
     steps.push({ kind: 'theme', themeId: base.themeId, label: `Restyled the colors for a ${base.name.toLowerCase()} look` });
   }
-  if (base.layout) {
+  if (base.layout && base.layout !== (dormState?.activeLayout || 'default')) {
     steps.push({ kind: 'layout', layout: base.layout, label: base.layoutLabel || 'Rearranged the furniture to open up the room' });
   }
   base.products
@@ -173,9 +173,9 @@ export function planDesign(rawText, dormState) {
   const unknownInterest = interest && !vibe;
   return {
     id: base.id,
-    name: unknownInterest ? 'room' : base.name,
+    name: unknownInterest ? '' : base.name,
     intro: unknownInterest
-      ? `I don't have a ${interest} collection yet, so I'm building you a great base room — search "${interest}" in the buy list to add your own pieces. Watch the studio:`
+      ? `I don't have ${/^[aeiou]/i.test(interest) ? 'an' : 'a'} ${interest} collection yet, so I'm building you a great base room — search "${interest}" in the buy list to add your own pieces. Watch the studio:`
       : base.intro,
     themeId: base.themeId,
     layout: base.layout,

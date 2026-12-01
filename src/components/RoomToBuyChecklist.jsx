@@ -79,7 +79,7 @@ export default function RoomToBuyChecklist({ onFocusItem }) {
   };
 
   // Filter room items that are user-added / purchased / decor
-  const dynamicItems = roomItems.filter(i => i.movable && i.deletable);
+  const dynamicItems = roomItems.filter(i => i.deletable);
 
 
   // Extract catalog & Amazon image details
@@ -431,7 +431,11 @@ export default function RoomToBuyChecklist({ onFocusItem }) {
                 </h3>
                 <span className="text-[11px] font-mono text-neutral-500">${toBuyTotal.toFixed(2)}</span>
               </div>
-              {toBuyItems.length === 0 ? (
+              {toBuyItems.length === 0 && purchasedItemIds.size === 0 ? (
+                <div className="text-[11px] text-[#4A4C63] px-1 py-2 leading-relaxed">
+                  Your room's a blank canvas. Tell the Stylist what you love, or search above to add pieces.
+                </div>
+              ) : toBuyItems.length === 0 ? (
                 <div className="text-[11px] text-emerald-400 font-semibold px-1 py-2 flex items-center gap-1.5">
                   <CheckCircle2 className="w-3.5 h-3.5" /> Nothing left to buy — you're move-in ready!
                 </div>

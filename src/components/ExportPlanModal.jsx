@@ -1,6 +1,7 @@
 // ExportPlanModal.jsx - Comprehensive Move-In Day Pack, Blueprint & Shareable Link
 import React, { useState } from 'react';
 import { useDorm } from '../context/DormContext';
+import { CATALOG_PRODUCTS } from '../data/catalogData';
 import { 
   X, 
   Printer, 
@@ -32,13 +33,21 @@ export default function ExportPlanModal() {
     totalSpent,
     remainingBudget,
     selectedThemeId,
-    roomItems
+    roomItems,
+    purchasedItemIds
   } = useDorm();
 
   const [activeTab, setActiveTab] = useState('blueprint'); // 'blueprint' | 'packing' | 'amazon' | 'share'
   const [copiedLink, setCopiedLink] = useState(false);
 
   if (!exportModalOpen) return null;
+
+  // Everything here comes from the studio's room, the same source as the buy list
+  const productOf = item => CATALOG_PRODUCTS.find(p => p.id === item.catalogId);
+  const toBuyItems = roomItems.filter(i => i.deletable && !i.isPreOwned);
+  const ownedItems = roomItems.filter(i => i.deletable && i.isPreOwned);
+  const boughtCount = toBuyItems.filter(i => purchasedItemIds.has(i.id)).length;
+  const allBought = toBuyItems.length > 0 && boughtCount === toBuyItems.length;
 
   const handleCopyShareLink = () => {
     navigator.clipboard?.writeText(`${window.location.origin}?room=miller204&view=3d`);
@@ -62,8 +71,8 @@ export default function ExportPlanModal() {
             <div>
               <div className="flex items-center gap-2">
                 <h3 className="font-extrabold text-slate-100 text-base">Move-In Day Pack & Room Blueprint</h3>
-                <span className="bg-emerald-500/20 text-emerald-300 text-[10px] font-bold px-2 py-0.5 rounded-full border border-emerald-500/30">
-                  Ready for Fall Move-In
+                <span className={`text-[10px] font-bold px-2 py-0.5 rounded-full border ${allBought ? 'bg-emerald-500/20 text-emerald-300 border-emerald-500/30' : 'bg-[#FDF1D6] text-[#9A6A0C] border-[#F1B84B]/50'}`}>
+                  {allBought ? 'Ready for move-in' : `${boughtCount} of ${toBuyItems.length} bought`}
                 </span>
               </div>
               <p className="text-xs text-slate-400">
@@ -93,8 +102,8 @@ export default function ExportPlanModal() {
         <div className="px-5 pt-3 bg-slate-950/40 border-b border-[#EADFCF] flex gap-2">
           {[
             { id: 'blueprint', label: '📐 2D Layout Blueprint' },
-            { id: 'packing', label: '📦 Who-Brings-What Checklist' },
-            { id: 'amazon', label: '🛒 Amazon Cart Bundle' },
+            { id: 'packing', label: '📦 Move-In Checklist' },
+            { id: 'amazon', label: '🛒 Amazon Shopping' },
             { id: 'share', label: '🔗 Share 3D View' }
           ].map(tab => (
             <button
@@ -159,90 +168,96 @@ export default function ExportPlanModal() {
                 </div>
 
                 <p className="text-xs text-slate-400">
-                  ✓ Verified for Bentley Miller Hall move-in inspection. Bed height clearance allows under-bed dresser stacking.
+                  Default layout for a Miller Hall single. Your 3D studio shows your exact arrangement.
                 </p>
               </div>
             </div>
           )}
 
-          {/* TAB 2: PACKING CHECKLIST */}
+          {/* TAB 2: MOVE-IN CHECKLIST */}
           {activeTab === 'packing' && (
             <div className="space-y-4">
               <div className="flex items-center justify-between">
-                <h4 className="text-sm font-bold text-slate-100">Who Brings What (Zero Duplicates)</h4>
-                <span className="text-xs text-emerald-400 font-bold">
-                  Saved ${preOwnedItems.length * 65}+ by bringing from home!
+                <h4 className="text-sm font-bold text-slate-100">Move-In Checklist</h4>
+                <span className="text-xs text-slate-400 font-semibold">
+                  {ownedItems.length} from home · {toBuyItems.length} to buy
                 </span>
               </div>
 
               <div className="space-y-2">
-                {preOwnedItems.map((item) => {
-                  const owner = roommates.find(r => r.id === item.ownerId) || roommates[0];
+                {ownedItems.map(item => (
+                  <div key={item.id} className="flex items-center justify-between p-3 rounded-xl bg-slate-950 border border-[#EADFCF] text-xs">
+                    <div className="flex items-center gap-2.5 min-w-0">
+                      <span className="w-2 h-2 rounded-full bg-emerald-400 shrink-0" />
+                      <span className="font-bold text-slate-100 truncate">{item.name}</span>
+                    </div>
+                    <span className="shrink-0 bg-emerald-500/10 text-emerald-300 font-bold px-2 py-0.5 rounded-lg border border-emerald-500/20">
+                      Bringing from home
+                    </span>
+                  </div>
+                ))}
+
+                {toBuyItems.map(item => {
+                  const bought = purchasedItemIds.has(item.id);
                   return (
-                    <div key={item.id} className="flex items-center justify-between p-3 rounded-xl bg-slate-950 border border-[#EADFCF] text-xs">
-                      <div className="flex items-center gap-2.5">
-                        <span className="w-2 h-2 rounded-full bg-emerald-400" />
-                        <span className="font-bold text-slate-100">{item.name}</span>
+                    <div key={item.id} className="flex items-center justify-between p-3 rounded-xl bg-slate-950/60 border border-[#EADFCF] text-xs">
+                      <div className="flex items-center gap-2.5 min-w-0">
+                        <span className={`w-2 h-2 rounded-full shrink-0 ${bought ? 'bg-emerald-400' : 'bg-indigo-400'}`} />
+                        <span className="text-slate-300 truncate max-w-[360px]">{productOf(item)?.title || item.name}</span>
                       </div>
-                      <span className="bg-emerald-500/10 text-emerald-300 font-bold px-2 py-0.5 rounded-lg border border-emerald-500/20">
-                        Brought by {owner.name} ($0)
+                      <span className={`shrink-0 font-bold px-2 py-0.5 rounded-lg border ${bought ? 'bg-emerald-500/10 text-emerald-300 border-emerald-500/20' : 'bg-indigo-500/10 text-indigo-300 border-indigo-500/20'}`}>
+                        {bought ? 'Bought' : `To buy · $${(productOf(item)?.price || 0).toFixed(2)}`}
                       </span>
                     </div>
                   );
                 })}
 
-                {shoppingList.map((item) => {
-                  const claimLabel = roommates.length <= 1 ? 'You' : item.claimedBy === 'split' ? 'Split 50/50' : `Paid by ${roommates.find(r => r.id === item.claimedBy)?.name || 'Roommate'}`;
-                  return (
-                    <div key={item.id} className="flex items-center justify-between p-3 rounded-xl bg-slate-950/60 border border-[#EADFCF] text-xs">
-                      <div className="flex items-center gap-2.5">
-                        <span className="w-2 h-2 rounded-full bg-indigo-400" />
-                        <span className="text-slate-300 truncate max-w-[280px]">{item.title}</span>
-                      </div>
-                      <span className="bg-indigo-500/10 text-indigo-300 font-bold px-2 py-0.5 rounded-lg border border-indigo-500/20">
-                        {claimLabel} (${item.price})
-                      </span>
-                    </div>
-                  );
-                })}
+                {ownedItems.length + toBuyItems.length === 0 && (
+                  <p className="text-xs text-slate-400">Your room is empty — add items in the studio or ask the Stylist.</p>
+                )}
               </div>
             </div>
           )}
 
-          {/* TAB 3: AMAZON CART BUNDLE */}
+          {/* TAB 3: AMAZON SHOPPING */}
           {activeTab === 'amazon' && (
             <div className="space-y-4">
               <div className="bg-slate-950 p-4 rounded-2xl border border-[#EADFCF] flex items-center justify-between">
                 <div>
-                  <span className="text-xs text-slate-400">Total Amazon Shopping Bundle</span>
+                  <span className="text-xs text-slate-400">Total for your room ({toBuyItems.length} items)</span>
                   <div className="text-2xl font-black text-slate-100">${totalSpent.toFixed(2)}</div>
                 </div>
-                <button
-                  onClick={() => window.open(shoppingList[0]?.amazonUrl || 'https://www.amazon.com', '_blank')}
-                  className="px-4 py-2 bg-amber-500 hover:bg-amber-400 text-slate-950 text-xs font-bold rounded-xl flex items-center gap-1.5 shadow"
-                >
-                  <ExternalLink className="w-4 h-4" />
-                  <span>Open Full Bundle on Amazon</span>
-                </button>
+                <span className="text-xs text-slate-400">Budget ${totalBudget}</span>
               </div>
 
               <div className="space-y-2">
-                {shoppingList.map(item => (
-                  <div key={item.id} className="p-3 bg-slate-950 rounded-xl border border-[#EADFCF] flex items-center justify-between text-xs">
-                    <span className="text-slate-200 font-semibold truncate max-w-[340px]">{item.title}</span>
-                    <div className="flex items-center gap-3 shrink-0">
-                      <span className="font-bold text-slate-100">${item.price}</span>
-                      <a
-                        href={item.amazonUrl}
-                        target="_blank"
-                        rel="noreferrer"
-                        className="text-amber-400 hover:underline flex items-center gap-1 font-bold text-[11px]"
-                      >
-                        Buy <ExternalLink className="w-3 h-3" />
-                      </a>
+                {toBuyItems.map(item => {
+                  const product = productOf(item);
+                  return (
+                    <div key={item.id} className="p-3 bg-slate-950 rounded-xl border border-[#EADFCF] flex items-center justify-between gap-3 text-xs">
+                      <div className="flex items-center gap-2.5 min-w-0">
+                        {product?.imageUrl && <img src={product.imageUrl} alt="" className="w-9 h-9 rounded-lg object-contain bg-white border border-[#EADFCF] shrink-0" />}
+                        <span className="text-slate-200 font-semibold truncate">{product?.title || item.name}</span>
+                      </div>
+                      <div className="flex items-center gap-3 shrink-0">
+                        <span className="font-bold text-slate-100">${(product?.price || 0).toFixed(2)}</span>
+                        {product?.amazonUrl && (
+                          <a
+                            href={product.amazonUrl}
+                            target="_blank"
+                            rel="noreferrer"
+                            className="text-amber-400 hover:underline flex items-center gap-1 font-bold text-[11px]"
+                          >
+                            Buy <ExternalLink className="w-3 h-3" />
+                          </a>
+                        )}
+                      </div>
                     </div>
-                  </div>
-                ))}
+                  );
+                })}
+                {toBuyItems.length === 0 && (
+                  <p className="text-xs text-slate-400">Nothing to buy yet — add items in the studio or ask the Stylist.</p>
+                )}
               </div>
             </div>
           )}
@@ -264,7 +279,7 @@ export default function ExportPlanModal() {
                 <input
                   type="text"
                   readOnly
-                  value={`${window.location.origin}?room=miller204&collab=alex-jordan`}
+                  value={`${window.location.origin}?room=miller204&view=3d`}
                   className="bg-transparent text-xs text-slate-300 flex-1 px-2 focus:outline-none font-mono"
                 />
                 <button

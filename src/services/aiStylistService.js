@@ -153,7 +153,7 @@ export function processUserChatCommand(userMessage, dormState) {
   }
 
   // 2. LAYOUT & POSITIONING COMMANDS
-  if (query.includes('loft') || query.includes('lift bed') || query.includes('space') || query.includes('maximize')) {
+  if (query.includes('loft') || query.includes('lift bed') || /\b(floor space|more space|save space|maximize)\b/.test(query)) {
     dormState.applyLayoutPreset('lofted');
     return {
       reply: "🛏️⬆️ **Lofted Bed Layout Applied**!\n\n• **Space Gained**: Your bed is raised and the desk + chair slide underneath, freeing the whole east wall of your 10×12 single for a reading chair, mirror or extra storage.",
@@ -162,7 +162,7 @@ export function processUserChatCommand(userMessage, dormState) {
     };
   }
 
-  if (query.includes('window desk') || (query.includes('desk') && query.includes('window')) || query.includes('view')) {
+  if (query.includes('window desk') || (query.includes('desk') && query.includes('window')) || /\bwindow view\b/.test(query)) {
     dormState.applyLayoutPreset('window-desks');
     return {
       reply: "🪟 **Desk Moved Under the Window**!\n\n• **Design Rationale**: Maximizes natural daytime reading light overlooking the Bentley campus green, keeping study energy high and reducing eye strain.",
@@ -295,7 +295,7 @@ export function processUserChatCommand(userMessage, dormState) {
 
   // DEFAULT
   return {
-    reply: `I'm on it! For your 10×12 Miller Hall single, here are some commands you can try:\n• *"Loft the bed to save floor space"*\n• *"Move my desk by the window"*\n• *"What should I add?"*\n• *"Add a poster"* or *"Add a rug"*\n• *"Switch theme to Modern Tech"* or *"Warm Boho"*\n• *"What is our budget status?"*\n• *"What are Bentley microwave rules?"*`,
+    reply: `I'm on it! For your 10×12 Miller Hall single, here are some commands you can try:\n• *"Loft the bed to save floor space"*\n• *"Move my desk by the window"*\n• *"What should I add?"*\n• *"Add a poster"* or *"Add a rug"*\n• *"Switch theme to Modern Tech"* or *"Warm Boho"*\n• *"What's my budget status?"*\n• *"What are Bentley microwave rules?"*`,
     action: null,
     canUndo: false
   };

@@ -4,6 +4,8 @@ import * as THREE from 'three';
 import { OrbitControls } from 'three/examples/jsm/controls/OrbitControls.js';
 import { RoundedBoxGeometry } from 'three/examples/jsm/geometries/RoundedBoxGeometry.js';
 import { useDorm } from '../context/DormContext';
+import { DESIGN_THEMES } from '../data/themesData';
+import { CATALOG_PRODUCTS } from '../data/catalogData';
 import { getPlacementIssues, getFootprint, ROOM_BOUNDS, DOOR, CLOSET, nearestSnapTarget } from '../utils/roomPhysics';
 import { 
   Layers, 
@@ -23,6 +25,53 @@ import {
   Sparkles,
   ExternalLink
 } from 'lucide-react';
+
+// Real product photos (Amazon CDN sends Access-Control-Allow-Origin: *) for wall art, cached by URL.
+// The drawn artwork shows until the photo arrives, and stays if the photo fails to load.
+const photoCache = new Map();
+function applyProductPhoto(url, material, planeW, planeH) {
+  let entry = photoCache.get(url);
+  if (!entry) {
+    entry = { tex: null, failed: false, waiters: new Set() };
+    photoCache.set(url, entry);
+    const loader = new THREE.TextureLoader();
+    loader.setCrossOrigin('anonymous');
+    loader.load(
+      url,
+      tex => {
+        tex.colorSpace = THREE.SRGBColorSpace;
+        entry.tex = tex;
+        entry.waiters.forEach(fn => fn(tex));
+        entry.waiters.clear();
+      },
+      undefined,
+      () => {
+        entry.failed = true;
+        entry.waiters.clear();
+      }
+    );
+  }
+  const apply = tex => {
+    // Cover-fit the photo onto the poster face
+    const fitted = tex.clone();
+    fitted.colorSpace = THREE.SRGBColorSpace;
+    const imgAspect = (tex.image?.width || 1) / (tex.image?.height || 1);
+    const planeAspect = planeW / planeH;
+    if (imgAspect > planeAspect) {
+      fitted.repeat.set(planeAspect / imgAspect, 1);
+      fitted.offset.set((1 - planeAspect / imgAspect) / 2, 0);
+    } else {
+      fitted.repeat.set(1, imgAspect / planeAspect);
+      fitted.offset.set(0, (1 - imgAspect / planeAspect) / 2);
+    }
+    fitted.needsUpdate = true;
+    material.map = fitted;
+    material.color.set(0xffffff);
+    material.needsUpdate = true;
+  };
+  if (entry.tex) apply(entry.tex);
+  else if (!entry.failed) entry.waiters.add(apply);
+}
 
 // Printed artwork for wall items, drawn once per type and cached
 const artTextureCache = {};
@@ -99,6 +148,8 @@ export default function RoomCanvas3D() {
   const [ghostTick, setGhostTick] = useState(0);
   const dragWallOffsetRef = useRef({ along: 0, y: 0 });
   const glassMatRef = useRef(null);
+  const wallMatsRef = useRef(null);
+  const fitFloorPlanRef = useRef(null);
   const windowTexRef = useRef({ day: null, night: null });
   // First-person walk state
   const walkRef = useRef({ yaw: 0, pitch: -0.08, pos: new THREE.Vector3(), keys: new Set(), tapped: new Set(), looking: false, lastX: 0, lastY: 0 });
@@ -120,7 +171,8 @@ export default function RoomCanvas3D() {
     setAtmosphereMode,
     showClearanceZones,
     setShowClearanceZones,
-    shoppingList
+    shoppingList,
+    selectedThemeId
   } = useDorm();
 
   // Setup Three.js scene
@@ -167,6 +219,19 @@ export default function RoomCanvas3D() {
 
     // Frame the whole 12x16 room from an elevated 3/4 angle. The room's bounding sphere must fit
     // inside BOTH the vertical and horizontal field of view, so narrow canvases pull the camera back.
+    // Floor plan: top-down camera far enough that the whole room — including the tops of the
+    // 8.5 ft walls, which sit closer to the camera — fits the canvas, with room for the overlay bar
+    fitFloorPlanRef.current = () => {
+      const halfV = THREE.MathUtils.degToRad(camera.fov / 2);
+      const tanV = Math.tan(halfV);
+      const halfL = ROOM_BOUNDS.length / 2 + 0.8;
+      const halfW = ROOM_BOUNDS.width / 2 + 0.8;
+      const dist = Math.max(halfL / tanV, halfW / (tanV * camera.aspect)) * 1.15 + ROOM_BOUNDS.height;
+      camera.position.set(0, dist, 0.001);
+      camera.lookAt(0, 0, 0);
+      controls.target.set(0, 0, 0);
+    };
+
     frameDefaultRef.current = () => {
       const aspect = camera.aspect || 1;
       const roomRadius = Math.hypot(ROOM_BOUNDS.width / 2, ROOM_BOUNDS.length / 2, 4.25) + 0.6;
@@ -274,6 +339,7 @@ export default function RoomCanvas3D() {
     // with a short stub that always stays visible so the plan outline reads clearly.
     const wallMat = new THREE.MeshStandardMaterial({ color: 0xf6f1ea, roughness: 0.92 });
     const wallCapMat = new THREE.MeshStandardMaterial({ color: 0xeadfcf, roughness: 0.95 });
+    wallMatsRef.current = { wallMat, wallCapMat };
     const wallGroups = [];
     const makeWall = (normal, point, name) => {
       const group = new THREE.Group();
@@ -745,6 +811,9 @@ export default function RoomCanvas3D() {
       if (!userMovedCameraRef.current && viewModeRef.current === '3d-dollhouse') {
         frameDefaultRef.current?.();
         controls.update();
+      } else if (viewModeRef.current === '2d-floorplan') {
+        fitFloorPlanRef.current?.();
+        controls.update();
       }
     };
     window.addEventListener('resize', handleResize);
@@ -827,6 +896,16 @@ export default function RoomCanvas3D() {
     }
   }, [atmosphereMode]);
 
+  // Walls take the selected style's wall tint (Basic Room keeps the default warm white)
+  useEffect(() => {
+    const mats = wallMatsRef.current;
+    if (!mats) return;
+    const theme = DESIGN_THEMES.find(t => t.id === selectedThemeId);
+    const wall = theme && !theme.isBasic && theme.palette?.wallColor ? new THREE.Color(theme.palette.wallColor) : new THREE.Color(0xf6f1ea);
+    mats.wallMat.color.copy(wall);
+    mats.wallCapMat.color.copy(wall).lerp(new THREE.Color(0x1f2244), 0.08);
+  }, [selectedThemeId]);
+
   // Toggle Clearance Zones visibility
   useEffect(() => {
     if (clearanceGroupRef.current) {
@@ -847,12 +926,7 @@ export default function RoomCanvas3D() {
     controls.enabled = true;
     if (viewMode === '2d-floorplan') {
       // 2D Architectural Plan
-      const halfV = THREE.MathUtils.degToRad(camera.fov / 2);
-      const fitH = (ROOM_BOUNDS.length / 2 + 1.5) / Math.tan(halfV); // room length + margin
-      const fitW = (ROOM_BOUNDS.width / 2 + 1.5) / (Math.tan(halfV) * camera.aspect); // room width + margin
-      camera.position.set(0, Math.max(fitH, fitW), 0.001);
-      camera.lookAt(0, 0, 0);
-      controls.target.set(0, 0, 0);
+      fitFloorPlanRef.current?.();
       controls.enableRotate = false;
     } else if (viewMode === 'walkthrough') {
       // First-person: start just inside the door at eye height, looking at the window.
@@ -917,7 +991,9 @@ export default function RoomCanvas3D() {
 
     // Bed linens in the room dress the bed (last added wins) instead of being drawn on their own
     const lastOfType = type => [...roomItems].reverse().find(i => i.type === type);
-    const beddingOverride = lastOfType('bedding');
+    // Mattress protectors and toppers sit under the sheets, so they never recolor the duvet
+    const isUnderLayer = i => /protector|topper/.test(i.catalogId || '');
+    const beddingOverride = [...roomItems].reverse().find(i => i.type === 'bedding' && !isUnderLayer(i));
     const throwOverride = lastOfType('throw');
 
     roomItems.forEach((item) => {
@@ -1099,8 +1175,13 @@ export default function RoomCanvas3D() {
           add(itemGroup, new THREE.Mesh(rb(0.12, item.height + 0.1, 0.06, 0.03), mat(0xf1b84b, 0.6)), -item.width / 2, item.height / 2, 0.01, false);
         } else {
           add(itemGroup, new THREE.Mesh(rb(item.width, item.height, item.depth || 0.08, 0.03), mat(isSelected ? SELECT : 0xc39a72, 0.6)), 0, item.height / 2, 0, false);
-          const face = new THREE.Mesh(new THREE.PlaneGeometry(item.width - 0.16, item.height - 0.16), new THREE.MeshStandardMaterial({ map: tex, roughness: 0.85 }));
+          const faceMat = new THREE.MeshStandardMaterial({ map: tex, roughness: 0.85 });
+          const face = new THREE.Mesh(new THREE.PlaneGeometry(item.width - 0.16, item.height - 0.16), faceMat);
           add(itemGroup, face, 0, item.height / 2, (item.depth || 0.08) / 2 + 0.005, false);
+          const photoUrl = CATALOG_PRODUCTS.find(p => p.id === item.catalogId)?.imageUrl;
+          if (photoUrl && photoUrl.includes('m.media-amazon.com')) {
+            applyProductPhoto(photoUrl, faceMat, item.width - 0.16, item.height - 0.16);
+          }
         }
 
       } else if (item.type === 'fairylights') {
@@ -1160,10 +1241,26 @@ export default function RoomCanvas3D() {
         add(itemGroup, new THREE.Mesh(new THREE.CapsuleGeometry(r, Math.max(0.01, bodyH - r * 3), 6, 14), mat(c, 0.55)), 0, baseH + (bodyH - r * 1.2) / 2 + r * 0.2, 0);
         add(itemGroup, new THREE.Mesh(new THREE.SphereGeometry(r * 0.85, 16, 12), mat(c, 0.55)), 0, item.height - r * 0.85, 0);
 
+      } else if (item.catalogId === 'bean-bag') {
+        // Squashed, slumpy blob
+        const blob = add(itemGroup, new THREE.Mesh(new THREE.SphereGeometry(0.5, 32, 20), mat(isSelected ? SELECT : new THREE.Color(item.color || '#4A4C63'), 0.95)), 0, item.height * 0.42, 0);
+        blob.scale.set(item.width, item.height * 0.85, item.depth);
+        const dent = add(itemGroup, new THREE.Mesh(new THREE.SphereGeometry(0.5, 24, 16), mat(isSelected ? SELECT : new THREE.Color(item.color || '#4A4C63').multiplyScalar(0.85), 0.95)), item.width * 0.08, item.height * 0.72, item.depth * 0.12, false);
+        dent.scale.set(item.width * 0.7, item.height * 0.35, item.depth * 0.6);
+
+      } else if (item.catalogId === 'laundry-hamper') {
+        // Open mesh basket
+        const r = Math.min(item.width, item.depth) / 2;
+        const basketMat = mat(isSelected ? SELECT : new THREE.Color(item.color || '#2B2D42'), 0.85, { side: THREE.DoubleSide });
+        add(itemGroup, new THREE.Mesh(new THREE.CylinderGeometry(r, r * 0.9, item.height, 28, 1, true), basketMat), 0, item.height / 2, 0);
+        add(itemGroup, new THREE.Mesh(new THREE.CircleGeometry(r * 0.9, 28), basketMat), 0, 0.02, 0).rotation.x = -Math.PI / 2;
+        add(itemGroup, new THREE.Mesh(new THREE.TorusGeometry(r, 0.04, 8, 32), mat(0xd8d4cc, 0.6)), 0, item.height, 0, false).rotation.x = Math.PI / 2;
+
       } else {
+        // Generic floor/box items: soft, rounded edges so they read as objects rather than crates
         add(
           itemGroup,
-          new THREE.Mesh(rb(item.width, item.height, item.depth, 0.08), mat(isSelected ? SELECT : new THREE.Color(item.color || '#8A8798'), 0.6)),
+          new THREE.Mesh(rb(item.width, item.height, item.depth, Math.min(item.width, item.height, item.depth) * 0.22), mat(isSelected ? SELECT : new THREE.Color(item.color || '#8A8798'), 0.75)),
           0, item.height / 2, 0
         );
       }

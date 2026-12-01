@@ -32,27 +32,27 @@ export const DESIGN_THEMES = [
       secondary: '#DED0B6', // Warm oatmeal
       accent: '#B2C8BA', // Soft eucalyptus
       wood: '#A27B5C', // Natural oak
-      wallColor: '#F5F5F0', // Warm off-white
+      wallColor: '#ECEFE4', // Warm off-white
       rugColor: '#C4B69B', // Bouclé cream
       beddingA: '#879782', // Sage green duvet
       beddingB: '#C8B6A6', // Sandy linen duvet
       lighting: '#FFF3E0' // Warm 2700K incandescent
     },
     moodKeywords: ['Calm', 'Organized', 'Earthy', 'Stress-free', 'Japandi'],
-    description: "Specifically engineered for Bentley University Miller Hall Room 204's 12'×16' double layout. The cool, indirect daylight pouring through Room 204's large North-facing window is naturally softened by warm sage greens, textured oatmeal linens, and bouclé rugs. This palette integrates seamlessly with Bentley's standard honey-oak finish desks and wardrobes while preserving essential 8-inch clearance along the north window radiator convector and leaving generous 58-inch vertical bed lofting clearance for under-bed dressers.",
+    description: "Specifically engineered for Bentley University Miller Hall Room 204's 10'×12' single. The cool, indirect daylight pouring through Room 204's large North-facing window is naturally softened by warm sage greens, textured oatmeal linens, and bouclé rugs. This palette integrates seamlessly with Bentley's standard honey-oak finish desks and wardrobes while preserving essential 8-inch clearance along the north window radiator convector and leaving generous 58-inch vertical bed lofting clearance for under-bed dressers.",
     matchVibe: "A serene, tranquil retreat after intensive classes, scientifically balanced for Miller Hall's cool northern daylight exposure.",
     previewImage: 'https://images.unsplash.com/photo-1598928506311-c55ded91a20c?auto=format&fit=crop&w=800&q=80',
     starterItemIds: ['app-fridge-black', 'bed-topper-lucid', 'rug-boho-sage', 'lamp-sunset', 'light-curtain', 'org-cart-cream'],
     millerOptimization: {
       daylightStrategy: "Calibrates cool North-facing window daylight with 2700K warm amber glow to prevent sterile hospital vibes.",
-      layoutFootprint: "Maintains a generous 5.5ft open central walkway across the 12'×16' (192 sq ft) double room floor plan.",
+      layoutFootprint: "Maintains a generous 5.5ft open central walkway across the 10'×12' (120 sq ft) single floor plan.",
       oakFurnitureMatch: "Soft eucalyptus and sage tones complement Bentley's standard honey-oak desks and 3-drawer dressers.",
       radiatorSafety: "Preserves 8\" airflow buffer along the north-wall baseboard radiator to prevent blocking heating convection.",
       loftingClearance: "Optimized for 58\" full lofting height, stashing the 3-drawer dresser and rolling utility cart under bed frames."
     },
     fitTips: [
       "North Window Light: Indirect northern skylight illuminates sage green without color distortion or afternoon glare.",
-      "12'×16' Symmetry: Positions 5'×7' bouclé rug centered between beds, leaving clear transit pathways to the entrance.",
+      "10'×12' Symmetry: Positions 5'×7' bouclé rug centered between beds, leaving clear transit pathways to the entrance.",
       "Oak Finish Harmony: Earthy greens transform university-issued oak furniture into intentional Japandi minimalism.",
       "Radiator & Loft Clearance: Safe 8\" buffer off the north sill convector heater while beds loft over dressers."
     ]
@@ -67,7 +67,7 @@ export const DESIGN_THEMES = [
       secondary: '#475569', // Steel
       accent: '#6366F1', // Indigo glow
       wood: '#334155', // Charcoal ash
-      wallColor: '#E2E8F0', // Cool mist
+      wallColor: '#D6DAE6', // Cool mist
       rugColor: '#1E293B', // Charcoal geometry
       beddingA: '#1E293B', // Deep navy/slate
       beddingB: '#334155', // Heather gray
@@ -80,14 +80,14 @@ export const DESIGN_THEMES = [
     starterItemIds: ['app-fridge-black', 'lamp-bar-screen', 'rug-tech-dark', 'tech-cable-box', 'bed-sheet-slate', 'decor-led-strip'],
     millerOptimization: {
       daylightStrategy: "Capitalizes on glare-free North-facing diffuse daylight for flawless multi-monitor color accuracy.",
-      layoutFootprint: "Dual workstation zones along East and West walls maximize open 12'×16' floor space.",
+      layoutFootprint: "Dual workstation zones along East and West walls maximize open 10'×12' floor space.",
       oakFurnitureMatch: "Matte black and charcoal wire-management accessories contrast sharply against Bentley's oak surfaces.",
       radiatorSafety: "Directs all multi-outlet surge strips and electronics away from the north window radiator convection heat.",
       loftingClearance: "58\" bed lofting clearance creates a full ergonomic standing/sitting desk battle station underneath."
     },
     fitTips: [
       "Zero-Glare Daylight: North window orientation means zero direct solar glare on MacBook and external displays.",
-      "12'×16' Power Layout: Cable channels route wiring to Miller Hall's perimeter wall outlets without floor trip hazards.",
+      "10'×12' Power Layout: Cable channels route wiring to Miller Hall's perimeter wall outlets without floor trip hazards.",
       "Oak Finish Modernization: Slate gray and cyber indigo accents transform classic oak into a sleek modern studio.",
       "Radiator Safety Zone: Power strips kept 12\" away from window baseboard heaters to meet Bentley safety standards."
     ]
@@ -95,21 +95,21 @@ export const DESIGN_THEMES = [
   {
     id: 'coastal-breeze-neutral',
     name: 'New England Coastal Breeze',
-    tagline: 'Bespoke for Miller 204: Expands the 12\'×16\' double room with nautical whites and Waltham sky views',
+    tagline: 'Bespoke for Miller 204: Expands the 10\'×12\' single with nautical whites and Waltham sky views',
     badge: 'Bentley Heritage Aesthetic',
     palette: {
       primary: '#1E3A8A', // Deep navy
       secondary: '#E0F2FE', // Sky mist
       accent: '#0284C7', // Coastal ocean
       wood: '#D4B996', // Driftwood pine
-      wallColor: '#FFFFFF', // Crisp studio white
+      wallColor: '#EAF3F6', // Crisp studio white
       rugColor: '#D1C7BD', // Woven jute texture
       beddingA: '#1E40AF', // Classic navy stripe
       beddingB: '#93C5FD', // Chambray blue
       lighting: '#FFFBF0' // Bright natural light
     },
     moodKeywords: ['Crisp', 'Breezy', 'Classic', 'Spacious', 'Preppy'],
-    description: "Honors Bentley University's New England campus identity while maximizing perceived volume in Miller Hall Room 204. Crisp maritime blues, bright whites, and woven jute catch the abundant diffuse daylight from Room 204's North-facing window, making the 12'×16' footprint feel 30% larger and airier. High-contrast white accents brighten the natural honey-oak woodwork, while window blinds are kept neatly trimmed above the baseboard radiator for maximum winter heat circulation.",
+    description: "Honors Bentley University's New England campus identity while maximizing perceived volume in Miller Hall Room 204. Crisp maritime blues, bright whites, and woven jute catch the abundant diffuse daylight from Room 204's North-facing window, making the 10'×12' footprint feel 30% larger and airier. High-contrast white accents brighten the natural honey-oak woodwork, while window blinds are kept neatly trimmed above the baseboard radiator for maximum winter heat circulation.",
     matchVibe: "Bright, airy, and collegiate. Maximizes visual openness, Waltham views, and fresh campus energy.",
     previewImage: 'https://images.unsplash.com/photo-1586023492125-27b2c045efd7?auto=format&fit=crop&w=800&q=80',
     starterItemIds: ['app-fridge-white', 'rug-jute-stripe', 'bed-sheets-navy', 'lamp-brass-task', 'mirror-arch-white'],
@@ -122,7 +122,7 @@ export const DESIGN_THEMES = [
     },
     fitTips: [
       "North Window Daylight: Reflected daylight off crisp white bedding illuminates Miller 204 without turning harsh.",
-      "12'×16' Space Illusion: Pale jute rugs and vertical striped accents make the 12-foot width feel open and expansive.",
+      "10'×12' Space Illusion: Pale jute rugs and vertical striped accents make the 12-foot width feel open and expansive.",
       "Oak Contrast: Rich navy and sky-blue duvets make Bentley's honey-oak dressers pop with maritime character.",
       "Radiator Airflow: Keeps radiator convector vents 100% uncovered to maintain 70°F warmth during Boston winters."
     ]
@@ -137,7 +137,7 @@ export const DESIGN_THEMES = [
       secondary: '#F5E6CA', // Cream vanilla
       accent: '#7D8F69', // Olive green
       wood: '#8D5B4C', // Rich cherry oak
-      wallColor: '#FAF7F2', // Warm plaster
+      wallColor: '#F2DCCB', // Warm plaster
       rugColor: '#E6A15C', // Moroccan terracotta
       beddingA: '#C86D51', // Rust terracotta duvet
       beddingB: '#E0A96D', // Mustard amber throw
@@ -150,14 +150,14 @@ export const DESIGN_THEMES = [
     starterItemIds: ['app-fridge-retro', 'rug-boho-moroccan', 'light-fairy-curtain', 'plant-monstera-fake', 'bed-throw-rust'],
     millerOptimization: {
       daylightStrategy: "Infuses warm 2200K amber lighting to counteract cool blue northern window exposure during overcast days.",
-      layoutFootprint: "Zones the 12'×16' layout into sleeping, study, and a central social lounge with floor poufs.",
+      layoutFootprint: "Zones the 10'×12' layout into sleeping, study, and a central social lounge with floor poufs.",
       oakFurnitureMatch: "Warm rust, cream, and terracotta tones harmonize perfectly with the golden undertones of Bentley oak.",
       radiatorSafety: "Elevates faux plants on window sill trays above radiator heat rising from the north baseboard.",
       loftingClearance: "High loft clearance (58\") creates a dedicated relaxation nook with macramé organizers below."
     },
     fitTips: [
       "Warm North Balancing: Golden terracotta bedding restores welcoming warmth lost from north-facing indirect sun.",
-      "12'×16' Floor Insulation: Dual woven rugs cover 70% of floor tiles, blocking winter drafts along the north perimeter.",
+      "10'×12' Floor Insulation: Dual woven rugs cover 70% of floor tiles, blocking winter drafts along the north perimeter.",
       "Oak Wood Synergy: Natural rattan and terracotta duvets elevate standard Miller Hall oak into boho-chic warmth.",
       "Radiator Ledge Utility: Uses north window sill for ambient decor while keeping the radiator convector vents clear."
     ]
@@ -172,14 +172,14 @@ export const DESIGN_THEMES = [
       secondary: '#483434', // Deep espresso
       accent: '#C5A880', // Antique brass
       wood: '#5C3D2E', // Deep walnut
-      wallColor: '#EFECE6', // Antique parchment
+      wallColor: '#DCCFB9', // Antique parchment
       rugColor: '#2B3E35', // Vintage emerald weave
       beddingA: '#243E36', // Deep emerald velvet
       beddingB: '#3F2E23', // Walnut brown
       lighting: '#FFE2B0' // Vintage banker lamp glow
     },
     moodKeywords: ['Studious', 'Vintage', 'Rich', 'Scholastic', 'Sophisticated'],
-    description: "Inspired by Bentley University's business heritage and Baker Library aesthetic, specifically adapted for Miller Hall Room 204. Deep forest green, walnut hues, and vintage banker brass make standard university oak furniture feel regal and high-end. Miller 204's North-facing window provides consistent, shadow-free reading illumination with zero glare across desks. Symmetrical placement along the 12'×16' walls ensures 3-drawer dressers fit flush beneath lofted beds, maintaining compliant clearance around the heating convector.",
+    description: "Inspired by Bentley University's business heritage and Bentley Library aesthetic, specifically adapted for Miller Hall Room 204. Deep forest green, walnut hues, and vintage banker brass make standard university oak furniture feel regal and high-end. Miller 204's North-facing window provides consistent, shadow-free reading illumination with zero glare across desks. Symmetrical placement along the 10'×12' walls ensures 3-drawer dressers fit flush beneath lofted beds, maintaining compliant clearance around the heating convector.",
     matchVibe: "Sophisticated, focused, and scholarly. Ideal for ambitious students who take their study environment seriously.",
     previewImage: 'https://images.unsplash.com/photo-1540518614846-7ede433c4550?auto=format&fit=crop&w=800&q=80',
     starterItemIds: ['app-fridge-black', 'lamp-banker-brass', 'rug-vintage-emerald', 'bed-duvet-emerald', 'org-leather-desk'],
@@ -192,7 +192,7 @@ export const DESIGN_THEMES = [
     },
     fitTips: [
       "Diffuse Reading Light: North window provides the absolute best reading light in Miller Hall—steady all day.",
-      "12'×16' Executive Layout: Parallel desk alignment along east/west walls creates individual private study zones.",
+      "10'×12' Executive Layout: Parallel desk alignment along east/west walls creates individual private study zones.",
       "Oak Craftsmanship Upgrade: Deep hunter green and brushed brass make institutional oak look like fine library wood.",
       "Radiator Air Circulation: 12\" desk buffer allows baseboard radiator to evenly warm the room without drying out skin."
     ]
@@ -211,7 +211,7 @@ DESIGN_THEMES.push({
     secondary: '#9AA0A6',
     accent: '#D94141',
     wood: '#8C8C94',
-    wallColor: '#E9EAF0',
+    wallColor: '#C3C8D8',
     rugColor: '#9AA0A6',
     beddingA: '#2B2D42',
     beddingB: '#2B2D42',

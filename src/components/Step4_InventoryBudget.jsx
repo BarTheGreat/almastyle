@@ -107,9 +107,9 @@ export default function Step4_InventoryBudget() {
               className="w-full accent-indigo-500 h-1.5 bg-slate-800 rounded-lg cursor-pointer"
             />
             <div className="flex justify-between text-[10px] text-slate-500 mt-1">
-              <span>$0 Minimal</span>
-              <span>$1,000 Standard</span>
-              <span>$2,000 Deluxe</span>
+              <span>$0</span>
+              <span>$1,000</span>
+              <span>$2,000</span>
             </div>
           </div>
         </div>
@@ -135,7 +135,7 @@ export default function Step4_InventoryBudget() {
               type="text"
               value={customItemName}
               onChange={(e) => setCustomItemName(e.target.value)}
-              placeholder="Add other item you have..."
+              placeholder="Add an item…"
               className="bg-slate-950 border border-[#EADFCF] rounded-xl px-3 py-1.5 text-xs text-slate-100 placeholder-slate-500 focus:outline-none focus:border-indigo-500"
             />
             <button
@@ -180,30 +180,6 @@ export default function Step4_InventoryBudget() {
                     </div>
                   </div>
                 </div>
-
-                {/* If already owned, choose who is bringing it */}
-                {isChecked && (
-                  <div className="mt-3 pt-2.5 border-t border-[#EADFCF] flex items-center justify-between text-xs">
-                    <span className="text-[11px] text-slate-400 flex items-center gap-1">
-                      <UserCheck className="w-3.5 h-3.5 text-indigo-400" /> Brought by:
-                    </span>
-                    {roommates.length > 1 ? (
-                    <select
-                      value={owned.ownerId}
-                      onChange={(e) => handleUpdateOwner(opt.id, e.target.value)}
-                      className="bg-slate-900 border border-[#EADFCF] text-xs rounded-lg px-2 py-0.5 text-indigo-300 font-semibold focus:outline-none"
-                    >
-                      {roommates.map((r) => (
-                        <option key={r.id} value={r.id}>
-                          {r.name}
-                        </option>
-                      ))}
-                    </select>
-                    ) : (
-                      <span className="text-xs font-semibold text-slate-300">You</span>
-                    )}
-                  </div>
-                )}
               </div>
             );
           })}

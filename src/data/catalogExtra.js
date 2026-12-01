@@ -276,7 +276,7 @@ export const EXTRA_PRODUCTS = [
     asin: "B00YVPDIYU",
     imageUrl: 'https://m.media-amazon.com/images/I/81VWCqyekhL._AC_SL500_.jpg',
     amazonUrl: 'https://www.amazon.com/dp/B00YVPDIYU',
-    threeD: {type: "bedding", color:  "#FFFFFF", width:  3.2, depth:  6.6, height:  0.1}
+    threeD: {type: "topper", color:  "#FFFFFF", width:  3.2, depth:  6.6, height:  0.1}
   },
   {
     id: "weighted-blanket",

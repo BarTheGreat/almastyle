@@ -254,25 +254,25 @@ export default function Step1_RoomSelection() {
 
         <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-4 gap-4">
           <div className="bg-slate-950 p-4 rounded-2xl border border-[#EADFCF] space-y-1">
-            <span className="text-blue-400 font-extrabold text-xs">2× Beds</span>
+            <span className="text-blue-400 font-extrabold text-xs">1× Bed</span>
             <h4 className="text-sm font-bold text-slate-100">Twin XL Bed Frames</h4>
             <p className="text-xs text-slate-400">38" × 80" mattress with up to 34" adjustable under-bed storage height.</p>
           </div>
 
           <div className="bg-slate-950 p-4 rounded-2xl border border-[#EADFCF] space-y-1">
-            <span className="text-blue-400 font-extrabold text-xs">2× Desks & Chairs</span>
+            <span className="text-blue-400 font-extrabold text-xs">1× Desk & Chair</span>
             <h4 className="text-sm font-bold text-slate-100">Solid Oak Study Desks</h4>
-            <p className="text-xs text-slate-400">42" × 24" × 30" with wire routing and ergonomic desk chairs.</p>
+            <p className="text-xs text-slate-400">42" × 24" × 30" with an ergonomic desk chair.</p>
           </div>
 
           <div className="bg-slate-950 p-4 rounded-2xl border border-[#EADFCF] space-y-1">
-            <span className="text-blue-400 font-extrabold text-xs">2× Dressers</span>
+            <span className="text-blue-400 font-extrabold text-xs">1× Dresser</span>
             <h4 className="text-sm font-bold text-slate-100">3-Drawer Stackables</h4>
-            <p className="text-xs text-slate-400">30" × 20" × 30". Can be stacked or slid underneath the lofted beds.</p>
+            <p className="text-xs text-slate-400">30" × 20" × 30". Slides under the bed when it is lofted.</p>
           </div>
 
           <div className="bg-slate-950 p-4 rounded-2xl border border-[#EADFCF] space-y-1">
-            <span className="text-blue-400 font-extrabold text-xs">2× Built-In Closets</span>
+            <span className="text-blue-400 font-extrabold text-xs">1× Built-In Closet</span>
             <h4 className="text-sm font-bold text-slate-100">East Wall Wardrobes</h4>
             <p className="text-xs text-slate-400">36" × 24" × 72" with upper storage shelf and hanger rod.</p>
           </div>

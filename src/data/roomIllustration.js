@@ -63,7 +63,7 @@ export function roomIllustration(palette = {}) {
 <rect width="800" height="560" fill="${light}"/>
 <ellipse cx="400" cy="400" rx="330" ry="120" fill="#1F2244" opacity="0.06"/>
 ${leftWall}${backWall}${floor}${planks}${window_}${poster}${rugTop}${rugBorder}
-${bed(0.02, bedA, wood)}${plant}${bed(0.73, bedB, wood)}${desk}${lamp}${deskChair}${dresser}
+${bed(0.02, bedA, wood)}${plant}${box(0.34, 0.8, 0.13, 0.13, 26, bedB)}${box(0.34, 0.92, 0.13, 0.02, 44, bedB)}${desk}${lamp}${deskChair}${dresser}
 </svg>`;
   return `data:image/svg+xml;charset=utf-8,${encodeURIComponent(svg)}`;
 }

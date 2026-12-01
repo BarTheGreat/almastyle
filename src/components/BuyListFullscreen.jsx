@@ -57,7 +57,7 @@ export default function BuyListFullscreen() {
   if (!buyListOpen) return null;
 
   const productOf = item => CATALOG_PRODUCTS.find(p => p.id === item.catalogId);
-  const items = roomItems.filter(i => i.movable && i.deletable);
+  const items = roomItems.filter(i => i.deletable);
   const toBuy = items.filter(i => !i.isPreOwned && !purchasedItemIds.has(i.id));
   const bought = items.filter(i => !i.isPreOwned && purchasedItemIds.has(i.id));
   const owned = items.filter(i => i.isPreOwned);
