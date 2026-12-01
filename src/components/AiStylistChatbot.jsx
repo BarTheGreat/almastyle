@@ -179,6 +179,7 @@ export default function AiStylistChatbot() {
     }
 
     await wait(600);
+    dormRef.current.setSelectedItemId(null); // finish on a clean view of the whole room
     const total = added.reduce((sum, id) => sum + priceOf(id), 0);
     const skippedNote = skipped.length
       ? `\n\nI left out ${skipped.length} item${skipped.length > 1 ? 's' : ''} to stay under your budget — ask me to add ${skipped.length > 1 ? 'them' : 'it'} anyway.`

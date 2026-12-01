@@ -28,6 +28,7 @@ export default function Step6_Studio() {
     roomItems,
     addItemToRoom,
     applyLayoutPreset,
+    activeLayout,
     selectedThemeId,
     totalBudget,
     totalSpent,
@@ -65,21 +66,21 @@ export default function Step6_Studio() {
             <span className="text-neutral-500 font-medium px-2 uppercase text-[10px]">Layout:</span>
             <button
               onClick={() => applyLayoutPreset('default')}
-              className="px-2 py-0.5 rounded text-neutral-300 hover:text-slate-100 hover:bg-neutral-800 transition-colors"
+              className={`${activeLayout === 'default' ? 'px-2 py-0.5 rounded bg-neutral-800 text-slate-100 font-semibold hover:bg-neutral-700 transition-colors border border-neutral-700 flex items-center gap-1' : 'px-2 py-0.5 rounded text-neutral-300 hover:text-slate-100 hover:bg-neutral-800 transition-colors flex items-center gap-1'}`}
             >
               Default
             </button>
             <button
               onClick={() => applyLayoutPreset('lofted')}
-              className="px-2 py-0.5 rounded bg-neutral-800 text-slate-100 font-semibold hover:bg-neutral-700 transition-colors border border-neutral-700 flex items-center gap-1"
+              className={`${activeLayout === 'lofted' ? 'px-2 py-0.5 rounded bg-neutral-800 text-slate-100 font-semibold hover:bg-neutral-700 transition-colors border border-neutral-700 flex items-center gap-1' : 'px-2 py-0.5 rounded text-neutral-300 hover:text-slate-100 hover:bg-neutral-800 transition-colors flex items-center gap-1'}`}
             >
-              <Zap className="w-3 h-3 text-amber-400" /> Loft Beds
+              <Zap className="w-3 h-3 text-amber-400" />  Loft Bed
             </button>
             <button
               onClick={() => applyLayoutPreset('window-desks')}
-              className="px-2 py-0.5 rounded text-neutral-300 hover:text-slate-100 hover:bg-neutral-800 transition-colors"
+              className={`${activeLayout === 'window-desks' ? 'px-2 py-0.5 rounded bg-neutral-800 text-slate-100 font-semibold hover:bg-neutral-700 transition-colors border border-neutral-700 flex items-center gap-1' : 'px-2 py-0.5 rounded text-neutral-300 hover:text-slate-100 hover:bg-neutral-800 transition-colors flex items-center gap-1'}`}
             >
-              Window Desks
+              Window Desk
             </button>
           </div>
         </div>

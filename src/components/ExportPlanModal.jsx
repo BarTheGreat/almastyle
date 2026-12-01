@@ -118,7 +118,7 @@ export default function ExportPlanModal() {
             <div className="space-y-4">
               <div className="bg-slate-950 border border-[#EADFCF] rounded-2xl p-5 text-center space-y-3">
                 <div className="flex items-center justify-between text-xs text-slate-400 pb-2 border-b border-[#EADFCF]">
-                  <span>Room: {roomNumber} (Double)</span>
+                  <span>Room: {roomNumber} (Single)</span>
                   <span>Dimensions: 10' × 12' (120 sq ft)</span>
                   <span>Ceiling: 8'6"</span>
                 </div>
@@ -127,7 +127,7 @@ export default function ExportPlanModal() {
                 <div className="relative w-full max-w-md mx-auto aspect-[10/12] bg-slate-900 border-2 border-dashed border-indigo-500/40 rounded-xl p-3 flex flex-col justify-between text-[11px]">
                   {/* North Wall: Window */}
                   <div className="w-full py-1 bg-sky-500/20 text-sky-300 font-bold border border-sky-500/30 rounded">
-                    NORTH WINDOW (Bentley Campus Lawn View)
+                    NORTH WINDOW
                   </div>
 
                   {/* Mid Room Elements: single room, bed on the west wall, desk + dresser on the east wall */}
@@ -282,7 +282,7 @@ export default function ExportPlanModal() {
         {/* Footer */}
         <div className="p-4 border-t border-[#EADFCF] bg-slate-950/60 flex items-center justify-between">
           <span className="text-xs text-slate-400">
-            Bentley University Housing Office Compliant • Fall 2025/2026
+            Checked against Bentley's published housing rules
           </span>
           <button
             onClick={() => setExportModalOpen(false)}

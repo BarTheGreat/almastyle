@@ -3,7 +3,7 @@ import React, { createContext, useContext, useState, useEffect, useRef } from 'r
 import { UNIVERSITIES, MILLER_SAMPLE_ROOMS } from '../data/dormData';
 import { DESIGN_THEMES } from '../data/themesData';
 import { CATALOG_PRODUCTS, PRE_OWNED_OPTIONS } from '../data/catalogData';
-import { clampToRoom, LAYOUT_PRESETS, SLOT_BY_TYPE, softSnapFloor, softSnapWall, placeOnWall, findWallSlot, wallAlong, isSurface, isTabletop, placeOnSurface, carryRiders, settleItems, surfaceUnder, surfaceTop, findSurfaceSpot, ridersOf, getPlacementIssues, getFootprint, ROOM_BOUNDS } from '../utils/roomPhysics';
+import { clampToRoom, LAYOUT_PRESETS, SLOT_BY_TYPE, softSnapFloor, softSnapWall, placeOnWall, findWallSlot, wallAlong, isSurface, isTabletop, placeOnSurface, carryRiders, settleItems, surfaceUnder, surfaceTop, findSurfaceSpot, ridersOf, rehomeOrphanAppliances, getPlacementIssues, getFootprint, ROOM_BOUNDS } from '../utils/roomPhysics';
 
 const DormContext = createContext(null);
 
@@ -338,7 +338,7 @@ export function DormProvider({ children }) {
         : currentTheme.keepDecor || keepDecor
           ? prev
           : [...prev, ...starterDecorRef.current.filter(d => !prev.some(i => i.id === d.id))];
-      return next.map(item => {
+      return rehomeOrphanAppliances(next).map(item => {
         if (item.id === 'bed-a') {
           return { ...item, color: currentTheme.palette.beddingA };
         }
@@ -407,6 +407,7 @@ export function DormProvider({ children }) {
 
   // Layout the room was last arranged with — its spots are the "prime" positions items softly snap to
   const activeLayoutRef = useRef('default');
+  const [activeLayout, setActiveLayout] = useState('default');
 
   // Move item freely inside the walls, with a soft magnetic pull near prime spots / walls.
   // Overlaps are allowed and flagged in the 3D view, never blocked.
@@ -577,6 +578,7 @@ export function DormProvider({ children }) {
   const applyLayoutPreset = presetName => {
     recordHistory(`Applied ${presetName} layout`);
     activeLayoutRef.current = LAYOUT_PRESETS[presetName] ? presetName : 'default';
+    setActiveLayout(activeLayoutRef.current);
     const preset = LAYOUT_PRESETS[presetName] || LAYOUT_PRESETS.default;
     setRoomItems(prev => {
       let next = prev.map(item => ({ ...item, ...LAYOUT_PRESETS.default[item.id], ...preset[item.id] }));
@@ -589,7 +591,7 @@ export function DormProvider({ children }) {
         const ids = new Set(ridersPrev.map(r => r.id));
         next = next.map(i => (ids.has(i.id) ? moved.find(m => m.id === i.id) || i : i));
       });
-      return settleItems(next);
+      return rehomeOrphanAppliances(settleItems(next));
     });
   };
 
@@ -672,6 +674,7 @@ export function DormProvider({ children }) {
         moveItem,
         moveWallItem,
         activeLayoutRef,
+        activeLayout,
         rotateItem,
         removeItem,
         addItemToRoom,

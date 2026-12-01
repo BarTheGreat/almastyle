@@ -3,6 +3,7 @@ import React, { useState } from 'react';
 import { useDorm } from '../context/DormContext';
 import { CATALOG_PRODUCTS } from '../data/catalogData';
 import { productThumb } from '../data/productThumbs';
+import { getPlacementIssues } from '../utils/roomPhysics';
 
 import { 
   ShoppingBag, 
@@ -93,6 +94,9 @@ export default function RoomToBuyChecklist({ onFocusItem }) {
 
     return { price, amazonUrl, imageUrl, brand };
   };
+
+  // Items currently overlapping furniture, the door swing or the closet (same check as the 3D warnings)
+  const placementIssueCount = roomItems.filter(i => i.type !== 'rug' && getPlacementIssues(i, roomItems).conflicts.length > 0).length;
 
   // "Have" = brought from home or already bought; everything else is still to buy
   const toBuyItems = dynamicItems.filter(i => !i.isPreOwned && !purchasedItemIds.has(i.id));
@@ -453,8 +457,12 @@ export default function RoomToBuyChecklist({ onFocusItem }) {
 
       {/* Footer: Bentley Housing Rules Status */}
       <div className="p-3 bg-[#FBF6EE] border-t border-neutral-800 text-[11px] text-neutral-400 flex items-center justify-between">
-        <span>Bentley Housing Rules Verified</span>
-        <span className="font-semibold text-emerald-400">100% Fit</span>
+        <span>Checked against Bentley housing rules</span>
+        {placementIssueCount === 0 ? (
+          <span className="font-semibold text-emerald-400">Everything fits</span>
+        ) : (
+          <span className="font-semibold text-rose-400">{placementIssueCount} placement {placementIssueCount === 1 ? 'issue' : 'issues'}</span>
+        )}
       </div>
     </div>
   );

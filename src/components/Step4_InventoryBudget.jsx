@@ -216,7 +216,7 @@ export default function Step4_InventoryBudget() {
           onClick={() => setCurrentStep(3)}
           className="px-5 py-2.5 rounded-xl text-xs font-semibold text-slate-400 hover:text-slate-100 transition-colors"
         >
-          Back to Style Match
+          Back to Style
         </button>
 
         <button

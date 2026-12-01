@@ -468,3 +468,23 @@ export function findSurfaceSpot(item, surface, allItems) {
   if (!free) return null;
   return { x: Number(free.x.toFixed(2)), z: Number(free.z.toFixed(2)), y: Number(surfaceTop(surface).toFixed(2)) };
 }
+
+// Small appliances that normally sit on the fridge (microwave, coffee maker) move onto the dresser,
+// then the desk, when nothing is under them — e.g. in a Basic Room with no fridge.
+export function rehomeOrphanAppliances(items) {
+  let next = items;
+  items.forEach(item => {
+    if (!['microwave', 'coffee'].includes(item.type)) return;
+    const current = next.find(i => i.id === item.id);
+    if ((current.y || 0) > 0.05 && surfaceUnder(current, current.x, current.z, next)) return;
+    for (const type of ['dresser', 'desk']) {
+      const surface = next.find(i => i.type === type);
+      const spot = surface && findSurfaceSpot(current, surface, next);
+      if (spot) {
+        next = next.map(i => (i.id === item.id ? { ...i, ...spot } : i));
+        return;
+      }
+    }
+  });
+  return next;
+}
