@@ -3,7 +3,7 @@ import React, { useState, useRef, useEffect } from 'react';
 import { useDorm } from '../context/DormContext';
 import { processUserChatCommand } from '../services/aiStylistService';
 import { CATALOG_PRODUCTS } from '../data/catalogData';
-import { planDesign } from '../services/designAgent';
+import { planDesign, planFollowUp } from '../services/designAgent';
 import { 
   Send, 
   RotateCcw, 
@@ -41,7 +41,7 @@ function ProductSuggestionCard({ product, added, onAdd }) {
       <div className="min-w-0 flex-1">
         <div className="text-[11px] font-semibold text-[#1F2244] leading-snug line-clamp-2">{product.title}</div>
         <div className="mt-1 flex flex-wrap items-center gap-x-2 gap-y-1">
-          <span className="text-[11px] font-mono font-bold text-[#1F2244]">${product.price.toFixed(2)}</span>
+          <span className="text-[11px] font-mono font-bold text-[#1F2244]">${product.price.toFixed(2)}{product.estimate && <span className="font-sans font-semibold text-[#8A8798]"> est.</span>}</span>
           <a
             href={product.amazonUrl}
             target="_blank"
@@ -75,14 +75,16 @@ export default function AiStylistChatbot() {
   const dormRef = useRef(dormState);
   dormRef.current = dormState;
   const [agentRunning, setAgentRunning] = useState(false);
+  // The last design the stylist built, so follow-ups ("add more", "swap the rug") know the theme
+  const lastPlanRef = useRef(null);
 
   const quickPrompts = [
     { label: '✨ I like Star Wars', text: 'I like Star Wars' },
+    { label: '🪄 I like Harry Potter', text: 'I like Harry Potter' },
+    { label: "🎤 I'm a Swiftie", text: "I'm a Swiftie" },
     { label: 'Make it cozy', text: 'Make my room cozy' },
-    { label: 'Study setup', text: 'Design a study setup' },
-    { label: 'Finish my room', text: 'What should I add?' },
-    { label: 'Loft my bed', text: 'Loft my bed' },
-    { label: 'Check budget', text: 'Check budget' }
+    { label: 'Show it at night', text: 'Show it at night' },
+    { label: 'Make it cheaper', text: 'Make it cheaper' }
   ];
 
   const scrollToBottom = () => {
@@ -108,8 +110,9 @@ export default function AiStylistChatbot() {
     if (!textToSend) setInputValue('');
     setIsTyping(true);
 
-    // Design requests ("make it cozy", "I like basketball", "design my room") run as a visible multi-step agent
-    const plan = planDesign(text, dormRef.current);
+    // Follow-ups on the current design ("show it at night", "swap the rug", "make it cheaper") and
+    // design requests ("make it cozy", "I like basketball") both run as a visible multi-step agent
+    const plan = planFollowUp(text, dormRef.current, lastPlanRef.current) || planDesign(text, dormRef.current);
     if (plan) {
       setTimeout(() => runDesignAgent(plan), 500);
       return;
@@ -148,9 +151,10 @@ export default function AiStylistChatbot() {
       steps = steps.filter(st => st !== lastAdd);
     }
 
-    if (!steps.some(st => st.kind === 'add') && !steps.length) {
+    if (!steps.length) {
       setIsTyping(false);
-      setChatMessages(prev => [...prev, { id: Date.now() + 1, sender: 'ai', text: `Your room already has everything for a ${pack.name} look ✨ Want me to try a different vibe? Try "make it cozy" or "I like gaming".`, time: nowTime() }]);
+      const text = pack.emptyText || `Your room already has everything for a ${pack.name} look ✨ Want me to try a different vibe? Try "make it cozy" or "I like Harry Potter".`;
+      setChatMessages(prev => [...prev, { id: Date.now() + 1, sender: 'ai', text, followUps: pack.followUps, time: nowTime() }]);
       return;
     }
 
@@ -175,6 +179,9 @@ export default function AiStylistChatbot() {
           added.push(product.id);
         }
       }
+      if (step.kind === 'remove') st.removeItem(step.itemId);
+      if (step.kind === 'night') st.setAtmosphereMode('cozy-evening');
+      if (step.kind === 'day') st.setAtmosphereMode('daylight');
       setChatMessages(prev => prev.map(m => (m.id === msgId ? { ...m, agentSteps: [...m.agentSteps, step.label] } : m)));
     }
 
@@ -184,15 +191,17 @@ export default function AiStylistChatbot() {
     const skippedNote = skipped.length
       ? `\n\nI left out ${skipped.length} item${skipped.length > 1 ? 's' : ''} to stay under your budget — ask me to add ${skipped.length > 1 ? 'them' : 'it'} anyway.`
       : '';
+    const isFollowUp = pack.kind === 'followup';
+    if (!isFollowUp) lastPlanRef.current = pack;
+    const fanName = ['Star Wars', 'Harry Potter', 'Taylor Swift'].includes(pack.name) ? pack.name : pack.name?.toLowerCase();
+    const text = isFollowUp
+      ? pack.summary
+        ? pack.summary()
+        : `✨ Done — added ${added.length} item${added.length === 1 ? '' : 's'} (**$${total.toFixed(2)}**). It's all in your buy list.${skippedNote}`
+      : `✨ **Your ${pack.name ? `${fanName} ` : ''}room is ready** — ${added.length} items, **$${total.toFixed(2)}** total. ${pack.outro}${skippedNote}`;
     setChatMessages(prev => [
       ...prev,
-      {
-        id: Date.now() + 2,
-        sender: 'ai',
-        text: `✨ **Your ${pack.name ? `${pack.name === 'Star Wars' ? pack.name : pack.name.toLowerCase()} ` : ''}room is ready** — ${added.length} items, **$${total.toFixed(2)}** total. ${pack.outro}${skippedNote}`,
-        suggestions: added,
-        time: nowTime()
-      }
+      { id: Date.now() + 2, sender: 'ai', text, suggestions: added, followUps: pack.followUps, time: nowTime() }
     ]);
     setAgentRunning(false);
   };
@@ -281,6 +290,22 @@ export default function AiStylistChatbot() {
                       <span>Designing… step {msg.agentSteps.length + 1} of {msg.agentTotal}</span>
                     </div>
                   )}
+                </div>
+              )}
+
+              {/* Next steps the presenter can tap after a design */}
+              {msg.followUps?.length > 0 && (
+                <div className="mt-2.5 flex flex-wrap gap-1.5">
+                  {msg.followUps.map(f => (
+                    <button
+                      key={f}
+                      onClick={() => handleSendMessage(f)}
+                      disabled={agentRunning}
+                      className="text-[10px] font-bold px-2 py-1 rounded-full border border-[#E06B4A]/40 text-[#C9573A] bg-white hover:bg-[#FBE3D9] disabled:opacity-50 transition-colors"
+                    >
+                      {f}
+                    </button>
+                  ))}
                 </div>
               )}
 

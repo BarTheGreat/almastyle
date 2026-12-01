@@ -240,7 +240,7 @@ export default function ExportPlanModal() {
                         <span className="text-slate-200 font-semibold truncate">{product?.title || item.name}</span>
                       </div>
                       <div className="flex items-center gap-3 shrink-0">
-                        <span className="font-bold text-slate-100">${(product?.price || 0).toFixed(2)}</span>
+                        <span className="font-bold text-slate-100">${(product?.price || 0).toFixed(2)}{product?.estimate ? ' est.' : ''}</span>
                         {product?.amazonUrl && (
                           <a
                             href={product.amazonUrl}

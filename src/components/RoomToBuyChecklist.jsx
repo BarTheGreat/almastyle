@@ -92,7 +92,7 @@ export default function RoomToBuyChecklist({ onFocusItem }) {
     const imageUrl = catalogMatch?.imageUrl || shoppingMatch?.imageUrl || 'https://images.unsplash.com/photo-1555041469-a586c61ea9bc?auto=format&fit=crop&w=300&q=80';
     const brand = catalogMatch?.brand || 'College Living';
 
-    return { price, amazonUrl, imageUrl, brand };
+    return { price, amazonUrl, imageUrl, brand, estimate: !!catalogMatch?.estimate };
   };
 
   // Items currently overlapping furniture, the door swing or the closet (same check as the 3D warnings)
@@ -145,7 +145,7 @@ export default function RoomToBuyChecklist({ onFocusItem }) {
               {item.name}
             </h4>
             <span className="font-mono text-xs font-bold text-slate-100 shrink-0">
-              {item.isPreOwned ? '$0.00' : `$${details.price}`}
+              {item.isPreOwned ? '$0.00' : `$${details.price}${details.estimate ? ' est.' : ''}`}
             </span>
           </div>
 
@@ -350,7 +350,7 @@ export default function RoomToBuyChecklist({ onFocusItem }) {
                     <div className="min-w-0 flex-1">
                       <div className="text-[11px] font-semibold text-slate-100 leading-snug line-clamp-2">{prod.title}</div>
                       <div className="flex items-center gap-2 mt-0.5">
-                        <span className="text-[11px] font-mono font-bold text-slate-100">${Number(prod.price).toFixed(2)}</span>
+                        <span className="text-[11px] font-mono font-bold text-slate-100">${Number(prod.price).toFixed(2)}{prod.estimate ? ' est.' : ''}</span>
                         {prod.rating && <span className="text-[10px] text-[#9A6A0C]">★ {prod.rating}</span>}
                         {prod.amazonUrl && (
                           <a href={prod.amazonUrl} target="_blank" rel="noopener noreferrer" className="text-[10px] text-[#8A8798] hover:text-[#C9573A]" title="Open on Amazon">

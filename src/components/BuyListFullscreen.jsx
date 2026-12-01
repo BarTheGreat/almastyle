@@ -18,7 +18,7 @@ function ItemRow({ item, product, status, onToggle }) {
         </div>
         <div className="text-sm text-[#8A8798] mt-0.5">{product?.brand || item.category}</div>
         <div className="mt-2 flex flex-wrap items-center gap-3">
-          <span className="text-lg font-mono font-bold text-[#1F2244]">${price.toFixed(2)}</span>
+          <span className="text-lg font-mono font-bold text-[#1F2244]">${price.toFixed(2)}{product?.estimate && !item.isPreOwned && <span className="text-xs font-sans font-semibold text-[#8A8798]"> est.</span>}</span>
           {status === 'owned' ? (
             <span className="text-xs font-semibold bg-[#E3F3EA] text-[#2F7A55] px-2 py-1 rounded-full">Bringing from home</span>
           ) : product?.amazonUrl ? (

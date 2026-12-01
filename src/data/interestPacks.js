@@ -1,5 +1,6 @@
 // interestPacks.js - Fan "design packs" the stylist can build into the room end to end.
 // Each step is executed in order by the chat agent so the user watches the studio change.
+// extras: pieces added on "add more <name>"; followUps: chips offered once the room is built.
 
 export const INTEREST_PACKS = [
   {
@@ -21,7 +22,55 @@ export const INTEREST_PACKS = [
       { kind: 'add', productId: 'sw-grogu', label: 'Grogu is guarding the dresser' },
       { kind: 'add', productId: 'sw-rug', label: 'Laid the Death Star rug beside the bed' }
     ],
-    outro: 'May the Force be with your GPA. Everything is in your buy list with real Amazon links.'
+    extras: ['headphones', 'led-strip'],
+    outro: 'May the Force be with your GPA. Everything is in your buy list with real Amazon links.',
+    followUps: ['Show it at night', 'Swap the rug', 'Make it cheaper', 'Add a bean bag']
+  },
+  {
+    id: 'harry-potter',
+    name: 'Harry Potter',
+    keywords: ['harry potter', 'potter', 'hogwarts', 'gryffindor', 'slytherin', 'ravenclaw', 'hufflepuff', 'hermione', 'dumbledore', 'wizarding', 'wizard'],
+    intro: "Accio dorm room! Watch the studio, I'm casting it now:",
+    themeId: 'hogwarts',
+    layout: 'lofted',
+    steps: [
+      { kind: 'theme', label: 'Switched your colors to castle stone, burgundy & gold' },
+      { kind: 'layout', label: 'Lofted your bed and tucked a study nook underneath' },
+      { kind: 'add', productId: 'hp-comforter', label: 'Dressed the bed in the Hogwarts house comforter' },
+      { kind: 'add', productId: 'hp-throw', label: 'Folded a Gryffindor throw at the foot of the bed' },
+      { kind: 'add', productId: 'hp-poster', label: "Hung the Marauder's Map" },
+      { kind: 'add', productId: 'hp-candles', label: 'Floated LED candles along the wall' },
+      { kind: 'add', productId: 'hp-wand-lamp', label: 'Put the wand lamp on your desk' },
+      { kind: 'add', productId: 'hp-lego', label: 'Set the LEGO Hogwarts castle on the desk' },
+      { kind: 'add', productId: 'hp-hedwig', label: 'Hedwig is perched on the dresser' },
+      { kind: 'add', productId: 'hp-rug', label: 'Laid the Hogwarts crest rug' }
+    ],
+    extras: ['hp-trunk', 'hp-pennants', 'hp-books'],
+    outro: 'Mischief managed. Prices marked "est." are estimates — tap Amazon to see live listings.',
+    followUps: ['Show it at night', 'Add more Harry Potter', 'Swap the rug', 'Make it cheaper']
+  },
+  {
+    id: 'taylor-swift',
+    name: 'Taylor Swift',
+    keywords: ['taylor swift', 'taylor', 'swiftie', 'eras tour', 'folklore', 'midnights', 'reputation'],
+    intro: "Are you ready for it? Watch the studio, I'm designing your era:",
+    themeId: 'eras',
+    layout: 'window-desks',
+    steps: [
+      { kind: 'theme', label: 'Switched your colors to lavender, blush & gold' },
+      { kind: 'layout', label: 'Moved your desk to the window — songwriting with a view' },
+      { kind: 'add', productId: 'ts-comforter', label: 'Dressed the bed in a lavender comforter' },
+      { kind: 'add', productId: 'ts-poster', label: 'Hung an Eras-inspired concert poster' },
+      { kind: 'add', productId: 'ts-vinyl-frame', label: 'Framed three vinyl records on the wall' },
+      { kind: 'add', productId: 'ts-neon', label: 'Lit up a pink neon sign' },
+      { kind: 'add', productId: 'ts-lights', label: 'Clipped photos onto purple fairy lights' },
+      { kind: 'add', productId: 'ts-record-player', label: 'Set a record player on the dresser' },
+      { kind: 'add', productId: 'ts-bracelet-kit', label: 'Left a friendship bracelet kit on the desk' },
+      { kind: 'add', productId: 'ts-rug', label: 'Laid a pink faux fur rug' }
+    ],
+    extras: ['ts-cardigan', 'ts-disco', 'bluetooth-speaker'],
+    outro: 'Long live this room. Prices marked "est." are estimates — tap Amazon to see live listings.',
+    followUps: ['Show it at night', 'Add more Taylor Swift', 'Swap the poster', 'Make it cheaper']
   }
 ];
 
@@ -29,3 +78,5 @@ export function findInterestPack(text) {
   const q = text.toLowerCase();
   return INTEREST_PACKS.find(pack => pack.keywords.some(k => q.includes(k))) || null;
 }
+
+export const packForTheme = themeId => INTEREST_PACKS.find(p => p.themeId === themeId) || null;

@@ -1179,7 +1179,8 @@ export default function RoomCanvas3D() {
           const face = new THREE.Mesh(new THREE.PlaneGeometry(item.width - 0.16, item.height - 0.16), faceMat);
           add(itemGroup, face, 0, item.height / 2, (item.depth || 0.08) / 2 + 0.005, false);
           const photoUrl = CATALOG_PRODUCTS.find(p => p.id === item.catalogId)?.imageUrl;
-          if (photoUrl && photoUrl.includes('m.media-amazon.com')) {
+          // Real Amazon photos, or the illustrated art of fan-pack posters (SVG data URIs)
+          if (photoUrl && (photoUrl.includes('m.media-amazon.com') || photoUrl.startsWith('data:image/svg+xml'))) {
             applyProductPhoto(photoUrl, faceMat, item.width - 0.16, item.height - 0.16);
           }
         }

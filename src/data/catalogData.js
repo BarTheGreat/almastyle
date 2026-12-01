@@ -1,6 +1,7 @@
 // catalogData.js - Curated Amazon Dorm Catalog & Room Items
 import { productThumb } from './productThumbs';
 import { EXTRA_PRODUCTS } from './catalogExtra';
+import { THEMED_PRODUCTS } from './catalogThemed';
 
 export const PRE_OWNED_OPTIONS = [
   { id: 'pre-fridge', name: 'Mini Refrigerator (compact)', category: 'Appliances', defaultPrice: 169.99, icon: 'Refrigerator' },
@@ -613,3 +614,6 @@ CATALOG_PRODUCTS.forEach(p => {
 
 // More real Amazon products for in-studio search
 CATALOG_PRODUCTS.push(...EXTRA_PRODUCTS);
+
+// Harry Potter / Taylor Swift fan-pack items (illustrated, estimated prices)
+CATALOG_PRODUCTS.push(...THEMED_PRODUCTS);

@@ -222,6 +222,51 @@ DESIGN_THEMES.push({
   starterItemIds: []
 });
 
+DESIGN_THEMES.push(
+  {
+    id: 'hogwarts',
+    hidden: true,
+    keepDecor: true,
+    name: 'Hogwarts Common Room',
+    tagline: 'Castle stone, burgundy and gold, and a little candlelight.',
+    palette: {
+      primary: '#7A1F2B',
+      secondary: '#C9A227',
+      accent: '#C9A227',
+      wood: '#7B4A2A',
+      wallColor: '#D8CBB4',
+      rugColor: '#7A1F2B',
+      beddingA: '#7A1F2B',
+      beddingB: '#7A1F2B',
+      lighting: '#FFE9C2'
+    },
+    moodKeywords: ['Magical', 'Cozy', 'Fandom'],
+    description: 'Built by the AlmaStyle stylist from your love of Harry Potter.',
+    starterItemIds: []
+  },
+  {
+    id: 'eras',
+    hidden: true,
+    keepDecor: true,
+    name: 'Eras Era',
+    tagline: 'Lavender, blush and a little sparkle.',
+    palette: {
+      primary: '#B9A3D6',
+      secondary: '#F4B6C2',
+      accent: '#F1B84B',
+      wood: '#D8B48C',
+      wallColor: '#EADDF1',
+      rugColor: '#F4B6C2',
+      beddingA: '#B9A3D6',
+      beddingB: '#B9A3D6',
+      lighting: '#FFF0F6'
+    },
+    moodKeywords: ['Sparkly', 'Dreamy', 'Fandom'],
+    description: 'Built by the AlmaStyle stylist from your love of Taylor Swift.',
+    starterItemIds: []
+  }
+);
+
 // Each style's preview is an illustrated dorm room in that style's own colors (not a stock photo)
 DESIGN_THEMES.forEach(t => {
   t.previewImage = roomIllustration(t.palette);

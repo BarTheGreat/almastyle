@@ -10,7 +10,7 @@ const WOOD = '#D8B48C';
 const LEAF = '#6E8F5C';
 
 const frame = (bg, body) =>
-  `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 200 200"><rect width="200" height="200" rx="28" fill="${bg}"/><ellipse cx="100" cy="172" rx="62" ry="9" fill="${NAVY}" opacity="0.08"/>${body}</svg>`;
+  `<svg xmlns="http://www.w3.org/2000/svg" width="400" height="400" viewBox="0 0 200 200"><rect width="200" height="200" rx="28" fill="${bg}"/><ellipse cx="100" cy="172" rx="62" ry="9" fill="${NAVY}" opacity="0.08"/>${body}</svg>`;
 
 const fridge = (body, trim = NAVY) =>
   `<rect x="62" y="38" width="76" height="132" rx="12" fill="${body}" stroke="${trim}" stroke-opacity="0.25" stroke-width="3"/><line x1="64" y1="82" x2="136" y2="82" stroke="${trim}" stroke-opacity="0.3" stroke-width="3"/><rect x="122" y="50" width="6" height="22" rx="3" fill="${trim}" opacity="0.6"/><rect x="122" y="94" width="6" height="34" rx="3" fill="${trim}" opacity="0.6"/>`;
@@ -100,3 +100,97 @@ const toDataUri = svg => `data:image/svg+xml;charset=utf-8,${encodeURIComponent(
 
 export const productThumb = productId =>
   ILLUSTRATIONS[productId] ? toDataUri(ILLUSTRATIONS[productId]) : null;
+
+// Themed fan-pack items (Harry Potter, Taylor Swift). No real listing, so these are illustrated.
+const GOLD = '#C9A227';
+const BURGUNDY = '#7A1F2B';
+const LAVENDER = '#B9A3D6';
+const PINK = '#F4B6C2';
+const candle = (x, y) =>
+  `<rect x="${x}" y="${y}" width="12" height="34" rx="3" fill="#FFF8E7"/><ellipse cx="${x + 6}" cy="${y - 7}" rx="5" ry="8" fill="${MUSTARD}"/><ellipse cx="${x + 6}" cy="${y - 5}" rx="2.5" ry="4" fill="#FFFFFF"/>`;
+
+Object.assign(ILLUSTRATIONS, {
+  'hp-comforter': frame('#F3E3E0', bed(BURGUNDY) + `<rect x="82" y="100" width="86" height="6" fill="${GOLD}"/>`),
+  'hp-throw': frame(
+    '#F3E3E0',
+    `<rect x="44" y="64" width="112" height="92" rx="16" fill="${BURGUNDY}"/><rect x="44" y="86" width="112" height="10" fill="${GOLD}"/><rect x="44" y="124" width="112" height="10" fill="${GOLD}"/><rect x="44" y="142" width="112" height="14" rx="7" fill="#5E1520"/>`
+  ),
+  'hp-poster': frame(
+    NAVY,
+    `<rect x="42" y="38" width="116" height="124" rx="6" fill="#E8D5A8"/><path d="M58 60 h84 M58 84 h60 M58 108 h84 M58 132 h50" stroke="#B99B67" stroke-width="3"/><path d="M64 150 q20 -30 40 -12 t40 -30" stroke="${BURGUNDY}" stroke-width="4" stroke-dasharray="2 9" stroke-linecap="round" fill="none"/>`
+  ),
+  'hp-candles': frame(NAVY, candle(48, 78) + candle(80, 58) + candle(112, 84) + candle(140, 62) + `<circle cx="40" cy="44" r="2" fill="#FFFFFF"/><circle cx="160" cy="40" r="2" fill="#FFFFFF"/><circle cx="100" cy="150" r="2" fill="#FFFFFF"/>`),
+  'hp-wand-lamp': frame(
+    NAVY,
+    `<circle cx="140" cy="62" r="34" fill="${MUSTARD}" opacity="0.25"/><path d="M58 154 L136 70" stroke="#5C3A21" stroke-width="9" stroke-linecap="round"/><path d="M58 154 L76 134" stroke="#3E2615" stroke-width="12" stroke-linecap="round"/><circle cx="140" cy="62" r="10" fill="#FFF3C4"/>`
+  ),
+  'hp-lego': frame(
+    '#E7E5EC',
+    `<g fill="#8A8798"><rect x="48" y="96" width="104" height="62"/><rect x="40" y="70" width="26" height="88"/><rect x="134" y="70" width="26" height="88"/><rect x="88" y="56" width="24" height="44"/></g><g fill="${NAVY}"><path d="M36 72 l17 -26 l17 26 z"/><path d="M130 72 l17 -26 l17 26 z"/><path d="M84 58 l16 -26 l16 26 z"/></g><rect x="92" y="126" width="16" height="32" rx="8" fill="${NAVY}"/>`
+  ),
+  'hp-hedwig': frame(
+    '#E4E9F0',
+    `<ellipse cx="100" cy="112" rx="46" ry="52" fill="#FFFFFF" stroke="#D5DCE6" stroke-width="3"/><circle cx="82" cy="96" r="13" fill="${MUSTARD}"/><circle cx="118" cy="96" r="13" fill="${MUSTARD}"/><circle cx="82" cy="96" r="6" fill="${NAVY}"/><circle cx="118" cy="96" r="6" fill="${NAVY}"/><path d="M94 112 l6 10 l6 -10 z" fill="#3E4163"/><path d="M72 136 l6 4 M90 140 l6 4 M108 140 l6 4" stroke="#8A8798" stroke-width="3" stroke-linecap="round"/>`
+  ),
+  'hp-rug': frame('#F3E3E0', rug(BURGUNDY, GOLD)),
+  'hp-trunk': frame(
+    '#F3EADC',
+    `<rect x="40" y="82" width="120" height="70" rx="6" fill="#7B4A2A"/><path d="M40 92 q60 -34 120 0" fill="#8C5634"/><rect x="40" y="100" width="120" height="6" fill="${GOLD}"/><rect x="66" y="82" width="8" height="70" fill="${GOLD}"/><rect x="126" y="82" width="8" height="70" fill="${GOLD}"/><rect x="92" y="110" width="16" height="14" rx="3" fill="${GOLD}"/>`
+  ),
+  'hp-pennants': frame(
+    '#F3EADC',
+    [[BURGUNDY, 30], ['#2F5D3A', 72], ['#24365F', 114], [MUSTARD, 156]]
+      .map(([c, x]) => `<path d="M${x - 16} 56 h32 l-16 70 z" fill="${c}"/><rect x="${x - 18}" y="50" width="36" height="8" rx="3" fill="#5C3A21"/>`)
+      .join('')
+  ),
+  'hp-books': frame(
+    '#F3EADC',
+    [[BURGUNDY, 44], ['#2F5D3A', 62], ['#24365F', 80], [MUSTARD, 98], ['#5C3A21', 116], [BURGUNDY, 134]]
+      .map(([c, x], i) => `<rect x="${x}" y="${60 + (i % 3) * 6}" width="16" height="${96 - (i % 3) * 6}" rx="2" fill="${c}"/><rect x="${x}" y="${76 + (i % 3) * 6}" width="16" height="4" fill="${GOLD}"/>`)
+      .join('') + `<rect x="36" y="156" width="128" height="8" rx="3" fill="${WOOD}"/>`
+  ),
+  'ts-comforter': frame('#F1E8F7', bed(LAVENDER)),
+  'ts-poster': frame(
+    '#FDE7EE',
+    `<rect x="48" y="36" width="104" height="128" rx="6" fill="${NAVY}"/><path d="M100 60 l6 16 l17 0 l-14 10 l5 17 l-14 -10 l-14 10 l5 -17 l-14 -10 l17 0 z" fill="${MUSTARD}"/><rect x="66" y="118" width="68" height="8" rx="4" fill="${PINK}"/><rect x="76" y="134" width="48" height="6" rx="3" fill="${LAVENDER}"/>`
+  ),
+  'ts-vinyl-frame': frame(
+    '#F1E8F7',
+    [36, 82, 128]
+      .map(x => `<rect x="${x}" y="70" width="40" height="40" rx="3" fill="#FFFFFF" stroke="${WOOD}" stroke-width="4"/><circle cx="${x + 20}" cy="90" r="15" fill="#1F1F24"/><circle cx="${x + 20}" cy="90" r="5" fill="${PINK}"/>`)
+      .join('')
+  ),
+  'ts-record-player': frame(
+    '#F1E8F7',
+    `<rect x="40" y="88" width="120" height="64" rx="10" fill="${LAVENDER}"/><rect x="48" y="78" width="104" height="16" rx="6" fill="#A58BC8"/><circle cx="92" cy="86" r="26" fill="#1F1F24"/><circle cx="92" cy="86" r="8" fill="${PINK}"/><path d="M132 70 l-14 22" stroke="#D9D4CC" stroke-width="4" stroke-linecap="round"/>`
+  ),
+  'ts-neon': frame(
+    '#1F1F2E',
+    `<path d="M54 120 c10 -40 22 -40 16 0 c-4 20 18 20 24 -6 c6 -26 18 -26 14 4 c-3 22 20 18 26 -8 c4 -18 14 -18 14 0" stroke="#FF6EC7" stroke-width="12" stroke-linecap="round" fill="none" opacity="0.35"/><path d="M54 120 c10 -40 22 -40 16 0 c-4 20 18 20 24 -6 c6 -26 18 -26 14 4 c-3 22 20 18 26 -8 c4 -18 14 -18 14 0" stroke="#FFD1EE" stroke-width="4" stroke-linecap="round" fill="none"/>`
+  ),
+  'ts-bracelet-kit': frame(
+    '#FDE7EE',
+    `<ellipse cx="80" cy="96" rx="34" ry="26" fill="none" stroke="${LAVENDER}" stroke-width="2"/><ellipse cx="122" cy="112" rx="34" ry="26" fill="none" stroke="${PINK}" stroke-width="2"/>` +
+      [[46, 96, PINK], [58, 76, MUSTARD], [80, 70, '#FFFFFF'], [102, 76, LAVENDER], [114, 96, '#9EC1D9'], [100, 118, PINK], [88, 112, MUSTARD], [156, 112, LAVENDER], [144, 132, MUSTARD], [122, 138, '#FFFFFF'], [96, 128, '#9EC1D9']]
+        .map(([x, y, c]) => `<circle cx="${x}" cy="${y}" r="7" fill="${c}" stroke="#E7DCE8" stroke-width="1.5"/>`)
+        .join('')
+  ),
+  'ts-rug': frame('#FDE7EE', rug(PINK, '#FFFFFF')),
+  'ts-lights': frame(
+    '#F1E8F7',
+    `<path d="M28 60 q72 40 144 0" stroke="#8A8798" stroke-width="2" fill="none"/>` +
+      [[44, 70], [72, 80], [100, 84], [128, 80], [156, 70]]
+        .map(([x, y], i) => `<circle cx="${x}" cy="${y}" r="6" fill="#C9A0FF"/>` + (i % 2 ? '' : `<rect x="${x - 11}" y="${y + 12}" width="22" height="26" fill="#FFFFFF" stroke="#E7DCE8" stroke-width="2"/><rect x="${x - 8}" y="${y + 15}" width="16" height="14" fill="${PINK}"/>`))
+        .join('')
+  ),
+  'ts-cardigan': frame(
+    '#F3EADC',
+    `<path d="M66 50 h68 l24 30 l-12 10 l-10 -10 v72 h-72 v-72 l-10 10 l-12 -10 z" fill="#F4E3C3"/><path d="M100 50 v112" stroke="#D8C39C" stroke-width="3"/><path d="M84 92 l3 7 l7 0 l-6 4 l2 7 l-6 -4 l-6 4 l2 -7 l-6 -4 l7 0 z M120 116 l3 7 l7 0 l-6 4 l2 7 l-6 -4 l-6 4 l2 -7 l-6 -4 l7 0 z" fill="${LAVENDER}"/>`
+  ),
+  'ts-disco': frame(
+    '#1F1F2E',
+    `<circle cx="100" cy="100" r="50" fill="#C9CCD6"/>` +
+      [60, 80, 100, 120, 140].map(y => `<path d="M${100 - Math.sqrt(2500 - (y - 100) ** 2)} ${y} H${100 + Math.sqrt(2500 - (y - 100) ** 2)}" stroke="#8A8798" stroke-width="2"/>`).join('') +
+      `<ellipse cx="100" cy="100" rx="20" ry="50" fill="none" stroke="#8A8798" stroke-width="2"/><ellipse cx="100" cy="100" rx="40" ry="50" fill="none" stroke="#8A8798" stroke-width="2"/><circle cx="84" cy="80" r="8" fill="#FFFFFF" opacity="0.8"/>`
+  )
+});
