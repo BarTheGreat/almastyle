@@ -1,6 +1,7 @@
 // interestPacks.js - Fan "design packs" the stylist can build into the room end to end.
 // Each step is executed in order by the chat agent so the user watches the studio change.
-// extras: pieces added on "add more <name>"; followUps: chips offered once the room is built.
+// extras: pieces added on "add more <name>"; alternates: on-theme pieces used only for swaps;
+// followUps: chips offered once the room is built (filtered to what makes sense at that moment).
 
 export const INTEREST_PACKS = [
   {
@@ -19,10 +20,11 @@ export const INTEREST_PACKS = [
       { kind: 'add', productId: 'sw-deathstar-lamp', label: 'Put the Death Star lamp on your desk' },
       { kind: 'add', productId: 'sw-lego', label: 'Set up the LEGO Star Wars build on the desk' },
       { kind: 'add', productId: 'sw-lightsaber-light', label: 'Added a Darth Vader lightsaber mood light' },
-      { kind: 'add', productId: 'sw-grogu', label: 'Grogu is guarding the dresser' },
+      { kind: 'add', productId: 'sw-grogu', label: 'Grogu is guarding your desk' },
       { kind: 'add', productId: 'sw-rug', label: 'Laid the Death Star rug beside the bed' }
     ],
     extras: ['headphones', 'led-strip'],
+    alternates: ['rug-tech-dark', 'desk-lamp-led'],
     outro: 'May the Force be with your GPA. Everything is in your buy list with real Amazon links.',
     followUps: ['Show it at night', 'Swap the rug', 'Make it cheaper', 'Add a bean bag']
   },
@@ -42,10 +44,11 @@ export const INTEREST_PACKS = [
       { kind: 'add', productId: 'hp-candles', label: 'Floated LED candles along the wall' },
       { kind: 'add', productId: 'hp-wand-lamp', label: 'Put the wand lamp on your desk' },
       { kind: 'add', productId: 'hp-lego', label: 'Set the LEGO Hogwarts castle on the desk' },
-      { kind: 'add', productId: 'hp-hedwig', label: 'Hedwig is perched on the dresser' },
+      { kind: 'add', productId: 'hp-hedwig', label: 'Hedwig is perched on your desk' },
       { kind: 'add', productId: 'hp-rug', label: 'Laid the Hogwarts crest rug' }
     ],
     extras: ['hp-trunk', 'hp-pennants', 'hp-books'],
+    alternates: ['hp-rug-stripe', 'hp-poster-express', 'hp-snitch-lamp'],
     outro: 'Mischief managed. Prices marked "est." are estimates — tap Amazon to see live listings.',
     followUps: ['Show it at night', 'Add more Harry Potter', 'Swap the rug', 'Make it cheaper']
   },
@@ -64,11 +67,12 @@ export const INTEREST_PACKS = [
       { kind: 'add', productId: 'ts-vinyl-frame', label: 'Framed three vinyl records on the wall' },
       { kind: 'add', productId: 'ts-neon', label: 'Lit up a pink neon sign' },
       { kind: 'add', productId: 'ts-lights', label: 'Clipped photos onto purple fairy lights' },
-      { kind: 'add', productId: 'ts-record-player', label: 'Set a record player on the dresser' },
+      { kind: 'add', productId: 'ts-record-player', label: 'Set a record player on your desk' },
       { kind: 'add', productId: 'ts-bracelet-kit', label: 'Left a friendship bracelet kit on the desk' },
       { kind: 'add', productId: 'ts-rug', label: 'Laid a pink faux fur rug' }
     ],
     extras: ['ts-cardigan', 'ts-disco', 'bluetooth-speaker'],
+    alternates: ['ts-rug-shag', 'ts-poster-midnights', 'ts-moon-lamp'],
     outro: 'Long live this room. Prices marked "est." are estimates — tap Amazon to see live listings.',
     followUps: ['Show it at night', 'Add more Taylor Swift', 'Swap the poster', 'Make it cheaper']
   }

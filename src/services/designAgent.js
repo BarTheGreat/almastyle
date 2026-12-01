@@ -181,9 +181,36 @@ export function planDesign(rawText, dormState) {
     layout: base.layout,
     steps,
     products: base.products,
-    outro: base.outro,
-    followUps: ['Show it at night', `Add more ${unknownInterest ? 'pieces' : base.name}`, 'Swap the rug', 'Make it cheaper']
+    outro: unknownInterest
+      ? `Search **"${interest}"** in the buy list to add your own ${interest} pieces.`
+      : base.outro,
+    followUps: ['Show it at night', `Add more ${unknownInterest || !base.name ? '' : `${base.name.toLowerCase()} `}pieces`, 'Swap the rug', 'Make it cheaper']
   };
+}
+
+// Chips only make sense if they'd do something right now (no "swap the rug" without a rug,
+// no "show it at night" when it's already night, no "add a bean bag" once it's in the room).
+export function availableFollowUps(list, dormState) {
+  if (!list?.length) return [];
+  const items = (dormState?.roomItems || []).filter(i => i.deletable);
+  const has = pred => items.some(i => !i.isPreOwned && pred(i));
+  const night = dormState?.atmosphereMode === 'cozy-evening';
+  return list.filter(chip => {
+    const c = chip.toLowerCase();
+    if (c === 'show it at night') return !night;
+    if (c === 'show it in the day') return night;
+    const swap = c.match(/^swap the (\w+)/);
+    if (swap) {
+      const target = SWAP_TARGETS.find(t => t.words.includes(swap[1]));
+      return target ? has(i => target.match({ type: i.type, mount: i.mount })) : true;
+    }
+    const add = c.match(/^add an? (.+)$/);
+    if (add) {
+      const words = add[1].replace(/s$/, '');
+      return !items.some(i => (productOf(i)?.title || i.name || '').toLowerCase().includes(words));
+    }
+    return true;
+  });
 }
 
 // ---------------------------------------------------------------------------
@@ -191,7 +218,9 @@ export function planDesign(rawText, dormState) {
 // ("show it at night", "add more Harry Potter", "swap the rug", "make it cheaper").
 // ---------------------------------------------------------------------------
 
-const shortName = product => product.title.split(/,|\s\(|\s[–-]\s/)[0].trim();
+const shortName = product => product.title.split(/,|\s\(|\s[–-]\s|\s\/\s/)[0].trim();
+// Only one of these fits in a dorm room at a time
+const SINGLE_SLOT_TYPES = ['rug', 'bedding'];
 const productOf = item => CATALOG_PRODUCTS.find(p => p.id === item.catalogId);
 
 // What the user calls something -> how the room stores it
@@ -219,8 +248,14 @@ export function planFollowUp(rawText, dormState, context) {
   const inRoom = new Set(items.map(i => i.catalogId));
   const pack = context || INTEREST_PACKS.find(p => p.themeId === dormState?.selectedThemeId) || null;
   const packIds = pack
-    ? [...(pack.steps || []).filter(s => s.kind === 'add').map(s => s.productId), ...(pack.products || []), ...(pack.extras || [])]
+    ? [
+        ...(pack.steps || []).filter(s => s.kind === 'add').map(s => s.productId),
+        ...(pack.products || []),
+        ...(pack.extras || []),
+        ...(pack.alternates || [])
+      ]
     : [];
+  const filledSlot = type => items.some(i => i.type === type);
   const others = (pack?.followUps || []).filter(f => !text.includes(f.toLowerCase()));
 
   // Night / day
@@ -245,13 +280,18 @@ export function planFollowUp(rawText, dormState, context) {
 
   // Add more of the current design
   if (/\badd more\b|\bmore (of )?(this|that|stuff|pieces)\b/.test(text)) {
-    const ids = [...new Set(packIds)].filter(id => !inRoom.has(id) && CATALOG_PRODUCTS.some(p => p.id === id));
+    // Extras only (never re-add a piece the user just swapped out), and never a second rug or bedding set
+    const pool = pack?.extras?.length ? pack.extras : pack?.products || [];
+    const ids = [...new Set(pool)].filter(id => {
+      const product = CATALOG_PRODUCTS.find(p => p.id === id);
+      return product && !inRoom.has(id) && !(SINGLE_SLOT_TYPES.includes(product.threeD?.type) && filledSlot(product.threeD.type));
+    });
     return {
       kind: 'followup',
-      intro: pack ? `More ${pack.name}, coming up:` : 'Adding a few more pieces:',
+      intro: pack?.name ? `More ${pack.name}, coming up:` : 'Adding a few more pieces:',
       steps: ids.slice(0, 4).map(id => ({ kind: 'add', productId: id, label: describeStep(CATALOG_PRODUCTS.find(p => p.id === id)) })),
       emptyText: pack
-        ? `Your room already has every ${pack.name} piece I've got ✨ Try **"swap the rug"** or **"make it cheaper"**.`
+        ? `Your room already has every ${pack.name ? `${pack.name} ` : ''}piece I've got ✨ Try **"swap the rug"** or **"make it cheaper"**.`
         : 'Tell me what you love first — try **"I like Harry Potter"** — and I can keep adding to it.',
       followUps: others
     };
@@ -284,6 +324,7 @@ export function planFollowUp(rawText, dormState, context) {
     const candidates = CATALOG_PRODUCTS.filter(p => p.threeD && !inRoom.has(p.id) && sameSlot(p.threeD, slot) && fitsDesign(p, packIds));
     // Same design first, then the same kind of thing by name, then anything that fits the spot
     const replacement =
+      candidates.find(p => (pack?.alternates || []).includes(p.id)) ||
       candidates.find(p => packIds.includes(p.id)) ||
       candidates.find(p => swapTarget.words.some(w => new RegExp(`\\b${w}`, 'i').test(p.title))) ||
       candidates[0];
@@ -349,7 +390,12 @@ export function planFollowUp(rawText, dormState, context) {
       intro: underMatch ? `Getting you under $${target}:` : 'Trimming the cost without losing the look:',
       steps,
       summary: () => `💸 Saved **$${(total - running).toFixed(2)}** — still to buy is now **$${running.toFixed(2)}**.`,
-      emptyText: total === 0 ? 'Nothing to trim — your buy list is empty.' : `You're at $${total.toFixed(2)} and I can't trim more without emptying the room.`,
+      emptyText:
+        total === 0
+          ? 'Nothing to trim — your buy list is empty.'
+          : total <= target
+            ? `You're already under $${target} ($${total.toFixed(2)}) ✓`
+            : `You're at $${total.toFixed(2)} and I can't trim more without emptying the room.`,
       followUps: others
     };
   }
@@ -358,11 +404,25 @@ export function planFollowUp(rawText, dormState, context) {
   const addMatch = text.match(/\badd (?:a |an |some |the |another |more )?([a-z ]{3,30})$/);
   if (addMatch) {
     const want = addMatch[1].trim().replace(/s$/, '');
+    // One rug / one bedding set per room: offer a swap instead of stacking a second one
+    const slotWord = { rug: 'rug', carpet: 'rug', comforter: 'bedding', bedding: 'bedding', duvet: 'bedding' }[want];
+    const existing = slotWord && items.find(i => i.type === slotWord);
+    if (existing) {
+      const name = productOf(existing) ? shortName(productOf(existing)) : existing.name;
+      return {
+        kind: 'followup',
+        intro: '',
+        steps: [],
+        emptyText: `You already have the **${name}** — want me to swap it for a different one?`,
+        followUps: [slotWord === 'rug' ? 'Swap the rug' : 'Swap the bedding']
+      };
+    }
     // Whole-word match ("lamp" must not match "Clamp"); items whose type is the word come first
     const wordRe = new RegExp(`\\b${want.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')}s?\\b`, 'i');
     const matches = p => p && !inRoom.has(p.id) && (p.threeD?.type === want || wordRe.test(p.title));
     const byType = list => [...list].sort((a, b) => (b.threeD?.type === want) - (a.threeD?.type === want));
-    const themed = byType([...new Set(packIds)].map(id => CATALOG_PRODUCTS.find(p => p.id === id)).filter(matches))[0];
+    const themedIds = [...(pack?.extras || []), ...(pack?.alternates || []), ...packIds];
+    const themed = byType([...new Set(themedIds)].map(id => CATALOG_PRODUCTS.find(p => p.id === id)).filter(matches))[0];
     const any = themed || byType(CATALOG_PRODUCTS.filter(p => p.threeD && matches(p) && fitsDesign(p, packIds)))[0];
     if (any) {
       return {

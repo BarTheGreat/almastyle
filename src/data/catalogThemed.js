@@ -63,5 +63,19 @@ export const THEMED_PRODUCTS = [
   themed('ts-cardigan', 'Knit Cardigan Throw Blanket', 'Bedding', 39.99, 'knit cardigan throw blanket cream',
     { type: 'throw', color: '#F4E3C3', width: 3.2, depth: 1.0, height: 0.2 }),
   themed('ts-disco', 'Mini Disco Ball', 'Decor', 16.99, 'mini disco ball decor',
-    { type: 'decor', surface: true, color: '#C9CCD6', width: 0.5, depth: 0.5, height: 0.5 })
+    { type: 'decor', surface: true, color: '#C9CCD6', width: 0.5, depth: 0.5, height: 0.5 }),
+
+  // --- Themed alternates: only used when swapping inside that design ---
+  themed('hp-rug-stripe', 'Gryffindor Stripe Rug (4 x 6 ft)', 'Decor', 49.99, 'gryffindor striped rug',
+    { type: 'rug', color: '#C9A227', width: 4.0, depth: 6.0, height: 0.02 }),
+  themed('hp-poster-express', 'Hogwarts Express Framed Poster', 'Decor', 24.99, 'hogwarts express framed poster',
+    { type: 'poster', mount: 'wall', color: '#3B1218', width: 1.8, depth: 0.08, height: 2.4 }),
+  themed('hp-snitch-lamp', 'Golden Snitch Desk Lamp', 'Lighting', 29.99, 'golden snitch lamp',
+    { type: 'lamp', surface: true, color: '#C9A227', width: 0.5, depth: 0.5, height: 0.9 }),
+  themed('ts-poster-midnights', 'Midnights-Inspired Framed Poster', 'Decor', 22.99, 'midnights inspired poster framed',
+    { type: 'poster', mount: 'wall', color: '#2E3466', width: 1.8, depth: 0.08, height: 2.4 }),
+  themed('ts-rug-shag', 'Lavender Shag Rug (4 x 6 ft)', 'Decor', 34.99, 'lavender shag rug 4x6',
+    { type: 'rug', color: '#B9A3D6', width: 4.0, depth: 6.0, height: 0.02 }),
+  themed('ts-moon-lamp', '3D Moon Lamp', 'Lighting', 19.99, '3d moon lamp',
+    { type: 'lamp', surface: true, color: '#F4ECD8', width: 0.5, depth: 0.5, height: 0.6 })
 ];

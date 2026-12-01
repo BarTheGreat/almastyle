@@ -194,3 +194,27 @@ Object.assign(ILLUSTRATIONS, {
       `<ellipse cx="100" cy="100" rx="20" ry="50" fill="none" stroke="#8A8798" stroke-width="2"/><ellipse cx="100" cy="100" rx="40" ry="50" fill="none" stroke="#8A8798" stroke-width="2"/><circle cx="84" cy="80" r="8" fill="#FFFFFF" opacity="0.8"/>`
   )
 });
+
+// Themed alternates, so "swap the rug / poster / lamp" stays on-theme
+Object.assign(ILLUSTRATIONS, {
+  'hp-rug-stripe': frame('#F3E3E0', rug(GOLD, BURGUNDY)),
+  'hp-poster-express': frame(
+    NAVY,
+    `<rect x="42" y="38" width="116" height="124" rx="6" fill="#3B1218"/><rect x="58" y="96" width="76" height="34" rx="6" fill="${BURGUNDY}"/><rect x="124" y="84" width="18" height="46" rx="4" fill="${BURGUNDY}"/><rect x="62" y="102" width="12" height="10" rx="2" fill="${MUSTARD}"/><rect x="80" y="102" width="12" height="10" rx="2" fill="${MUSTARD}"/><rect x="98" y="102" width="12" height="10" rx="2" fill="${MUSTARD}"/><circle cx="72" cy="136" r="7" fill="#1F1F24"/><circle cx="96" cy="136" r="7" fill="#1F1F24"/><circle cx="120" cy="136" r="7" fill="#1F1F24"/><path d="M134 80 q8 -18 -4 -30 q14 4 14 18" fill="#E8E2D6" opacity="0.8"/><rect x="58" y="54" width="84" height="8" rx="4" fill="${GOLD}"/>`
+  ),
+  'hp-snitch-lamp': frame(
+    NAVY,
+    `<circle cx="100" cy="92" r="44" fill="${MUSTARD}" opacity="0.2"/><path d="M78 86 q-34 -22 -46 -6 q22 2 46 14 z M122 86 q34 -22 46 -6 q-22 2 -46 14 z" fill="#F4ECD8"/><circle cx="100" cy="92" r="22" fill="${GOLD}"/><path d="M86 84 q14 10 28 0" stroke="#A88418" stroke-width="2" fill="none"/><rect x="94" y="116" width="12" height="30" fill="#5C3A21"/><rect x="76" y="146" width="48" height="10" rx="5" fill="#5C3A21"/>`
+  ),
+  'ts-poster-midnights': frame(
+    '#1F1F2E',
+    `<rect x="48" y="36" width="104" height="128" rx="6" fill="#2E3466"/><circle cx="122" cy="70" r="16" fill="#F4ECD8"/><circle cx="130" cy="64" r="14" fill="#2E3466"/>` +
+      [[64, 60], [84, 92], [70, 120], [118, 112], [136, 136], [96, 140]].map(([x, y]) => `<circle cx="${x}" cy="${y}" r="2.5" fill="#FFFFFF"/>`).join('') +
+      `<rect x="62" y="146" width="76" height="6" rx="3" fill="${LAVENDER}"/>`
+  ),
+  'ts-rug-shag': frame('#F1E8F7', rug(LAVENDER, '#FFFFFF')),
+  'ts-moon-lamp': frame(
+    '#1F1F2E',
+    `<circle cx="100" cy="88" r="44" fill="#FFF3D6" opacity="0.18"/><circle cx="100" cy="88" r="34" fill="#F4ECD8"/><circle cx="88" cy="78" r="7" fill="#E5D9BF"/><circle cx="112" cy="98" r="9" fill="#E5D9BF"/><circle cx="106" cy="72" r="4" fill="#E5D9BF"/><path d="M84 124 h32 l-6 26 h-20 z" fill="${LAVENDER}"/>`
+  )
+});

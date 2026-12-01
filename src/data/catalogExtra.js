@@ -17,7 +17,7 @@ export const EXTRA_PRODUCTS = [
   {
     id: "desk-lamp-led",
     title: "LED Desk Lamp with USB Charging Port for College Dorm Room",
-    brand: "LED",
+    brand: "Desk lamp",
     category: "Lighting",
     price: 23.99,
     rating: 4.4,
@@ -41,7 +41,7 @@ export const EXTRA_PRODUCTS = [
   {
     id: "shower-caddy",
     title: "Portable Shower Caddy Tote with Handle",
-    brand: "Portable",
+    brand: "Shower caddy",
     category: "Bath",
     price: 23.99,
     rating: 4.5,
@@ -53,7 +53,7 @@ export const EXTRA_PRODUCTS = [
   {
     id: "laundry-hamper",
     title: "Pop Up Laundry Hamper, 70L Collapsible Mesh Basket, Black",
-    brand: "Pop",
+    brand: "Laundry",
     category: "Storage",
     price: 5.98,
     rating: 4.4,
@@ -77,7 +77,7 @@ export const EXTRA_PRODUCTS = [
   {
     id: "bed-wedge-pillow",
     title: "22\" XL Reading Pillow with Armrests & Pockets",
-    brand: "22\"",
+    brand: "Reading pillow",
     category: "Bedding",
     price: 50.99,
     rating: 4.5,
@@ -101,7 +101,7 @@ export const EXTRA_PRODUCTS = [
   {
     id: "over-door-hooks",
     title: "Over-the-Door Hooks Organizer, 3 Tier with 9 Hooks",
-    brand: "Over-the-Door",
+    brand: "Door storage",
     category: "Storage",
     price: 18.99,
     rating: 4.5,
@@ -113,7 +113,7 @@ export const EXTRA_PRODUCTS = [
   {
     id: "closet-hangers",
     title: "Amazon Basics Slim Velvet Non-Slip Hangers",
-    brand: "Amazon",
+    brand: "Amazon Basics",
     category: "Storage",
     price: 17.84,
     rating: 4.8,
@@ -173,7 +173,7 @@ export const EXTRA_PRODUCTS = [
   {
     id: "bean-bag",
     title: "3 ft Bean Bag Chair",
-    brand: "3",
+    brand: "Bean bag",
     category: "Furniture",
     price: 49.49,
     rating: 4.3,
@@ -197,7 +197,7 @@ export const EXTRA_PRODUCTS = [
   {
     id: "ring-light",
     title: "Desk Ring Light with Stand",
-    brand: "Desk",
+    brand: "Ring light",
     category: "Lighting",
     price: 32.85,
     rating: 4.3,
@@ -221,7 +221,7 @@ export const EXTRA_PRODUCTS = [
   {
     id: "power-strip",
     title: "Surge Protector Power Strip, 6 Outlets + 4 USB (2 Pack)",
-    brand: "Surge",
+    brand: "Power strip",
     category: "Tech",
     price: 24.29,
     rating: 4.8,
@@ -293,7 +293,7 @@ export const EXTRA_PRODUCTS = [
   {
     id: "plant-pothos",
     title: "Fake Hanging Pothos Plants, Set of 2",
-    brand: "Fake",
+    brand: "Faux plants",
     category: "Decor",
     price: 32.99,
     rating: 4.5,
@@ -305,7 +305,7 @@ export const EXTRA_PRODUCTS = [
   {
     id: "photo-clips",
     title: "Photo Clip String Lights, 33ft",
-    brand: "Photo",
+    brand: "String lights",
     category: "Decor",
     price: 6.09,
     rating: 4.4,

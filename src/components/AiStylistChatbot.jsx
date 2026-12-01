@@ -3,7 +3,7 @@ import React, { useState, useRef, useEffect } from 'react';
 import { useDorm } from '../context/DormContext';
 import { processUserChatCommand } from '../services/aiStylistService';
 import { CATALOG_PRODUCTS } from '../data/catalogData';
-import { planDesign, planFollowUp } from '../services/designAgent';
+import { planDesign, planFollowUp, availableFollowUps } from '../services/designAgent';
 import { 
   Send, 
   RotateCcw, 
@@ -188,6 +188,9 @@ export default function AiStylistChatbot() {
     await wait(600);
     dormRef.current.setSelectedItemId(null); // finish on a clean view of the whole room
     const total = added.reduce((sum, id) => sum + priceOf(id), 0);
+    // Totals that include estimated prices (illustrated fan items) are marked as estimates
+    const hasEstimate = added.some(id => CATALOG_PRODUCTS.find(p => p.id === id)?.estimate);
+    const totalText = `${hasEstimate ? '≈' : ''}$${total.toFixed(2)}${hasEstimate ? ' est.' : ''}`;
     const skippedNote = skipped.length
       ? `\n\nI left out ${skipped.length} item${skipped.length > 1 ? 's' : ''} to stay under your budget — ask me to add ${skipped.length > 1 ? 'them' : 'it'} anyway.`
       : '';
@@ -197,8 +200,8 @@ export default function AiStylistChatbot() {
     const text = isFollowUp
       ? pack.summary
         ? pack.summary()
-        : `✨ Done — added ${added.length} item${added.length === 1 ? '' : 's'} (**$${total.toFixed(2)}**). It's all in your buy list.${skippedNote}`
-      : `✨ **Your ${pack.name ? `${fanName} ` : ''}room is ready** — ${added.length} items, **$${total.toFixed(2)}** total. ${pack.outro}${skippedNote}`;
+        : `✨ Done — added ${added.length} item${added.length === 1 ? '' : 's'} (**${totalText}**). It's all in your buy list.${skippedNote}`
+      : `✨ **Your ${pack.name ? `${fanName} ` : ''}room is ready** — ${added.length} items, **${totalText}** total. ${pack.outro}${skippedNote}`;
     setChatMessages(prev => [
       ...prev,
       { id: Date.now() + 2, sender: 'ai', text, suggestions: added, followUps: pack.followUps, time: nowTime() }
@@ -250,7 +253,8 @@ export default function AiStylistChatbot() {
           <button
             key={prompt.label}
             onClick={() => handleSendMessage(prompt.text)}
-            className="px-2.5 py-1 rounded-md bg-neutral-800 hover:bg-neutral-700 text-neutral-300 border border-neutral-700 text-[11px] font-medium transition-colors whitespace-nowrap"
+            disabled={agentRunning}
+            className="px-2.5 py-1 rounded-md bg-neutral-800 hover:bg-neutral-700 text-neutral-300 border border-neutral-700 text-[11px] font-medium transition-colors whitespace-nowrap disabled:opacity-50"
           >
             {prompt.label}
           </button>
@@ -293,22 +297,6 @@ export default function AiStylistChatbot() {
                 </div>
               )}
 
-              {/* Next steps the presenter can tap after a design */}
-              {msg.followUps?.length > 0 && (
-                <div className="mt-2.5 flex flex-wrap gap-1.5">
-                  {msg.followUps.map(f => (
-                    <button
-                      key={f}
-                      onClick={() => handleSendMessage(f)}
-                      disabled={agentRunning}
-                      className="text-[10px] font-bold px-2 py-1 rounded-full border border-[#E06B4A]/40 text-[#C9573A] bg-white hover:bg-[#FBE3D9] disabled:opacity-50 transition-colors"
-                    >
-                      {f}
-                    </button>
-                  ))}
-                </div>
-              )}
-
               {/* Amazon product suggestions */}
               {msg.suggestions?.length > 0 && (
                 <div className="mt-2.5 space-y-1.5">
@@ -324,6 +312,23 @@ export default function AiStylistChatbot() {
                       />
                     );
                   })}
+                </div>
+              )}
+
+              {/* Next steps the presenter can tap after a design (below the cards so they stay in view;
+                  only the ones that would do something right now) */}
+              {availableFollowUps(msg.followUps, dormState).length > 0 && (
+                <div className="mt-2.5 flex flex-wrap gap-1.5">
+                  {availableFollowUps(msg.followUps, dormState).map(f => (
+                    <button
+                      key={f}
+                      onClick={() => handleSendMessage(f)}
+                      disabled={agentRunning}
+                      className="text-[10px] font-bold px-2 py-1 rounded-full border border-[#E06B4A]/40 text-[#C9573A] bg-white hover:bg-[#FBE3D9] disabled:opacity-50 transition-colors"
+                    >
+                      {f}
+                    </button>
+                  ))}
                 </div>
               )}
 
