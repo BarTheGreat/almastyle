@@ -480,6 +480,15 @@ export function DormProvider({ children }) {
     if (selectedItemId === itemId) setSelectedItemId(null);
   };
 
+  // Remove several items as one change (one undo step), e.g. when the stylist switches themes
+  const removeItems = (itemIds, description = 'Packed away the previous design') => {
+    const ids = new Set(itemIds.filter(id => roomItems.some(i => i.id === id && i.deletable)));
+    if (!ids.size) return;
+    recordHistory(description);
+    setRoomItems(prev => prev.filter(i => !ids.has(i.id)));
+    if (ids.has(selectedItemId)) setSelectedItemId(null);
+  };
+
   // Bed linens attach to the bed instead of standing on the floor as their own object
   const BED_ATTACHED_TYPES = ['bedding', 'topper', 'throw'];
   const addCounterRef = useRef(0);
@@ -683,6 +692,7 @@ export function DormProvider({ children }) {
         activeLayout,
         rotateItem,
         removeItem,
+        removeItems,
         addItemToRoom,
         applyLayoutPreset,
         viewMode,

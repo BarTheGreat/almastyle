@@ -77,6 +77,8 @@ export default function AiStylistChatbot() {
   const [agentRunning, setAgentRunning] = useState(false);
   // The last design the stylist built, so follow-ups ("add more", "swap the rug") know the theme
   const lastPlanRef = useRef(null);
+  // Items the stylist itself placed: the only ones a theme switch may pack away
+  const agentItemIdsRef = useRef(new Set());
 
   const scrollToBottom = () => {
     messagesEndRef.current?.scrollIntoView({ behavior: 'smooth' });
@@ -103,7 +105,8 @@ export default function AiStylistChatbot() {
 
     // Follow-ups on the current design ("show it at night", "swap the rug", "make it cheaper") and
     // design requests ("make it cozy", "I like basketball") both run as a visible multi-step agent
-    const plan = planFollowUp(text, dormRef.current, lastPlanRef.current) || planDesign(text, dormRef.current);
+    const planState = { ...dormRef.current, agentItemIds: agentItemIdsRef.current };
+    const plan = planFollowUp(text, planState, lastPlanRef.current) || planDesign(text, planState);
     if (plan) {
       setTimeout(() => runDesignAgent(plan), 500);
       return;
@@ -149,7 +152,9 @@ export default function AiStylistChatbot() {
 
     if (!steps.length) {
       setIsTyping(false);
-      const text = pack.emptyText || `Your room already has everything for a ${pack.name} look ✨ Want me to try a different vibe? Try "make it cozy" or "I like Harry Potter".`;
+      const text = skipped.length
+        ? `That would go over your budget — you have $${Math.max(0, remaining).toFixed(2)} left. Try **"make it cheaper"** first, or raise your budget.`
+        : pack.emptyText || `Your room already has everything for a ${pack.name} look ✨ Want me to try a different vibe? Try "make it cozy" or "I like Harry Potter".`;
       setChatMessages(prev => [...prev, { id: Date.now() + 1, sender: 'ai', text, followUps: pack.followUps, time: nowTime() }]);
       return;
     }
@@ -171,12 +176,13 @@ export default function AiStylistChatbot() {
       if (step.kind === 'add') {
         const product = CATALOG_PRODUCTS.find(p => p.id === step.productId);
         if (product) {
-          st.addItemToRoom(product);
+          const newId = st.addItemToRoom(product);
+          if (newId) agentItemIdsRef.current.add(newId);
           added.push(product.id);
         }
       }
       if (step.kind === 'remove') st.removeItem(step.itemId);
-      if (step.kind === 'removeMany') step.itemIds.forEach(itemId => st.removeItem(itemId));
+      if (step.kind === 'removeMany') st.removeItems(step.itemIds, step.label);
       if (step.kind === 'night') st.setAtmosphereMode('cozy-evening');
       if (step.kind === 'day') st.setAtmosphereMode('daylight');
       setChatMessages(prev => prev.map(m => (m.id === msgId ? { ...m, agentSteps: [...m.agentSteps, step.label] } : m)));
