@@ -131,6 +131,10 @@ export function floorHomeFor(item, allItems) {
     case 'bean-bag':
       // An open corner: the north-east corner by the window is usually free
       return { x: ROOM_BOUNDS.maxX - 1.6, z: ROOM_BOUNDS.minZ + 1.6, rotY: 0 };
+    case 'ts-vinyl-crate':
+      // Same open corner as the bean bag; the search nudges it if that's taken
+      return { x: ROOM_BOUNDS.maxX - 1.4, z: ROOM_BOUNDS.minZ + 1.4, rotY: 0 };
+    case 'sw-r2d2-bin':
     case 'laundry-hamper':
       // By the closet, near the door
       return { x: CLOSET.minX - 0.8, z: CLOSET.maxZ - 0.8, rotY: 0 };
@@ -520,7 +524,11 @@ export function settleItems(items) {
 export function findSurfaceSpot(item, surface, allItems) {
   const sfp = getFootprint(surface);
   const { halfX, halfZ } = getFootprint(item, 0, 0);
-  const others = ridersOf(surface, allItems).map(r => getFootprint(r));
+  // Riders already on the surface, plus a chair tucked under a desk (its back pokes up past the edge)
+  const others = [
+    ...ridersOf(surface, allItems),
+    ...allItems.filter(i => i.type === 'chair' && i.id !== item.id)
+  ].map(r => getFootprint(r));
   const steps = 9;
   const candidates = [];
   for (let a = 0; a < steps; a++) {

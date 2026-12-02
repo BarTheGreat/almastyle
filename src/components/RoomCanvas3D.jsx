@@ -1312,6 +1312,15 @@ export default function RoomCanvas3D() {
         const dent = add(itemGroup, new THREE.Mesh(new THREE.SphereGeometry(0.5, 24, 16), mat(isSelected ? SELECT : new THREE.Color(item.color || '#4A4C63').multiplyScalar(0.85), 0.95)), item.width * 0.08, item.height * 0.72, item.depth * 0.12, false);
         dent.scale.set(item.width * 0.7, item.height * 0.35, item.depth * 0.6);
 
+      } else if (item.catalogId === 'sw-r2d2-bin') {
+        // R2-D2: white drum with blue panels and a silver dome
+        const r = Math.min(item.width, item.depth) / 2;
+        const bodyH = item.height - r;
+        add(itemGroup, new THREE.Mesh(new THREE.CylinderGeometry(r, r, bodyH, 28), mat(isSelected ? SELECT : 0xf2f4f8, 0.5)), 0, bodyH / 2, 0);
+        add(itemGroup, new THREE.Mesh(new THREE.SphereGeometry(r, 28, 14, 0, Math.PI * 2, 0, Math.PI / 2), mat(0xc3c8d8, 0.3, { metalness: 0.5 })), 0, bodyH, 0);
+        [0.35, 0.65].forEach(f => add(itemGroup, new THREE.Mesh(new THREE.CylinderGeometry(r * 1.005, r * 1.005, bodyH * 0.12, 28, 1, true, -0.6, 1.2), mat(0x2b5db8, 0.5)), 0, bodyH * f, 0, false));
+        add(itemGroup, new THREE.Mesh(new THREE.SphereGeometry(r * 0.16, 12, 10), mat(0x1f1f24, 0.3)), 0, bodyH + r * 0.55, r * 0.75, false);
+
       } else if (item.catalogId === 'laundry-hamper') {
         // Open mesh basket
         const r = Math.min(item.width, item.depth) / 2;

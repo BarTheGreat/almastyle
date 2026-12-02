@@ -1,6 +1,7 @@
 // interestPacks.js - Fan "design packs" the stylist can build into the room end to end.
 // Each step is executed in order by the chat agent so the user watches the studio change.
 // extras: pieces added on "add more <name>"; alternates: on-theme pieces used only for swaps;
+// superfan + maxThemeId: the next level up ("even more Star Wars"), with deeper wall colors;
 // followUps: chips offered once the room is built (filtered to what makes sense at that moment).
 
 export const INTEREST_PACKS = [
@@ -24,9 +25,13 @@ export const INTEREST_PACKS = [
       { kind: 'add', productId: 'sw-rug', label: 'Laid the Death Star rug beside the bed' }
     ],
     extras: ['headphones', 'led-strip'],
+    // "Even more Star Wars": the superfan tier, with deeper colors
+    superfan: ['sw-falcon-poster', 'sw-helmet', 'sw-xwing', 'sw-r2d2-bin'],
+    maxThemeId: 'star-wars-max',
+    maxLabel: 'Deepened the walls to full Imperial grey',
     alternates: ['rug-tech-dark', 'desk-lamp-led'],
     outro: 'May the Force be with your GPA. Everything is in your buy list with real Amazon links.',
-    followUps: ['Show it at night', 'Swap the rug', 'Make it cheaper', 'Add a bean bag']
+    followUps: ['Show it at night', 'Add more Star Wars', 'Swap the rug', 'Make it cheaper']
   },
   {
     id: 'harry-potter',
@@ -48,6 +53,9 @@ export const INTEREST_PACKS = [
       { kind: 'add', productId: 'hp-rug', label: 'Laid the Hogwarts crest rug' }
     ],
     extras: ['hp-trunk', 'hp-pennants', 'hp-books'],
+    superfan: ['hp-banner', 'hp-sorting-hat', 'hp-chess'],
+    maxThemeId: 'hogwarts-max',
+    maxLabel: 'Deepened the walls to candlelit castle stone',
     alternates: ['hp-rug-stripe', 'hp-poster-express', 'hp-snitch-lamp'],
     outro: 'Mischief managed. Prices marked "est." are estimates — tap Amazon to see live listings.',
     followUps: ['Show it at night', 'Add more Harry Potter', 'Swap the rug', 'Make it cheaper']
@@ -72,6 +80,9 @@ export const INTEREST_PACKS = [
       { kind: 'add', productId: 'ts-rug', label: 'Laid a pink faux fur rug' }
     ],
     extras: ['ts-cardigan', 'ts-disco', 'photo-clips'],
+    superfan: ['ts-albums', 'ts-mic', 'ts-vinyl-crate'],
+    maxThemeId: 'eras-max',
+    maxLabel: 'Turned the walls up to full lavender',
     alternates: ['ts-rug-shag', 'ts-poster-midnights', 'ts-moon-lamp'],
     outro: 'Long live this room. Prices marked "est." are estimates — tap Amazon to see live listings.',
     followUps: ['Show it at night', 'Add more Taylor Swift', 'Swap the poster', 'Make it cheaper']
@@ -83,4 +94,13 @@ export function findInterestPack(text) {
   return INTEREST_PACKS.find(pack => pack.keywords.some(k => q.includes(k))) || null;
 }
 
-export const packForTheme = themeId => INTEREST_PACKS.find(p => p.themeId === themeId) || null;
+export const packForTheme = themeId => (themeId && INTEREST_PACKS.find(p => p.themeId === themeId || p.maxThemeId === themeId)) || null;
+
+// Every product a pack can put in the room (build, extras, superfan, swap alternates)
+export const packProductIds = pack => [
+  ...(pack.steps || []).filter(s => s.kind === 'add').map(s => s.productId),
+  ...(pack.products || []),
+  ...(pack.extras || []),
+  ...(pack.superfan || []),
+  ...(pack.alternates || [])
+];

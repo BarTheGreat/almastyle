@@ -271,3 +271,13 @@ DESIGN_THEMES.push(
 DESIGN_THEMES.forEach(t => {
   t.previewImage = roomIllustration(t.palette);
 });
+
+// "Even more" versions of the fan themes: same look, deeper walls
+[
+  ['star-wars', 'star-wars-max', '#9EA6BF'],
+  ['hogwarts', 'hogwarts-max', '#C4AE8C'],
+  ['eras', 'eras-max', '#D7C0EA']
+].forEach(([baseId, id, wallColor]) => {
+  const base = DESIGN_THEMES.find(t => t.id === baseId);
+  if (base) DESIGN_THEMES.push({ ...base, id, palette: { ...base.palette, wallColor } });
+});

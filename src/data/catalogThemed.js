@@ -65,6 +65,28 @@ export const THEMED_PRODUCTS = [
   themed('ts-disco', 'Mini Disco Ball', 'Decor', 16.99, 'mini disco ball decor',
     { type: 'decor', surface: true, color: '#C9CCD6', width: 0.5, depth: 0.5, height: 0.5 }),
 
+  // --- Superfan tier: "even more Star Wars / Harry Potter / Taylor Swift" ---
+  themed('sw-falcon-poster', 'Millennium Falcon Blueprint Poster, Framed', 'Decor', 27.99, 'millennium falcon blueprint poster framed',
+    { type: 'poster', mount: 'wall', color: '#24365F', width: 2.4, depth: 0.08, height: 1.7 }),
+  themed('sw-helmet', 'Stormtrooper Helmet Replica', 'Decor', 49.99, 'stormtrooper helmet replica display',
+    { type: 'decor', surface: true, color: '#F4F4F6', width: 0.7, depth: 0.7, height: 0.8 }),
+  themed('sw-xwing', 'LEGO Star Wars X-Wing Starfighter', 'Decor', 49.99, 'lego star wars x-wing starfighter',
+    { type: 'decor', surface: true, color: '#C3C8D8', width: 1.1, depth: 0.9, height: 0.4 }, 'LEGO'),
+  themed('sw-r2d2-bin', 'R2-D2 Trash Can', 'Storage', 34.99, 'r2-d2 trash can',
+    { type: 'box', color: '#E8ECF4', width: 1.1, depth: 1.1, height: 1.6 }),
+  themed('hp-banner', 'Gryffindor House Wall Banner', 'Decor', 22.99, 'gryffindor house wall banner',
+    { type: 'poster', mount: 'wall', color: '#7A1F2B', width: 1.4, depth: 0.05, height: 2.4 }),
+  themed('hp-sorting-hat', 'Sorting Hat Plush', 'Decor', 24.99, 'sorting hat plush',
+    { type: 'decor', surface: true, color: '#5C3A21', width: 0.7, depth: 0.7, height: 0.8 }),
+  themed('hp-chess', 'Wizard Chess Set', 'Decor', 39.99, 'harry potter wizard chess set',
+    { type: 'decor', surface: true, color: '#3B3A40', width: 1.0, depth: 1.0, height: 0.4 }),
+  themed('ts-albums', 'Album Cover Wall Collage (12 prints)', 'Decor', 19.99, 'album cover wall collage prints',
+    { type: 'poster', mount: 'wall', color: '#B9A3D6', width: 3.0, depth: 0.05, height: 1.6 }),
+  themed('ts-mic', 'Rhinestone Microphone Desk Decor', 'Decor', 17.99, 'rhinestone microphone decor',
+    { type: 'decor', surface: true, color: '#E8E2F2', width: 0.4, depth: 0.4, height: 0.8 }),
+  themed('ts-vinyl-crate', 'Vinyl Record Storage Crate', 'Storage', 29.99, 'vinyl record storage crate',
+    { type: 'box', color: '#D8B48C', width: 1.4, depth: 1.1, height: 1.1 }),
+
   // --- Themed alternates: only used when swapping inside that design ---
   themed('hp-rug-stripe', 'Gryffindor Stripe Rug (4 x 6 ft)', 'Decor', 49.99, 'gryffindor striped rug',
     { type: 'rug', color: '#C9A227', width: 4.0, depth: 6.0, height: 0.02 }),

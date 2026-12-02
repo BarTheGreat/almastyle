@@ -218,3 +218,56 @@ Object.assign(ILLUSTRATIONS, {
     `<circle cx="100" cy="88" r="44" fill="#FFF3D6" opacity="0.18"/><circle cx="100" cy="88" r="34" fill="#F4ECD8"/><circle cx="88" cy="78" r="7" fill="#E5D9BF"/><circle cx="112" cy="98" r="9" fill="#E5D9BF"/><circle cx="106" cy="72" r="4" fill="#E5D9BF"/><path d="M84 124 h32 l-6 26 h-20 z" fill="${LAVENDER}"/>`
   )
 });
+
+// Superfan tier ("even more Star Wars / Harry Potter / Taylor Swift")
+Object.assign(ILLUSTRATIONS, {
+  'sw-falcon-poster': frame(
+    NAVY,
+    `<rect x="34" y="52" width="132" height="96" rx="6" fill="#24365F"/>` +
+      [70, 90, 110, 130].map(y => `<line x1="40" y1="${y}" x2="160" y2="${y}" stroke="#6F8FC9" stroke-opacity="0.25" stroke-width="1"/>`).join('') +
+      `<circle cx="96" cy="100" r="32" fill="none" stroke="#DDE6F7" stroke-width="3"/><circle cx="96" cy="100" r="10" fill="none" stroke="#DDE6F7" stroke-width="3"/><path d="M126 88 l26 -6 v14 z M126 112 l26 6 v-14 z" fill="none" stroke="#DDE6F7" stroke-width="3"/><path d="M64 98 a32 32 0 0 1 4 -18" stroke="#DDE6F7" stroke-width="3" fill="none"/>`
+  ),
+  'sw-helmet': frame(
+    '#E4E9F0',
+    `<path d="M58 112 q0 -64 42 -64 q42 0 42 64 v22 q-6 18 -42 18 q-36 0 -42 -18 z" fill="#FFFFFF" stroke="#C3C8D8" stroke-width="3"/><path d="M70 96 q14 -10 26 4 l-8 10 h-14 z M130 96 q-14 -10 -26 4 l8 10 h14 z" fill="#1F1F24"/><path d="M88 124 h24 l-4 18 h-16 z" fill="#3E4163"/><path d="M80 132 l-10 10 M120 132 l10 10" stroke="#3E4163" stroke-width="4" stroke-linecap="round"/>`
+  ),
+  'sw-xwing': frame(
+    '#E4E9F0',
+    `<path d="M40 100 l90 -10 l30 10 l-30 10 z" fill="#C3C8D8"/><path d="M76 96 l-24 -40 h12 l28 38 z M76 104 l-24 40 h12 l28 -38 z" fill="#9AA0A6"/><rect x="48" y="52" width="28" height="5" rx="2" fill="#D94141"/><rect x="48" y="143" width="28" height="5" rx="2" fill="#D94141"/><circle cx="130" cy="100" r="5" fill="#3E4163"/>`
+  ),
+  'sw-r2d2-bin': frame(
+    '#E4E9F0',
+    `<path d="M66 70 a34 30 0 0 1 68 0 z" fill="#C3C8D8"/><rect x="66" y="70" width="68" height="84" rx="6" fill="#FFFFFF" stroke="#C3C8D8" stroke-width="3"/><circle cx="104" cy="56" r="7" fill="#1F1F24"/><rect x="76" y="82" width="20" height="10" rx="2" fill="#2B5DB8"/><rect x="104" y="82" width="20" height="10" rx="2" fill="#2B5DB8"/><rect x="88" y="102" width="24" height="34" rx="3" fill="#2B5DB8"/><rect x="74" y="102" width="8" height="40" rx="2" fill="#C3C8D8"/><rect x="118" y="102" width="8" height="40" rx="2" fill="#C3C8D8"/>`
+  ),
+  'hp-banner': frame(
+    '#F3EADC',
+    `<rect x="62" y="36" width="76" height="8" rx="4" fill="#5C3A21"/><path d="M68 44 h64 v100 l-32 -18 l-32 18 z" fill="${BURGUNDY}"/><path d="M84 76 l16 -12 l16 12 v18 q-16 14 -32 0 z" fill="${GOLD}"/><path d="M92 82 l8 -6 l8 6 v8 q-8 7 -16 0 z" fill="${BURGUNDY}"/>`
+  ),
+  'hp-sorting-hat': frame(
+    '#F3EADC',
+    `<ellipse cx="100" cy="146" rx="58" ry="12" fill="#5C3A21"/><path d="M62 144 q20 -30 26 -70 q6 -30 30 -30 q-10 16 -2 40 q10 30 26 60 z" fill="#7B4A2A"/><path d="M86 116 q10 8 24 0" stroke="#3E2414" stroke-width="4" fill="none" stroke-linecap="round"/><path d="M90 100 q4 -4 8 0 M106 100 q4 -4 8 0" stroke="#3E2414" stroke-width="3" fill="none" stroke-linecap="round"/>`
+  ),
+  'hp-chess': frame(
+    '#F3EADC',
+    `<g transform="translate(100 118) skewX(-18)"><rect x="-56" y="-32" width="112" height="64" rx="4" fill="#E8D5A8"/>` +
+      Array.from({ length: 16 }, (_, i) => ((Math.floor(i / 4) + i) % 2 ? `<rect x="${-56 + (i % 4) * 28}" y="${-32 + Math.floor(i / 4) * 16}" width="28" height="16" fill="#3B3A40"/>` : '')).join('') +
+      `</g><path d="M70 96 h14 l-3 -22 q4 -8 -4 -12 q-8 4 -4 12 z" fill="#FFFFFF"/><path d="M118 98 h16 l-4 -26 q6 -10 -4 -14 q-10 4 -4 14 z" fill="#1F1F24"/>`
+  ),
+  'ts-albums': frame(
+    '#F1E8F7',
+    ['#B9A3D6', '#F4B6C2', '#1F2244', '#F1B84B', '#6E8F5C', '#E06B4A', '#2E3466', '#F4ECD8', '#7A1F2B', '#9AA0A6', '#C9A0FF', '#D8B48C']
+      .map((c, i) => `<rect x="${34 + (i % 4) * 34}" y="${50 + Math.floor(i / 4) * 34}" width="30" height="30" rx="3" fill="${c}"/>`)
+      .join('')
+  ),
+  'ts-mic': frame(
+    '#1F1F2E',
+    `<circle cx="100" cy="66" r="24" fill="#E8E2F2"/>` +
+      [[88, 56], [100, 50], [112, 56], [92, 70], [108, 70], [100, 80]].map(([x, y]) => `<circle cx="${x}" cy="${y}" r="3" fill="#FFFFFF"/>`).join('') +
+      `<path d="M92 88 h16 l-4 56 h-8 z" fill="${LAVENDER}"/><rect x="76" y="144" width="48" height="10" rx="5" fill="${LAVENDER}"/>`
+  ),
+  'ts-vinyl-crate': frame(
+    '#F1E8F7',
+    [60, 78, 96, 114, 132].map((x, i) => `<circle cx="${x + 6}" cy="86" r="26" fill="#1F1F24"/><circle cx="${x + 6}" cy="86" r="8" fill="${[PINK, LAVENDER, MUSTARD, PINK, LAVENDER][i]}"/>`).join('') +
+      `<rect x="40" y="96" width="120" height="58" rx="6" fill="${WOOD}"/><rect x="84" y="108" width="32" height="10" rx="5" fill="#B08A62"/>`
+  )
+});

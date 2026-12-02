@@ -8,7 +8,7 @@ Open http://localhost:5173 (run `npm run dev` first). Reload the page once right
 3. **Budget**: $800 → *Build My Room in 3D*
 
 ## 2. Studio: the stylist designs a room
-Type one of these in the chat (or tap its chip). Each run takes about 10 seconds; let it finish before the next.
+Type one of these in the chat (there are no preset buttons, so type them). Each run takes about 10 seconds; let it finish before the next.
 
 | Say | What happens |
 | --- | --- |
@@ -19,7 +19,7 @@ Type one of these in the chat (or tap its chip). Each run takes about 10 seconds
 | **I like basketball** / **I like gaming** / **Design a study setup** | Other built-in looks. |
 | **I like ___** (any hobby) | Builds a solid base room and tells you to search for that hobby in the buy list. |
 
-Tip: to switch themes cleanly, reload the page first.
+**Switching themes:** just say the new one ("make it Taylor Swift" while in the Star Wars room). The stylist packs away the old theme's pieces first ("Packed away 8 Star Wars pieces"), then builds the new one. Anything you added yourself or already own stays.
 
 ## 3. Follow-ups (in between)
 After a design finishes, tappable chips appear under the product cards. They only show when they'd do something right now (no "Swap the rug" if there's no rug; at night it offers "Show it in the day"). You can also type these:
@@ -28,7 +28,8 @@ After a design finishes, tappable chips appear under the product cards. They onl
 | --- | --- |
 | **Show it at night** | Night mode: lamps glow, the neon sign glows pink, string lights glow in their own color, and the window shows a starry sky. |
 | **Show it in the day** | Back to daylight. |
-| **Add more Harry Potter** / **Add more Taylor Swift** / **Add more Star Wars** | Adds that set's extras: trunk, house pennants, book set / cardigan throw, disco ball, photo lights / headphones, LED strip. It never adds a second rug. |
+| **Add more Star Wars** / **Add more Harry Potter** / **Add more Taylor Swift** | **Fan level 2 of 3.** Adds that set's extras: headphones, LED strip / trunk, house pennants, book set / cardigan throw, disco ball, photo lights. It never adds a second rug. |
+| **Even more Star Wars** (or "go all in") | **Fan level MAX.** Deepens the wall color and adds the superfan pieces: Millennium Falcon blueprint, Stormtrooper helmet, LEGO X-Wing, R2-D2 trash can / Gryffindor banner, Sorting Hat, wizard chess / album cover collage, rhinestone mic, vinyl crate. Asking again says it's already at max. |
 | **Swap the rug** / **Swap the poster** / **Swap the lamp** | Swaps in a different piece from the same theme and says the price difference. Harry Potter: Gryffindor stripe rug, Hogwarts Express poster, Golden Snitch lamp. Taylor Swift: lavender shag rug, Midnights poster, moon lamp. Star Wars: charcoal geometric rug. |
 | **Make it cheaper** / **Get it under $200** | Swaps pricey pieces for cheaper ones or drops extras, keeping the themed bedding and poster, then says how much you saved. |
 | **Add a bean bag** / **Add a lamp** | Adds that item. In a themed room it picks the themed version (e.g. the moon lamp in the Swiftie room). |

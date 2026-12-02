@@ -78,15 +78,6 @@ export default function AiStylistChatbot() {
   // The last design the stylist built, so follow-ups ("add more", "swap the rug") know the theme
   const lastPlanRef = useRef(null);
 
-  const quickPrompts = [
-    { label: '✨ I like Star Wars', text: 'I like Star Wars' },
-    { label: '🪄 I like Harry Potter', text: 'I like Harry Potter' },
-    { label: "🎤 I'm a Swiftie", text: "I'm a Swiftie" },
-    { label: 'Make it cozy', text: 'Make my room cozy' },
-    { label: 'Show it at night', text: 'Show it at night' },
-    { label: 'Make it cheaper', text: 'Make it cheaper' }
-  ];
-
   const scrollToBottom = () => {
     messagesEndRef.current?.scrollIntoView({ behavior: 'smooth' });
   };
@@ -142,7 +133,12 @@ export default function AiStylistChatbot() {
 
     // Stay within the remaining budget: drop optional items from the end until the pack fits
     let steps = pack.steps.filter(st => st.kind !== 'add' || !dormRef.current.roomItems.some(i => i.catalogId === st.productId));
-    const remaining = dormRef.current.remainingBudget;
+    // Pieces a theme switch packs away free up budget for the new design
+    const freed = steps
+      .filter(st => st.kind === 'removeMany')
+      .flatMap(st => st.itemIds)
+      .reduce((sum, itemId) => sum + priceOf(dormRef.current.roomItems.find(i => i.id === itemId)?.catalogId), 0);
+    const remaining = dormRef.current.remainingBudget + freed;
     const addCost = list => list.filter(st => st.kind === 'add').reduce((sum, st) => sum + priceOf(st.productId), 0);
     const skipped = [];
     while (addCost(steps) > remaining && steps.some(st => st.kind === 'add')) {
@@ -180,6 +176,7 @@ export default function AiStylistChatbot() {
         }
       }
       if (step.kind === 'remove') st.removeItem(step.itemId);
+      if (step.kind === 'removeMany') step.itemIds.forEach(itemId => st.removeItem(itemId));
       if (step.kind === 'night') st.setAtmosphereMode('cozy-evening');
       if (step.kind === 'day') st.setAtmosphereMode('daylight');
       setChatMessages(prev => prev.map(m => (m.id === msgId ? { ...m, agentSteps: [...m.agentSteps, step.label] } : m)));
@@ -200,8 +197,16 @@ export default function AiStylistChatbot() {
     const text = isFollowUp
       ? pack.summary
         ? pack.summary()
-        : `✨ Done — added ${added.length} item${added.length === 1 ? '' : 's'} (**${totalText}**). It's all in your buy list.${skippedNote}`
-      : `✨ **Your ${pack.name ? `${fanName} ` : ''}room is ready** — ${added.length} items, **${totalText}** total. ${pack.outro}${skippedNote}`;
+        : `✨ Done — added ${added.length} item${added.length === 1 ? '' : 's'} (**${totalText}**). It's all in your buy list.${skippedNote}${
+            pack.fanLevel === 2
+              ? `\n\n🌟 **Fan level 2 of 3.** Say **"even more ${pack.fanName}"** to go all in.`
+              : pack.fanLevel === 3
+                ? `\n\n🌟 **Fan level: MAX.** This is the most ${pack.fanName} room I can build.`
+                : ''
+          }`
+      : `✨ **Your ${pack.name ? `${fanName} ` : ''}room is ready** — ${added.length} items, **${totalText}** total. ${pack.outro}${skippedNote}${
+          pack.superfan ? `\n\n🌟 **Fan level 1 of 3.** Say **"add more ${pack.name}"** to turn it up.` : ''
+        }`;
     setChatMessages(prev => [
       ...prev,
       { id: Date.now() + 2, sender: 'ai', text, suggestions: added, followUps: pack.followUps, time: nowTime() }
@@ -245,20 +250,6 @@ export default function AiStylistChatbot() {
             <span>Undo</span>
           </button>
         )}
-      </div>
-
-      {/* Quick Prompts */}
-      <div className="p-2.5 bg-[#FBF6EE] border-b border-neutral-800 flex flex-wrap gap-1.5">
-        {quickPrompts.map(prompt => (
-          <button
-            key={prompt.label}
-            onClick={() => handleSendMessage(prompt.text)}
-            disabled={agentRunning}
-            className="px-2.5 py-1 rounded-md bg-neutral-800 hover:bg-neutral-700 text-neutral-300 border border-neutral-700 text-[11px] font-medium transition-colors whitespace-nowrap disabled:opacity-50"
-          >
-            {prompt.label}
-          </button>
-        ))}
       </div>
 
       {/* Messages Scroll Area */}

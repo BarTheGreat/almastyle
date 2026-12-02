@@ -2,7 +2,7 @@
 // "design my room") into a step-by-step plan the chat agent executes live in the studio:
 // restyle colors -> rearrange furniture -> place real Amazon products (wall, desk, bed, floor).
 import { CATALOG_PRODUCTS } from '../data/catalogData';
-import { INTEREST_PACKS } from '../data/interestPacks';
+import { INTEREST_PACKS, packForTheme, packProductIds, findInterestPack } from '../data/interestPacks';
 
 // Vibes: what an interest or mood turns into. Products are in priority order.
 const VIBES = [
@@ -138,6 +138,38 @@ function describeStep(product) {
   return `Placed the ${short}`;
 }
 
+// Everything any stylist design can add, so switching designs can pack up the old one
+const DESIGN_IDS = new Set([
+  ...INTEREST_PACKS.flatMap(packProductIds),
+  ...VIBES.flatMap(v => v.products),
+  ...ESSENTIALS.products
+]);
+
+/**
+ * When the room switches to a new design, pack away the pieces the previous design added
+ * (never pre-owned items or things the user added themselves), plus anything that would
+ * double up a rug or bedding the new design brings.
+ * Returns a single 'removeMany' step, or null when there's nothing to clear.
+ */
+function clearPreviousDesign(dormState, keepIds) {
+  const keep = new Set(keepIds);
+  const incoming = keepIds.map(id => CATALOG_PRODUCTS.find(p => p.id === id)?.threeD?.type).filter(Boolean);
+  const stale = (dormState?.roomItems || []).filter(
+    i =>
+      i.deletable &&
+      !i.isPreOwned &&
+      !keep.has(i.catalogId) &&
+      (DESIGN_IDS.has(i.catalogId) || (SINGLE_SLOT_TYPES.includes(i.type) && incoming.includes(i.type)))
+  );
+  if (!stale.length) return null;
+  const prev = packForTheme(dormState?.selectedThemeId);
+  return {
+    kind: 'removeMany',
+    itemIds: stale.map(i => i.id),
+    label: `Packed away ${stale.length} ${prev ? `${prev.name} ` : 'old '}piece${stale.length === 1 ? '' : 's'}`
+  };
+}
+
 /**
  * Returns a plan { name, intro, themeId, layout, steps, outro, note } or null when the
  * message isn't a design request (so the regular command handler answers it).
@@ -146,8 +178,19 @@ export function planDesign(rawText, dormState) {
   const text = rawText.toLowerCase().trim();
 
   // Hand-built fan packs first (e.g. Star Wars)
-  const pack = INTEREST_PACKS.find(p => p.keywords.some(k => text.includes(k)));
-  if (pack) return pack;
+  const pack = findInterestPack(text);
+  if (pack) {
+    // Switching from another design: pack it away right after the colors change
+    const clear = clearPreviousDesign(dormState, packProductIds(pack));
+    if (!clear) return pack;
+    const [first, ...rest] = pack.steps;
+    const prevName = packForTheme(dormState?.selectedThemeId)?.name;
+    return {
+      ...pack,
+      intro: prevName && prevName !== pack.name ? `Switching your room from ${prevName} to ${pack.name}. Watch the studio:` : pack.intro,
+      steps: first?.kind === 'theme' ? [first, clear, ...rest] : [clear, ...pack.steps]
+    };
+  }
 
   const interest = text.match(INTEREST_PHRASE)?.[6]?.replace(/[.!?]+$/, '').trim();
   const hasIntent = DESIGN_INTENT.test(text) || !!interest;
@@ -159,15 +202,20 @@ export function planDesign(rawText, dormState) {
   const base = vibe || ESSENTIALS;
   const inRoom = new Set((dormState?.roomItems || []).map(i => i.catalogId));
   const steps = [];
+  // A new look replaces the previous design (but an unknown hobby just adds a base room)
+  const clear = vibe ? clearPreviousDesign(dormState, base.products) : null;
   if (base.themeId && base.themeId !== dormState?.selectedThemeId) {
     steps.push({ kind: 'theme', themeId: base.themeId, label: `Restyled the colors for a ${base.name.toLowerCase()} look` });
   }
   if (base.layout && base.layout !== (dormState?.activeLayout || 'default')) {
     steps.push({ kind: 'layout', layout: base.layout, label: base.layoutLabel || 'Rearranged the furniture to open up the room' });
   }
+  if (clear) steps.push(clear);
+  const cleared = new Set(clear ? clear.itemIds : []);
+  const stillThere = new Set((dormState?.roomItems || []).filter(i => !cleared.has(i.id)).map(i => i.catalogId));
   base.products
     .map(id => CATALOG_PRODUCTS.find(p => p.id === id))
-    .filter(p => p && !inRoom.has(p.id))
+    .filter(p => p && !stillThere.has(p.id))
     .forEach(p => steps.push({ kind: 'add', productId: p.id, label: describeStep(p) }));
 
   const unknownInterest = interest && !vibe;
@@ -203,6 +251,14 @@ export function availableFollowUps(list, dormState) {
     if (swap) {
       const target = SWAP_TARGETS.find(t => t.words.includes(swap[1]));
       return target ? has(i => target.match({ type: i.type, mount: i.mount })) : true;
+    }
+    // "Add more X" / "Even more X" only while that fan pack still has pieces left to add
+    if (/^(add|even) more /.test(c)) {
+      const fan = findInterestPack(c);
+      if (!fan) return true;
+      const inRoom = new Set((dormState?.roomItems || []).map(i => i.catalogId));
+      const left = [...(fan.extras || []), ...(fan.superfan || [])].filter(id => !inRoom.has(id));
+      return left.length > 0 || (fan.maxThemeId && dormState?.selectedThemeId !== fan.maxThemeId);
     }
     const add = c.match(/^add an? (.+)$/);
     if (add) {
@@ -246,15 +302,8 @@ export function planFollowUp(rawText, dormState, context) {
   const text = rawText.toLowerCase().trim();
   const items = (dormState?.roomItems || []).filter(i => i.deletable);
   const inRoom = new Set(items.map(i => i.catalogId));
-  const pack = context || INTEREST_PACKS.find(p => p.themeId === dormState?.selectedThemeId) || null;
-  const packIds = pack
-    ? [
-        ...(pack.steps || []).filter(s => s.kind === 'add').map(s => s.productId),
-        ...(pack.products || []),
-        ...(pack.extras || []),
-        ...(pack.alternates || [])
-      ]
-    : [];
+  const pack = context || packForTheme(dormState?.selectedThemeId);
+  const packIds = pack ? packProductIds(pack) : [];
   const filledSlot = type => items.some(i => i.type === type);
   const others = (pack?.followUps || []).filter(f => !text.includes(f.toLowerCase()));
 
@@ -278,22 +327,35 @@ export function planFollowUp(rawText, dormState, context) {
     };
   }
 
-  // Add more of the current design
-  if (/\badd more\b|\bmore (of )?(this|that|stuff|pieces)\b/.test(text)) {
-    // Extras only (never re-add a piece the user just swapped out), and never a second rug or bedding set
-    const pool = pack?.extras?.length ? pack.extras : pack?.products || [];
-    const ids = [...new Set(pool)].filter(id => {
+  // Add more of the current design, one fan level at a time:
+  // level 1 = the build, level 2 = extras ("add more"), level 3 = superfan pieces + deeper colors ("even more")
+  const wantsMore = /\b(add more|more (of )?(this|that|stuff|pieces)|even more|go all in|all in|all out|go further|go big|max(imum)? (it|out)|superfan|turn it up|crank it up|more (star wars|harry potter|potter|hogwarts|taylor|swift|swiftie))\b/.test(text);
+  const namedPack = findInterestPack(text);
+  // "Add more Harry Potter" in a Star Wars room is a switch, handled by planDesign
+  if (wantsMore && !(namedPack && pack && namedPack.id !== pack.id) && !(namedPack && !pack)) {
+    const usable = id => {
       const product = CATALOG_PRODUCTS.find(p => p.id === id);
       return product && !inRoom.has(id) && !(SINGLE_SLOT_TYPES.includes(product.threeD?.type) && filledSlot(product.threeD.type));
-    });
+    };
+    const extras = [...new Set(pack?.extras?.length ? pack.extras : pack?.products || [])].filter(usable);
+    const superfan = (pack?.superfan || []).filter(usable);
+    const goMax = !extras.length && (superfan.length || (pack?.maxThemeId && dormState?.selectedThemeId !== pack.maxThemeId));
+    const ids = extras.length ? extras.slice(0, 4) : superfan;
+    const addSteps = ids.map(id => ({ kind: 'add', productId: id, label: describeStep(CATALOG_PRODUCTS.find(p => p.id === id)) }));
+    const name = pack?.name || '';
+    const nextChip = name && (extras.length ? (pack.superfan?.length ? `Even more ${name}` : null) : null);
     return {
       kind: 'followup',
-      intro: pack?.name ? `More ${pack.name}, coming up:` : 'Adding a few more pieces:',
-      steps: ids.slice(0, 4).map(id => ({ kind: 'add', productId: id, label: describeStep(CATALOG_PRODUCTS.find(p => p.id === id)) })),
+      fanName: name,
+      intro: goMax ? `Going all in on ${name}:` : name ? `More ${name}, coming up:` : 'Adding a few more pieces:',
+      steps: goMax && pack.maxThemeId && dormState?.selectedThemeId !== pack.maxThemeId
+        ? [{ kind: 'theme', themeId: pack.maxThemeId, label: pack.maxLabel || 'Deepened the colors' }, ...addSteps]
+        : addSteps,
+      fanLevel: pack?.superfan ? (goMax ? 3 : 2) : null,
       emptyText: pack
-        ? `Your room already has every ${pack.name ? `${pack.name} ` : ''}piece I've got ✨ Try **"swap the rug"** or **"make it cheaper"**.`
+        ? `This is maximum ${name ? `${name} ` : ''}✨ Every piece I've got is in your room. Try **"swap the rug"** or **"show it at night"**.`
         : 'Tell me what you love first — try **"I like Harry Potter"** — and I can keep adding to it.',
-      followUps: others
+      followUps: [...new Set([...(nextChip ? [nextChip] : []), ...others.filter(f => !/^add more/i.test(f))])]
     };
   }
 
