@@ -40,6 +40,8 @@ export default function Step6_Studio() {
   const [bottomDrawerOpen, setBottomDrawerOpen] = useState(false);
   const [showChecklistPanel, setShowChecklistPanel] = useState(true);
   const [showAiBotPanel, setShowAiBotPanel] = useState(true);
+  // Below 1024px there's no room for three columns: one tab at a time, and the stylist keeps the room in view above it
+  const [phoneTab, setPhoneTab] = useState('stylist'); // 'room' | 'stylist' | 'list'
 
   const handleFocusItemIn3D = (item) => {
     setSelectedItemId(item.id);
@@ -48,7 +50,7 @@ export default function Step6_Studio() {
   const toBuyCount = roomItems.filter(i => i.deletable && !i.isPreOwned).length;
 
   return (
-    <div className="relative w-full h-[calc(100vh-3.5rem)] flex flex-col bg-[#FBF6EE] text-neutral-100 overflow-hidden select-none">
+    <div className="relative w-full h-[calc(100dvh-3.5rem)] flex flex-col bg-[#FBF6EE] text-neutral-100 overflow-hidden select-none">
       {/* Top Studio Control Bar (Robinhood / Polymarket clean header) */}
       <div className="h-12 bg-[#FFFFFF] border-b border-neutral-800 px-4 flex items-center justify-between gap-3 shrink-0 z-20 whitespace-nowrap">
         {/* Left: Campus Badge & Layout Presets */}
@@ -62,8 +64,8 @@ export default function Step6_Studio() {
             <span className="hidden xl:inline text-neutral-400 font-mono text-[11px]">10' × 12'</span>
           </div>
 
-          <div className="hidden sm:flex items-center gap-1 bg-[#FBF6EE] p-0.5 rounded-lg border border-neutral-800 text-xs">
-            <span className="text-neutral-500 font-medium px-2 uppercase text-[10px]">Layout:</span>
+          <div className="flex items-center gap-1 bg-[#FBF6EE] p-0.5 rounded-lg border border-neutral-800 text-xs">
+            <span className="hidden sm:inline text-neutral-500 font-medium px-2 uppercase text-[10px]">Layout:</span>
             <button
               onClick={() => applyLayoutPreset('default')}
               className={`${activeLayout === 'default' ? 'px-2 py-0.5 rounded bg-neutral-800 text-slate-100 font-semibold hover:bg-neutral-700 transition-colors border border-neutral-700 flex items-center gap-1' : 'px-2 py-0.5 rounded text-neutral-300 hover:text-slate-100 hover:bg-neutral-800 transition-colors flex items-center gap-1'}`}
@@ -90,7 +92,7 @@ export default function Step6_Studio() {
           {/* Toggle Checklist Panel */}
           <button
             onClick={() => setShowChecklistPanel(!showChecklistPanel)}
-            className={`flex items-center gap-1.5 px-2.5 py-1 rounded-md text-xs font-medium border transition-colors ${
+            className={`hidden lg:flex items-center gap-1.5 px-2.5 py-1 rounded-md text-xs font-medium border transition-colors ${
               showChecklistPanel
                 ? 'bg-neutral-800 text-slate-100 border-neutral-700 shadow-sm'
                 : 'bg-transparent text-neutral-400 border-neutral-800 hover:text-slate-100'
@@ -107,7 +109,7 @@ export default function Step6_Studio() {
           {/* Toggle AI Stylist Bot Panel */}
           <button
             onClick={() => setShowAiBotPanel(!showAiBotPanel)}
-            className={`flex items-center gap-1.5 px-2.5 py-1 rounded-md text-xs font-medium border transition-colors ${
+            className={`hidden lg:flex items-center gap-1.5 px-2.5 py-1 rounded-md text-xs font-medium border transition-colors ${
               showAiBotPanel
                 ? 'bg-neutral-800 text-slate-100 border-neutral-700 shadow-sm'
                 : 'bg-transparent text-neutral-400 border-neutral-800 hover:text-slate-100'
@@ -121,31 +123,30 @@ export default function Step6_Studio() {
           {/* Export Plan */}
           <button
             onClick={() => setExportModalOpen(true)}
-            className="flex items-center gap-1.5 px-3 py-1 bg-[#1F2244] hover:bg-[#2E3466] text-white text-xs font-bold rounded-lg transition-colors shadow-sm"
+            aria-label="Export plan"
+            className="hidden sm:flex items-center gap-1.5 px-3 py-1 bg-[#1F2244] hover:bg-[#2E3466] text-white text-xs font-bold rounded-lg transition-colors shadow-sm"
           >
             <FileText className="w-3.5 h-3.5" />
-            <span>Export Plan</span>
+            <span className="hidden sm:inline">Export Plan</span>
           </button>
         </div>
       </div>
 
       {/* Main Studio Body: Left Checklist + Center 3D + Right AI Bot */}
-      <div className="flex-1 relative flex flex-row overflow-hidden">
+      <div className="flex-1 min-h-0 relative flex flex-col lg:flex-row overflow-hidden">
         {/* Left Side: To-Buy Checklist (With Amazon photos & live 3D sync) */}
-        {showChecklistPanel && (
-          <div className="w-72 xl:w-80 2xl:w-96 h-full shrink-0 z-10 shadow-lg transition-all">
-            <RoomToBuyChecklist onFocusItem={handleFocusItemIn3D} />
-          </div>
-        )}
+        <div className={`${phoneTab === 'list' ? 'absolute inset-0 z-20' : 'hidden'} ${showChecklistPanel ? 'lg:block' : 'lg:hidden'} lg:static lg:w-72 xl:w-80 2xl:w-96 h-full shrink-0 lg:z-10 shadow-lg`}>
+          <RoomToBuyChecklist onFocusItem={(item) => { handleFocusItemIn3D(item); setPhoneTab('room'); }} />
+        </div>
 
         {/* Center: 3D Render & 2D Floor Plan Canvas */}
-        <div className="flex-1 relative h-full flex flex-col min-w-0 bg-[#FBF6EE]">
+        <div className="flex-1 relative min-h-0 lg:h-full flex flex-col min-w-0 bg-[#FBF6EE]">
           <div className="flex-1 w-full h-full">
             <RoomCanvas3D />
           </div>
 
           {/* Bottom Drawer: Quick Add Items into Room (Instagram Shop style) */}
-          <div className="absolute bottom-0 left-0 right-0 z-10 transition-all pointer-events-auto">
+          <div className={`absolute bottom-0 left-0 right-0 z-10 transition-all pointer-events-auto ${phoneTab === 'stylist' ? 'hidden lg:block' : ''}`}>
             {/* Drawer Toggle Tab */}
             <div className="flex justify-center">
               <button
@@ -191,12 +192,25 @@ export default function Step6_Studio() {
         </div>
 
         {/* Right Side: AI Stylist Chatbot */}
-        {showAiBotPanel && (
-          <div className="w-72 xl:w-80 2xl:w-96 h-full shrink-0 z-10 shadow-lg transition-all">
-            <AiStylistChatbot />
-          </div>
-        )}
+        <div className={`${phoneTab === 'stylist' ? 'block' : 'hidden'} ${showAiBotPanel ? 'lg:block' : 'lg:hidden'} w-full h-[56%] border-t border-neutral-800 lg:border-t-0 lg:w-72 xl:w-80 2xl:w-96 lg:h-full shrink-0 z-10 shadow-lg`}>
+          <AiStylistChatbot />
+        </div>
       </div>
+
+      {/* Phone and tablet tabs */}
+      <nav className="lg:hidden shrink-0 grid grid-cols-3 bg-white border-t border-neutral-800 pb-[env(safe-area-inset-bottom)]" aria-label="Studio">
+        {[['room', Box, 'Room'], ['stylist', Bot, 'Stylist'], ['list', ShoppingBag, `Buy list (${toBuyCount})`]].map(([id, Icon, label]) => (
+          <button
+            key={id}
+            onClick={() => setPhoneTab(id)}
+            aria-current={phoneTab === id ? 'page' : undefined}
+            className={`flex flex-col items-center gap-0.5 py-2 text-[11px] font-semibold ${phoneTab === id ? 'text-[#C9573A]' : 'text-neutral-400'}`}
+          >
+            <Icon className="w-4 h-4" />
+            {label}
+          </button>
+        ))}
+      </nav>
       <BuyListFullscreen />
     </div>
   );

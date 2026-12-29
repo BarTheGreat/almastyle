@@ -1,8 +1,9 @@
-// DormContext.jsx - Central State Management for DormCraft
+// DormContext.jsx - Central State Management for AlmaStyle
 import React, { createContext, useContext, useState, useEffect, useRef } from 'react';
 import { UNIVERSITIES, MILLER_SAMPLE_ROOMS } from '../data/dormData';
 import { DESIGN_THEMES } from '../data/themesData';
 import { CATALOG_PRODUCTS, PRE_OWNED_OPTIONS } from '../data/catalogData';
+import { readShareLink } from '../utils/shareLink';
 import { clampToRoom, LAYOUT_PRESETS, SLOT_BY_TYPE, softSnapFloor, softSnapWall, placeOnWall, findWallSlot, wallAlong, isSurface, isTabletop, placeOnSurface, carryRiders, settleItems, surfaceUnder, surfaceTop, findSurfaceSpot, ridersOf, rehomeOrphanAppliances, getPlacementIssues, getFootprint, ROOM_BOUNDS, floorHomeFor, resolveSurfaceCollisions } from '../utils/roomPhysics';
 
 const DormContext = createContext(null);
@@ -354,7 +355,10 @@ export function DormProvider({ children }) {
   }, [selectedThemeId]);
 
   // Items ticked in "What do you already own?" show as "You have" in the studio (matched by item type)
+  const skipOwnedSyncRef = useRef(false);
   useEffect(() => {
+    // A shared link already says which items are owned; matching by type again would mark new lamps as owned too
+    if (skipOwnedSyncRef.current) { skipOwnedSyncRef.current = false; return; }
     const OWNED_TYPE_BY_OPTION = {
       'pre-fridge': 'fridge',
       'pre-microwave': 'microwave',
@@ -372,6 +376,28 @@ export function DormProvider({ children }) {
       })
     );
   }, [preOwnedItems]);
+
+  // Opened from a shared link: put that exact room in the studio (runs once, after the effects above)
+  useEffect(() => {
+    const shared = readShareLink();
+    if (!shared) return;
+    if (UNIVERSITIES.some(u => u.id === shared.universityId)) setUniversityId(shared.universityId);
+    setHallId(shared.hallId);
+    setRoomNumber(shared.roomNumber);
+    setTotalBudget(shared.totalBudget);
+    skipOwnedSyncRef.current = true;
+    setPreOwnedItems(PRE_OWNED_OPTIONS.filter(o => shared.ownedIds.includes(o.id)).map(o => ({ id: o.id, name: o.name, brings: true, ownerId: 'user-1' })));
+    if (shared.selectedThemeId !== selectedThemeId) {
+      keepDecorOnceRef.current = true; // the link already says what's in the room
+      setSelectedThemeId(shared.selectedThemeId);
+    }
+    if (LAYOUT_PRESETS[shared.activeLayout]) {
+      activeLayoutRef.current = shared.activeLayout;
+      setActiveLayout(shared.activeLayout);
+    }
+    setRoomItems(shared.items);
+    setCurrentStep(6);
+  }, []);
 
   // Record action for undo
   const recordHistory = (description) => {

@@ -155,3 +155,8 @@
 .animate-soft-pulse {
   animation: softPulse 4s ease-in-out infinite;
 }
+
+/* iPhones zoom the page when a field's text is under 16px */
+@media (pointer: coarse) {
+  input, select, textarea { font-size: 16px !important; }
+}

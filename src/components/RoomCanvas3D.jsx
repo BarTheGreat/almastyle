@@ -1391,35 +1391,35 @@ export default function RoomCanvas3D() {
         <div className="pointer-events-auto flex items-center bg-white/95 backdrop-blur p-1 rounded-xl border border-[#EADFCF] shadow-[0_4px_16px_rgba(31,34,68,0.08)] text-xs">
           <button
             onClick={() => setViewMode('3d-dollhouse')}
-            className={`flex items-center gap-1.5 px-3 py-1.5 rounded-md font-medium transition-all ${
+            className={`flex items-center gap-1.5 px-2 sm:px-3 py-1.5 rounded-md font-medium whitespace-nowrap transition-all ${
               viewMode === '3d-dollhouse'
                 ? 'bg-[#1F2244] text-white font-semibold shadow-sm'
                 : 'text-[#4A4C63] hover:text-[#1F2244] hover:bg-[#F6EEE2]'
             }`}
           >
-            <Layers className="w-3.5 h-3.5" />
+            <Layers className="hidden sm:block w-3.5 h-3.5" />
             3D View
           </button>
           <button
             onClick={() => setViewMode('2d-floorplan')}
-            className={`flex items-center gap-1.5 px-3 py-1.5 rounded-md font-medium transition-all ${
+            className={`flex items-center gap-1.5 px-2 sm:px-3 py-1.5 rounded-md font-medium whitespace-nowrap transition-all ${
               viewMode === '2d-floorplan'
                 ? 'bg-[#1F2244] text-white font-semibold shadow-sm'
                 : 'text-[#4A4C63] hover:text-[#1F2244] hover:bg-[#F6EEE2]'
             }`}
           >
-            <Compass className="w-3.5 h-3.5" />
+            <Compass className="hidden sm:block w-3.5 h-3.5" />
             Floor Plan
           </button>
           <button
             onClick={() => setViewMode('walkthrough')}
-            className={`flex items-center gap-1.5 px-3 py-1.5 rounded-md font-medium transition-all ${
+            className={`flex items-center gap-1.5 px-2 sm:px-3 py-1.5 rounded-md font-medium whitespace-nowrap transition-all ${
               viewMode === 'walkthrough'
                 ? 'bg-[#1F2244] text-white font-semibold shadow-sm'
                 : 'text-[#4A4C63] hover:text-[#1F2244] hover:bg-[#F6EEE2]'
             }`}
           >
-            <User className="w-3.5 h-3.5" />
+            <User className="hidden sm:block w-3.5 h-3.5" />
             Walk In
           </button>
         </div>
@@ -1470,9 +1470,28 @@ export default function RoomCanvas3D() {
 
       {/* Walk mode hint */}
       {viewMode === 'walkthrough' && (
-        <div className="absolute bottom-16 left-1/2 -translate-x-1/2 pointer-events-none bg-[#1F2244]/85 text-white text-xs font-semibold px-3 py-1.5 rounded-full shadow-lg">
-          WASD / arrows to walk · drag to look
-        </div>
+        <>
+          <div className="absolute bottom-16 left-1/2 -translate-x-1/2 pointer-events-none bg-[#1F2244]/85 text-white text-xs font-semibold px-3 py-1.5 rounded-full shadow-lg whitespace-nowrap pointer-coarse:hidden">
+            WASD / arrows to walk · drag to look
+          </div>
+          {/* Touch screens: hold to walk, drag the room to look around */}
+          <div className="absolute bottom-12 right-3 hidden pointer-coarse:grid grid-cols-3 gap-1 touch-none">
+            {[['w', ArrowUp, 'Walk forward', 'col-start-2'], ['a', ArrowLeft, 'Step left', 'col-start-1 row-start-2'], ['s', ArrowDown, 'Walk back', 'row-start-2'], ['d', ArrowRight, 'Step right', 'row-start-2']].map(([key, Icon, label, spot]) => (
+              <button
+                key={key}
+                aria-label={label}
+                onPointerDown={(e) => { e.preventDefault(); walkRef.current.keys.add(key); walkRef.current.tapped.add(key); }}
+                onPointerUp={() => walkRef.current.keys.delete(key)}
+                onPointerLeave={() => walkRef.current.keys.delete(key)}
+                onPointerCancel={() => walkRef.current.keys.delete(key)}
+                onContextMenu={(e) => e.preventDefault()}
+                className={`${spot} w-11 h-11 rounded-xl bg-[#1F2244]/85 text-white flex items-center justify-center active:bg-[#E06B4A]`}
+              >
+                <Icon className="w-5 h-5" />
+              </button>
+            ))}
+          </div>
+        </>
       )}
 
       {/* Selected Item Floating HUD (AlmaStyle card) */}

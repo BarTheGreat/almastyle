@@ -1,5 +1,6 @@
 // ExportPlanModal.jsx - Comprehensive Move-In Day Pack, Blueprint & Shareable Link
-import React, { useState } from 'react';
+import React, { useMemo, useState } from 'react';
+import { buildShareLink } from '../utils/shareLink';
 import { useDorm } from '../context/DormContext';
 import { CATALOG_PRODUCTS } from '../data/catalogData';
 import { 
@@ -34,11 +35,19 @@ export default function ExportPlanModal() {
     remainingBudget,
     selectedThemeId,
     roomItems,
-    purchasedItemIds
+    purchasedItemIds,
+    universityId,
+    hallId,
+    activeLayout
   } = useDorm();
 
   const [activeTab, setActiveTab] = useState('blueprint'); // 'blueprint' | 'packing' | 'amazon' | 'share'
   const [copiedLink, setCopiedLink] = useState(false);
+
+  const shareLink = useMemo(
+    () => (exportModalOpen ? buildShareLink({ roomNumber, universityId, hallId, totalBudget, selectedThemeId, activeLayout, preOwnedItems, roomItems }) : ''),
+    [exportModalOpen, roomNumber, universityId, hallId, totalBudget, selectedThemeId, activeLayout, preOwnedItems, roomItems]
+  );
 
   if (!exportModalOpen) return null;
 
@@ -50,9 +59,10 @@ export default function ExportPlanModal() {
   const allBought = toBuyItems.length > 0 && boughtCount === toBuyItems.length;
 
   const handleCopyShareLink = () => {
-    navigator.clipboard?.writeText(`${window.location.origin}?room=miller204&view=3d`);
-    setCopiedLink(true);
-    setTimeout(() => setCopiedLink(false), 2000);
+    navigator.clipboard?.writeText(shareLink).then(() => {
+      setCopiedLink(true);
+      setTimeout(() => setCopiedLink(false), 2000);
+    }).catch(() => {});
   };
 
   const handlePrint = () => {
@@ -99,7 +109,7 @@ export default function ExportPlanModal() {
         </div>
 
         {/* Tab Switcher */}
-        <div className="px-5 pt-3 bg-slate-950/40 border-b border-[#EADFCF] flex gap-2">
+        <div className="px-5 pt-3 bg-slate-950/40 border-b border-[#EADFCF] flex gap-2 overflow-x-auto whitespace-nowrap shrink-0">
           {[
             { id: 'blueprint', label: '📐 2D Layout Blueprint' },
             { id: 'packing', label: '📦 Move-In Checklist' },
@@ -271,7 +281,7 @@ export default function ExportPlanModal() {
               <div>
                 <h4 className="text-base font-bold text-slate-100">Share Your 3D Room Visualizer</h4>
                 <p className="text-xs text-slate-400 max-w-sm mx-auto mt-1">
-                  Send this interactive link to your parents or friends so they can orbit and explore your styled room in 3D!
+                  Anyone who opens this link sees this exact room in 3D, with the furniture and buy list you have now.
                 </p>
               </div>
 
@@ -279,8 +289,10 @@ export default function ExportPlanModal() {
                 <input
                   type="text"
                   readOnly
-                  value={`${window.location.origin}?room=miller204&view=3d`}
-                  className="bg-transparent text-xs text-slate-300 flex-1 px-2 focus:outline-none font-mono"
+                  value={shareLink}
+                  onFocus={(e) => e.target.select()}
+                  aria-label="Link to this room"
+                  className="bg-transparent text-xs text-slate-300 flex-1 min-w-0 px-2 focus:outline-none font-mono"
                 />
                 <button
                   onClick={handleCopyShareLink}

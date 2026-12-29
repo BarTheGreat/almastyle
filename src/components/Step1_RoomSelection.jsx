@@ -193,26 +193,10 @@ export default function Step1_RoomSelection() {
                 </button>
               </div>
 
-              {/* Roommate invite (UI only for now: the studio still plans the single room) */}
+              {/* Planning together isn't built: say so instead of showing an invite that goes nowhere */}
               {roomTypeId === 'double' && (
-                <div className="p-3 rounded-2xl border border-[#EADFCF] bg-white space-y-2">
-                  <div className="text-xs font-bold text-slate-100">Invite your roommate</div>
-                  <p className="text-[11px] text-slate-400">
-                    Plan the room together: vote on a style, split the buy list and see who's bringing what.
-                  </p>
-                  <div className="flex gap-2">
-                    <input
-                      type="email"
-                      placeholder="roommate@school.edu"
-                      className="flex-1 min-w-0 bg-white border border-[#EADFCF] rounded-xl px-3 py-2 text-xs text-slate-100 placeholder:text-slate-500 focus:outline-none focus:border-[#E06B4A]"
-                    />
-                    <button
-                      type="button"
-                      className="px-3 py-2 rounded-xl bg-[#1F2244] text-white text-xs font-bold whitespace-nowrap"
-                    >
-                      Send invite
-                    </button>
-                  </div>
+                <div className="p-3 rounded-2xl border border-[#EADFCF] bg-white text-[11px] text-slate-400">
+                  <span className="font-bold text-slate-100">Planning with a roommate is next.</span> For now the studio shows a single, so you can design your half. Export Plan has a link you can send them.
                 </div>
               )}
             </div>
@@ -221,10 +205,11 @@ export default function Step1_RoomSelection() {
             <div className="p-3 bg-amber-500/10 border border-amber-500/20 rounded-2xl text-xs space-y-1">
               <div className="flex items-center gap-1.5 font-bold text-amber-300">
                 <ShieldCheck className="w-4 h-4 text-amber-400" />
-                <span>{activeUniversity.shortName} housing rules we'll check for you</span>
+                <span>{universityId === 'bentley' ? "Bentley housing rules we'll check for you" : "We check Bentley's housing rules for now"}</span>
               </div>
               <p className="text-[11px] text-amber-200/80 leading-relaxed">
                 Microwaves must be ≤ 700W • Mini fridges ≤ 3.2 cu ft • 3M Command strips only • No open flames.
+                {universityId !== 'bentley' && ` Check ${activeUniversity.shortName}'s own list before you buy.`}
               </p>
             </div>
 

@@ -1,81 +1,42 @@
-# DormCraft — AI Dorm Stylist & Roommate Planner Prototype
+# AlmaStyle
 
-A full-stack prototype designed for college dorm planning, aesthetic styling, roommate collaboration, and interactive 3D layout simulation. Starting with **Bentley University, Nathan R. Miller Hall** and architected to scale to any university and residence hall nationwide.
+Design your actual dorm room in 3D before move-in, with an AI stylist that works within your budget.
 
----
+**[Try it in your browser](https://barmerin.com/work/almastyle/demo/)** or [watch the walkthrough](https://barmerin.com/work/almastyle/).
 
-## 🌟 Key Features Built
+Won the Google Antigravity Hackathon at Bentley University, October 2026. Built in one day by Michael Fabiano Jr., Michael Shehata, Thomas Solarino and Bar Shalev Merin, directing AI coding agents.
 
-### 1. Campus, Hall & Room Blueprint Loader
-* **University Selector:** Bentley University (active architectural specs) with expandable framework for Harvard, BU, Northeastern, NYU, etc.
-* **Residence Hall:** Nathan R. Miller Hall (First-year traditional dorm, paired with Slade Hall).
-* **Room Specifications:** Standard Double (12' × 16' = 192 sq ft, 8.5' ceiling height).
-* **Bentley University Housing Rules Pre-loaded:**
-  * Maximum microwave wattage: ≤ 700W
-  * Maximum mini-refrigerator size: ≤ 3.2 cu ft (Energy Star certified)
-  * Bed clearance & lofting guidelines
-  * Wall hangings: 3M Command strips only (no nails or wall damage)
-  * No open flames, hot plates, or candles
+## What it does
 
-### 2. Roommate Setup & Collaboration
-* Living Solo (Single room) vs. Living with Roommates toggle.
-* Roommate management: Add roommates with Bentley email, Bed assignment (Bed A vs Bed B), and co-planning roles (*Design Lead*, *Appliances & Tech Lead*, etc.).
-* Shareable invite link generator to invite roommates directly to the project.
+- **Your room, to scale.** Pick your school, hall and room. The furniture your school provides is already in it.
+- **A stylist you talk to.** Type "I like Star Wars", "make it cozy" or "loft the bed" and the room changes in front of you.
+- **Real products and a running total.** Each piece goes on a buy list with its price, checked against your budget and Bentley's housing rules, like the 700-watt microwave limit. Prices marked "est." are estimates.
+- **Look around.** Orbit the room, open the floor plan, or walk through it in first person, day or night.
+- **Share it.** Export Plan gives you a link that opens your exact room. The room is stored in the link itself, so there's no account or server.
 
-### 3. "Style Match" Roommate Aesthetic Consensus
-* 5 Curated dorm aesthetics with moodboards, color palette chips, and descriptions:
-  * **Warm Sage & Japandi Minimalist**
-  * **Modern Tech & Lo-Fi Lounge**
-  * **New England Coastal Breeze**
-  * **Warm Bohemian & Terracotta**
-  * **Dark Academia & Library Study**
-* **Affinity Match Engine:** Simulates roommate voting (*Love*, *Like*, *Pass*) to calculate shared compatibility score (e.g., 96% Match!) and prevent aesthetic clashes.
+## How it works
 
-### 4. Duplicate Purchase Prevention & Shared Budget
-* **Pre-Owned Inventory Checklist:** Students mark what they already own (Microwave, Mini-Fridge, Keurig, Bedding, Iron, TV, Lamps) and designate who brings what, saving hundreds of dollars.
-* **Shared Budget Tracker:** Interactive budget slider ($300 to $2,000) displaying total cost, per-person contribution, savings from pre-owned items, and remaining cushion.
+It runs entirely in the browser.
 
-### 5. Curated Amazon Shopping List & Custom Link Importer
-* Intelligent product recommendations tailored to Miller Hall's exact physical dimensions and campus regulations.
-* Amazon direct links, ratings, prices, and dorm compliance badges.
-* Claim item functionality (*Split 50/50*, *Paid by Alex*, *Paid by Jordan*).
-* "Add Any Amazon Link" modal to paste custom products.
+| Part | Where |
+| --- | --- |
+| The 3D room | `src/components/RoomCanvas3D.jsx` (Three.js) |
+| The stylist | `src/services/designAgent.js`: a rule-based agent that reads what you type, then picks a style, a layout and products, and applies them step by step |
+| What fits where | `src/utils/roomPhysics.js`: walls, surfaces, collisions and layouts |
+| Products and rooms | `src/data/` |
 
-### 6. Interactive 3D Room Visualizer & 2D Floor Plan Map
-* **3D Dollhouse View (Three.js):**
-  * Real-scale 12ft × 16ft room boundary with hardwood flooring, North wall window looking onto Bentley campus greens, radiator, built-in closets, and door swing clearance.
-  * OrbitControls: Smooth 360° rotation, pan, and zoom.
-  * Interactive raycasting: Click any furniture item to select it.
-  * Transformation controls: Rotate 90°, D-pad nudge, or click-to-reposition.
-* **2D Architectural Floor Plan:** Top-down orthographic map with 1-foot measurement grid.
-* **Camera & Layout Presets:**
-  * *Default Miller Hall Layout*
-  * *Lofted Beds (frees up 45+ sq ft of floor space!)*
-  * *Window Desks Layout*
+## Run it
 
-### 7. AI Stylist & Room Planner Chatbot
-* Conversational assistant integrated directly into the room scene.
-* **Direct 3D Action Execution:**
-  * *"Loft the beds to maximize floor space"* → Elevates beds and slides desks underneath in real-time.
-  * *"Add a mini fridge near the north wall"* → Spawns 3D fridge and adds to shopping list.
-  * *"Move desks by the window"* → Repositions desks overlooking the campus view.
-  * *"Switch theme to Modern Tech & Lo-Fi"* → Updates bedding, rug, and lighting shaders.
-  * *"What is our budget status?"* → Summarizes cart total and remaining budget.
-  * *"Are candles allowed in Miller Hall?"* → Cites Bentley University fire safety code.
-
----
-
-## 🚀 Running the Prototype Locally
-
-The prototype is currently running on:
 ```bash
-http://localhost:5173/
+npm install
+npm run dev      # http://localhost:5173
+npm run build    # a static site in dist/, which works from any folder
 ```
-To run again in the terminal:
-```bash
-npm run dev
-```
-To build production bundle:
-```bash
-npm run build
-```
+
+[DEMO.md](DEMO.md) has a script for showing it to someone.
+
+## Limits
+
+- Room details are real for Bentley's Miller Hall. Other schools start from the same 10' × 12' single, and Bentley's housing rules.
+- Planning with a roommate isn't built yet: the studio shows a single.
+- The stylist follows rules, not a language model, so it does best with the kinds of requests in DEMO.md.
